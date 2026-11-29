@@ -4,6 +4,8 @@ import asyncio
 from pathlib import Path
 import unittest
 
+from custom_components.samsungtv_smart.api.art import parse_matte_options
+
 
 def _load_validator():
     """Extract _validate_matte_id and _ids without importing Home Assistant.
@@ -23,7 +25,7 @@ def _load_validator():
     body = source[start:end]
 
     module_src = "class _Device:\n" + body
-    namespace: dict = {}
+    namespace: dict = {"parse_matte_options": parse_matte_options}
     exec(compile(module_src, "matte_validator", "exec"), namespace)
     return namespace["_Device"]
 
@@ -94,6 +96,14 @@ class MatteValidationTest(unittest.TestCase):
         )
         self.assertIsNone(_validate(device, "modern_apricot"))
         self.assertIsNotNone(_validate(device, "modern_black"))
+
+    def test_legacy_combined_matte_id_list_is_understood(self):
+        device = _device(
+            [{"matte_id": "shadowbox_polar"}, {"matte_id": "none"}],
+            [],
+        )
+        self.assertIsNone(_validate(device, "shadowbox_polar"))
+        self.assertIsNotNone(_validate(device, "shadowbox_neon"))
 
     def test_none_and_empty_are_always_allowed(self):
         device = _device(TYPES, COLORS)

@@ -79,7 +79,9 @@ def parse_matte_options(
 
     for entry in matte_colors or []:
         if isinstance(entry, dict):
-            val = entry.get("color") or entry.get("matte_color") or entry.get("matte_id")
+            val = (
+                entry.get("color") or entry.get("matte_color") or entry.get("matte_id")
+            )
         else:
             val = entry
         if isinstance(val, str) and val.strip():
