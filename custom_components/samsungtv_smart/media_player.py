@@ -80,7 +80,7 @@ from . import (
     start_oauth_reauth,
     update_shared_oauth_token,
 )
-from .api.art import SamsungTVAsyncArt
+from .api.art import SamsungTVAsyncArt, parse_matte_options
 from .api.ipcontrol import (
     ERROR_METHOD_NOT_FOUND,
     PICTURE_MODE_OPTIONS,
@@ -7060,19 +7060,9 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             self._log.debug("Frame Art: the TV did not answer get_matte_list")
             return None
         matte_types, matte_colors = matte
-
-        def _ids(entries, key: str) -> set[str]:
-            """Names from a matte list, which is dicts on some models, strings
-            on others — the same shape the matte selects handle."""
-            out: set[str] = set()
-            for entry in entries or []:
-                value = entry.get(key) if isinstance(entry, dict) else entry
-                if isinstance(value, str) and value:
-                    out.add(value)
-            return out
-
-        types = _ids(matte_types, "matte_type")
-        colors = _ids(matte_colors, "color")
+        types_list, colors_list = parse_matte_options(matte_types, matte_colors)
+        types = set(types_list)
+        colors = set(colors_list)
         if not types or not colors:
             return None
 

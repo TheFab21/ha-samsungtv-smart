@@ -30,7 +30,7 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.helpers.storage import Store
 
-from .api.art import SamsungTVAsyncArt
+from .api.art import SamsungTVAsyncArt, parse_matte_options
 from .api.ipcontrol import (
     COLOR_TONE_OPTIONS,
     PICTURE_MODE_OPTIONS,
@@ -515,12 +515,7 @@ async def _load_matte_options(
 
             matte_types, matte_colors = matte
 
-            type_options = [
-                m["matte_type"] if isinstance(m, dict) else str(m) for m in matte_types
-            ]
-            color_options = [
-                m["color"] if isinstance(m, dict) else str(m) for m in matte_colors
-            ]
+            type_options, color_options = parse_matte_options(matte_types, matte_colors)
 
             if type_options:
                 type_select.set_options(type_options)

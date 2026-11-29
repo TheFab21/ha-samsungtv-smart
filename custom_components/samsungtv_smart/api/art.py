@@ -36,6 +36,60 @@ from . import _image_prep
 _LOGGER = logging.getLogger(__name__)
 
 
+def parse_matte_options(
+    matte_types: list | None, matte_colors: list | None
+) -> tuple[list[str], list[str]]:
+    """Extract deduplicated, lower-cased matte type and color option lists.
+
+    Modern Frame TVs return separate ``matte_type`` and ``color`` lists.
+    Older models (e.g. 2018 LS03N) return combined ``{"matte_id": "type_color"}``
+    entries in ``matte_types`` with an empty ``matte_colors`` list.
+    """
+    types: list[str] = []
+    colors: list[str] = []
+    seen_types: set[str] = set()
+    seen_colors: set[str] = set()
+
+    def _add(target: list[str], seen: set[str], value: str) -> None:
+        v = value.strip().lower()
+        if v and v not in seen:
+            seen.add(v)
+            target.append(v)
+
+    for entry in matte_types or []:
+        if isinstance(entry, dict):
+            if entry.get("matte_type"):
+                _add(types, seen_types, str(entry["matte_type"]))
+            elif entry.get("matte_id"):
+                mid = str(entry["matte_id"]).strip().lower()
+                if "_" in mid:
+                    t, c = mid.rsplit("_", 1)
+                    _add(types, seen_types, t)
+                    _add(colors, seen_colors, c)
+                else:
+                    _add(types, seen_types, mid)
+        elif isinstance(entry, str) and entry.strip():
+            s = entry.strip().lower()
+            if "_" in s and not matte_colors:
+                t, c = s.rsplit("_", 1)
+                _add(types, seen_types, t)
+                _add(colors, seen_colors, c)
+            else:
+                _add(types, seen_types, s)
+
+    for entry in matte_colors or []:
+        if isinstance(entry, dict):
+            val = (
+                entry.get("color") or entry.get("matte_color") or entry.get("matte_id")
+            )
+        else:
+            val = entry
+        if isinstance(val, str) and val.strip():
+            _add(colors, seen_colors, val)
+
+    return types, colors
+
+
 def _map_format_to_wire(pil_format: str | None) -> str | None:
     """Map a PIL image format to the Samsung wire file_type."""
     if not pil_format:
