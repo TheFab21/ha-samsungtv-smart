@@ -31,9 +31,7 @@ def _coerce(value):
     body = "\n".join(line[8:] for line in block.split("\n"))
     body = body.replace(
         "if dev_os := config.get(CONF_DEVICE_OS):", "if dev_os := config.get('x'):"
-    ).replace(
-        "self._attr_device_info[ATTR_SW_VERSION] = dev_os", "result['sw'] = dev_os"
-    )
+    ).replace('device_info["sw_version"] = dev_os', "result['sw'] = dev_os")
     namespace = {"config": {"x": value}, "result": {}}
     exec(compile(body, "entity_sw_version", "exec"), namespace)
     return namespace["result"].get("sw")
@@ -71,7 +69,7 @@ class SourceTest(unittest.TestCase):
 
     def test_sw_version_is_assigned_exactly_once(self):
         self.assertEqual(
-            len(re.findall(r"ATTR_SW_VERSION\]\s*=", ENTITY)),
+            len(re.findall(r"\"sw_version\"\]\s*=", ENTITY)),
             1,
             "a second assignment would bypass the coercion",
         )
@@ -80,7 +78,7 @@ class SourceTest(unittest.TestCase):
         block = ENTITY[ENTITY.index("if dev_os := config.get(CONF_DEVICE_OS):") :]
         block = block[: block.index("if self._mac:")]
         coercion = block.index("isinstance(dev_os, (list, tuple, set))")
-        assignment = block.index("ATTR_SW_VERSION")
+        assignment = block.index('device_info["sw_version"]')
         self.assertLess(coercion, assignment)
 
 
