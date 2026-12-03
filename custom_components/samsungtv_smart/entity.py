@@ -5,15 +5,7 @@ from __future__ import annotations
 import html
 from typing import Any
 
-from homeassistant.const import (
-    ATTR_CONNECTIONS,
-    ATTR_IDENTIFIERS,
-    ATTR_SW_VERSION,
-    CONF_HOST,
-    CONF_ID,
-    CONF_MAC,
-    CONF_NAME,
-)
+from homeassistant.const import CONF_HOST, CONF_ID, CONF_MAC, CONF_NAME
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.entity import Entity
 
@@ -35,13 +27,13 @@ class SamsungTVEntity(Entity):
         if dev_name := config.get(CONF_DEVICE_NAME):
             model = f"{model} ({html.unescape(dev_name)})"
 
-        self._attr_device_info = DeviceInfo(
-            manufacturer="Samsung Electronics",
-            model=model,
-            name=self._name,
-        )
+        # Build every field up front and pass it to the constructor: Home
+        # Assistant 2026.12 turned DeviceInfo into a dataclass, and setting
+        # fields by key afterwards is deprecated (stops working in 2027.12).
+        # Keyword arguments work with both the old TypedDict and the dataclass.
+        device_info: dict[str, Any] = {}
         if self.unique_id:
-            self._attr_device_info[ATTR_IDENTIFIERS] = {(DOMAIN, self.unique_id)}
+            device_info["identifiers"] = {(DOMAIN, self.unique_id)}
         # CONF_DEVICE_OS is stored verbatim from the TV's REST payload
         # (device.OS), so its type is whatever the firmware sent. The device
         # registry accepts only a string, and passing anything else has been
@@ -54,8 +46,13 @@ class SamsungTVEntity(Entity):
             elif not isinstance(dev_os, str):
                 dev_os = str(dev_os)
             if dev_os:
-                self._attr_device_info[ATTR_SW_VERSION] = dev_os
+                device_info["sw_version"] = dev_os
         if self._mac:
-            self._attr_device_info[ATTR_CONNECTIONS] = {
-                (CONNECTION_NETWORK_MAC, self._mac)
-            }
+            device_info["connections"] = {(CONNECTION_NETWORK_MAC, self._mac)}
+
+        self._attr_device_info = DeviceInfo(
+            manufacturer="Samsung Electronics",
+            model=model,
+            name=self._name,
+            **device_info,
+        )
