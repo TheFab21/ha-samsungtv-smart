@@ -67,6 +67,36 @@ def fit_box(
     return (long_edge, short_edge)
 
 
+def _to_srgb(img, icc: bytes | None):
+    """Return ``img`` as RGB, colour-converted from its embedded ICC profile to sRGB.
+
+    The Frame ignores ICC profiles, and the profile is dropped on re-encode
+    anyway, so pixels must already be sRGB. Phone photos are usually Display
+    P3 (every recent iPhone, many Androids): sending those values unconverted
+    makes the art look washed out next to the same photo sent by SmartThings,
+    which converts. Without a profile, or if the conversion fails (damaged
+    profile, Pillow built without LittleCMS), fall back to a plain convert -
+    the previous behaviour.
+    """
+    if icc:
+        try:
+            from PIL import ImageCms  # noqa: PLC0415 - lazy, like the rest
+
+            src = ImageCms.ImageCmsProfile(io.BytesIO(icc))
+            if img.mode not in ("RGB", "CMYK", "L"):
+                img = img.convert("RGB")
+            return ImageCms.profileToProfile(
+                img,
+                src,
+                ImageCms.createProfile("sRGB"),
+                renderingIntent=ImageCms.Intent.PERCEPTUAL,
+                outputMode="RGB",
+            )
+        except Exception:  # noqa: BLE001 - keep the upload working regardless
+            pass
+    return img.convert("RGB")
+
+
 def normalise_for_frame(
     data: bytes,
     panel: tuple[int, int] = DEFAULT_PANEL,
@@ -78,7 +108,8 @@ def normalise_for_frame(
     chroma — because that is what cameras, phones and the SmartThings app emit,
     and what the TV reliably accepts; maximal settings (quality 100, 4:4:4)
     were refused by the Frame. EXIF orientation is applied before the metadata
-    is dropped, so portrait photos are not sent sideways.
+    is dropped, so portrait photos are not sent sideways, and colours are
+    converted to sRGB from the embedded ICC profile (see ``_to_srgb``).
     """
     from PIL import Image, ImageOps  # noqa: PLC0415 - lazy: keep PIL out of import
 
@@ -90,8 +121,9 @@ def normalise_for_frame(
         pass
 
     with Image.open(io.BytesIO(data)) as img:
+        icc = img.info.get("icc_profile")  # read before transpose copies the image
         img = ImageOps.exif_transpose(img)  # honour rotation, then drop EXIF
-        rgb = img.convert("RGB")
+        rgb = _to_srgb(img, icc)
         box = fit_box(rgb.size, panel, rotation)
         if rgb.width > box[0] or rgb.height > box[1]:
             rgb.thumbnail(box, Image.LANCZOS)
