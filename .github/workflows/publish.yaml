@@ -115,7 +115,7 @@ jobs:
           zip samsungtv_smart.zip -r ./
 
       - name: "Create the release with the ZIP attached"
-        uses: softprops/action-gh-release@v3.0.4
+        uses: softprops/action-gh-release@v3.0.5
         with:
           tag_name: ${{ steps.version.outputs.version }}
           name: ${{ steps.version.outputs.version }}
