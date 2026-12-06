@@ -141,6 +141,15 @@ DEFAULT_ART_FOLDER_SLIDESHOW = "keep"
 DEFAULT_ART_FOLDER_INTERVAL = 5
 ART_FOLDER_DELETE_MODES = ("synced", "all")
 ART_FOLDER_SLIDESHOW_OPTIONS = ("keep", "3min", "15min", "1h", "12h", "1d", "7d")
+ART_FOLDER_OPTIONS = (
+    CONF_ART_FOLDER_SYNC,
+    CONF_ART_FOLDER_PATH,
+    CONF_ART_FOLDER_MATTE,
+    CONF_ART_FOLDER_DELETE,
+    CONF_ART_FOLDER_SLIDESHOW,
+    CONF_ART_FOLDER_SHUFFLE,
+    CONF_ART_FOLDER_INTERVAL,
+)
 DEFAULT_ART_LLM_PROVIDER = "anthropic"
 # Last-resort defaults, used ONLY when the provider's model list cannot be
 # read (no key yet, or the API is unreachable). The real default is picked

@@ -62,6 +62,7 @@ from . import (
 )
 from .const import (
     ART_FOLDER_DELETE_MODES,
+    ART_FOLDER_OPTIONS,
     ART_FOLDER_SLIDESHOW_OPTIONS,
     ART_LLM_PROVIDERS,
     ATTR_DEVICE_MAC,
@@ -1520,6 +1521,13 @@ class OptionsFlowHandler(OptionsFlow):
             for key, values in config_entry.options.items()
             if key in [CONF_SYNC_TURN_OFF, CONF_SYNC_TURN_ON]
         }
+        # Kept apart like the advanced options: the basic form replaces
+        # _std_options wholesale, which dropped these on every save.
+        self._folder_opt = {
+            key: values
+            for key, values in config_entry.options.items()
+            if key in ART_FOLDER_OPTIONS
+        }
         self._app_list = self._std_options.get(CONF_APP_LIST)
         self._channel_list = self._std_options.get(CONF_CHANNEL_LIST)
         self._source_list = self._std_options.get(CONF_SOURCE_LIST)
@@ -1532,6 +1540,7 @@ class OptionsFlowHandler(OptionsFlow):
         """Save configuration options."""
         data.update(self._adv_options)
         data.update(self._sync_ent_opt)
+        data.update(self._folder_opt)
         entry_data = {k: v for k, v in data.items() if v is not None}
         for key, value in entry_data.items():
             if key in ENUM_OPTIONS:
@@ -1812,16 +1821,20 @@ class OptionsFlowHandler(OptionsFlow):
             ):
                 errors[CONF_ART_FOLDER_PATH] = "folder_not_found"
             else:
-                self._std_options.update(user_input)
-                self._std_options[CONF_ART_FOLDER_PATH] = folder
-                self._std_options[CONF_ART_FOLDER_INTERVAL] = int(
+                self._folder_opt = {
+                    key: user_input[key]
+                    for key in ART_FOLDER_OPTIONS
+                    if key in user_input
+                }
+                self._folder_opt[CONF_ART_FOLDER_PATH] = folder
+                self._folder_opt[CONF_ART_FOLDER_INTERVAL] = int(
                     user_input.get(
                         CONF_ART_FOLDER_INTERVAL, DEFAULT_ART_FOLDER_INTERVAL
                     )
                 )
                 return await self.async_step_menu()
 
-        opts = {**self._std_options, **(user_input or {})}
+        opts = {**self._folder_opt, **(user_input or {})}
         schema = {
             vol.Required(
                 CONF_ART_FOLDER_SYNC,
