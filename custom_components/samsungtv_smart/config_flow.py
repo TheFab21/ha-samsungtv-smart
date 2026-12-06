@@ -155,12 +155,12 @@ from .const import (
     MAX_WOL_REPEAT,
     MIN_CONTENT_LIST_INTERVAL,
     MIN_IP_CONTROL_POLL_INTERVAL,
-    MIN_ST_POLL_ON_INTERVAL,
     RESULT_ST_DEVICE_NOT_FOUND,
     RESULT_ST_DEVICE_USED,
     RESULT_SUCCESS,
     RESULT_WRONG_APIKEY,
     ST_POLL_OFF_DISABLED,
+    ST_POLL_ON_DISABLED,
     AppLaunchMethod,
     AppLoadMethod,
     PowerOnMethod,
@@ -2149,8 +2149,11 @@ class OptionsFlowHandler(OptionsFlow):
                     ),
                 ): vol.All(
                     vol.Coerce(int),
+                    # 0 = ask SmartThings only at power-on (#490); 1..MIN-1 is
+                    # raised to MIN where the value is read
+                    # (clamp_st_poll_on_interval).
                     vol.Clamp(
-                        min=MIN_ST_POLL_ON_INTERVAL,
+                        min=ST_POLL_ON_DISABLED,
                         max=MAX_ST_POLL_ON_INTERVAL,
                     ),
                 ),

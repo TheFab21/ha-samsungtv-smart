@@ -77,10 +77,13 @@ from .const import (
     DOMAIN,
     IS_FRAME_TV_ART_APP,
     ST_POLL_OFF_DISABLED,
+    ST_POLL_ON_DISABLED,
     TUNER_INPUT_SOURCES,
     WS_PREFIX,
     clamp_st_poll_off_interval,
+    clamp_st_poll_on_interval,
     ip_control_port,
+    st_poll_on_retry_delay,
 )
 from .coordinator_entity import ChangedCoordinatorEntity
 from .st_errors import (
@@ -109,9 +112,24 @@ def _ip_control_poll_interval(entry: ConfigEntry) -> int:
     )
 
 
+def _power_update_interval(entry: ConfigEntry) -> timedelta:
+    """Tick of the SmartThings power coordinator.
+
+    It follows the on-interval, but never 0: at 0 (#490) the coordinator still
+    ticks at the default cadence so the off/Art Mode handling keeps running, and
+    _async_update_data decides whether the cloud is asked at all.
+    """
+    interval = _st_poll_on_interval(entry)
+    if interval == ST_POLL_ON_DISABLED:
+        interval = DEFAULT_ST_POLL_ON_INTERVAL
+    return timedelta(seconds=interval)
+
+
 def _st_poll_on_interval(entry: ConfigEntry) -> int:
     """Configured SmartThings poll cadence (seconds) while the TV is ON."""
-    return entry.options.get(CONF_ST_POLL_ON_INTERVAL, DEFAULT_ST_POLL_ON_INTERVAL)
+    return clamp_st_poll_on_interval(
+        entry.options.get(CONF_ST_POLL_ON_INTERVAL, DEFAULT_ST_POLL_ON_INTERVAL)
+    )
 
 
 def _st_poll_off_interval(entry: ConfigEntry) -> int:
@@ -187,25 +205,67 @@ def _st_child_gate(entity) -> bool:
     fall back to the slow OFF keepalive cadence (``st_poll_off_interval``; with
     that option at 0 the sensor is not polled while the TV is off and keeps its
     last value). When the TV is on, throttle to
-    the configured ST cadence rather than the 15 s module scan interval.
+    the configured ST cadence rather than the 15 s module scan interval; with
+    the on-interval at 0 (#490) read once when the TV comes on (and once after
+    start-up), then keep the last value while it stays on.
     ``entity`` must expose ``hass``, ``_entry`` and a mutable ``_st_last_poll``.
 
     Nothing polls while the media player holds SmartThings off for this TV
     (quota used up, client blocked, rate limited): see st_errors.
     """
+    powered_off = _tv_powered_off(entity.hass, entity._entry)
+    in_art = not powered_off and _tv_in_art_mode(entity.hass, entity._entry)
+    if powered_off or in_art:
+        # Off or showing art: read once when the TV is on again (#490). Noted
+        # before the backoff check, so a power cycle during a backoff is not
+        # forgotten.
+        entity._st_read_pending = True
     if st_backoff_active(entity.hass, entity._entry.entry_id):
         return False
-    if _tv_powered_off(entity.hass, entity._entry):
+    if powered_off:
         interval = _st_poll_off_interval(entity._entry)
         if interval == ST_POLL_OFF_DISABLED:
             return False
     else:
         interval = _st_poll_on_interval(entity._entry)
+        if interval == ST_POLL_ON_DISABLED:
+            if in_art:
+                # Art counts as off for the cloud at an on-interval of 0, as
+                # for the media player and the power sensors.
+                interval = _st_poll_off_interval(entity._entry)
+                if interval == ST_POLL_OFF_DISABLED:
+                    return False
+            else:
+                # On: one read after the TV came on (or after start-up), then
+                # the last value is kept; a failed read re-arms it
+                # (_st_child_read_failed) with a growing back-off.
+                now = time.monotonic()
+                if not getattr(entity, "_st_read_pending", True):
+                    return False
+                if now < getattr(entity, "_st_retry_at", 0.0):
+                    return False
+                entity._st_read_pending = False
+                entity._st_last_poll = now
+                return True
     now = time.monotonic()
     if now - getattr(entity, "_st_last_poll", 0.0) < interval:
         return False
     entity._st_last_poll = now
     return True
+
+
+def _st_child_read_failed(entity) -> None:
+    """Re-arm the once-per-power-on read after it failed (on-interval 0, #490)."""
+    if _st_poll_on_interval(entity._entry) == ST_POLL_ON_DISABLED:
+        failures = getattr(entity, "_st_retry_failures", 0) + 1
+        entity._st_retry_failures = failures
+        entity._st_read_pending = True
+        entity._st_retry_at = time.monotonic() + st_poll_on_retry_delay(failures)
+
+
+def _st_child_read_ok(entity) -> None:
+    """A child sensor read succeeded: reset the power-on read back-off."""
+    entity._st_retry_failures = 0
 
 
 def _log_st_child_error(entity, what: str, ex: Exception) -> None:
@@ -2582,9 +2642,11 @@ class SmartThingsIlluminanceSensor(SensorEntity):
         try:
             st_client = await self._get_st_client()
             if not st_client:
+                _st_child_read_failed(self)
                 return
 
             components = await st_client.get_device_status(self._device_id)
+            _st_child_read_ok(self)
 
             if (
                 "main" in components
@@ -2606,6 +2668,7 @@ class SmartThingsIlluminanceSensor(SensorEntity):
                     "Illuminance data not available for %s", self._device_name
                 )
         except Exception as ex:
+            _st_child_read_failed(self)
             _log_st_child_error(self, "illuminance sensor", ex)
 
 
@@ -2676,9 +2739,11 @@ class SmartThingsBrightnessIntensitySensor(SensorEntity):
         try:
             st_client = await self._get_st_client()
             if not st_client:
+                _st_child_read_failed(self)
                 return
 
             components = await st_client.get_device_status(self._device_id)
+            _st_child_read_ok(self)
 
             if (
                 "main" in components
@@ -2700,6 +2765,7 @@ class SmartThingsBrightnessIntensitySensor(SensorEntity):
                     "Brightness intensity data not available for %s", self._device_name
                 )
         except Exception as ex:
+            _st_child_read_failed(self)
             _log_st_child_error(self, "brightness intensity sensor", ex)
 
 
@@ -2775,11 +2841,17 @@ class SmartThingsPowerCoordinator(DataUpdateCoordinator):
         self.device_id = device_id
         self._device_name = device_name
         self._st_last_poll = 0.0
+        # On-interval 0 (#490): a read is owed once the TV is on — set while it
+        # is off or showing art, cleared by a successful read; a failed read is
+        # retried no sooner than _st_retry_at.
+        self._st_read_pending = True
+        self._st_retry_at = 0.0
+        self._st_retry_failures = 0
         super().__init__(
             hass,
             _LOGGER,
             name=f"SmartThings power {entry.title}",
-            update_interval=timedelta(seconds=_st_poll_on_interval(entry)),
+            update_interval=_power_update_interval(entry),
         )
 
     async def _get_st_client(self):
@@ -2805,6 +2877,15 @@ class SmartThingsPowerCoordinator(DataUpdateCoordinator):
     # energy counters (TOTAL_INCREASING) which must keep their last value.
     _INSTANTANEOUS_FIELDS = ("power",)
 
+    def _st_power_read_failed(self, read_once: bool) -> None:
+        """Keep the once-per-power-on read owed after a failure (#490)."""
+        if read_once:
+            self._st_retry_failures += 1
+            self._st_read_pending = True
+            self._st_retry_at = time.monotonic() + st_poll_on_retry_delay(
+                self._st_retry_failures
+            )
+
     async def _async_update_data(self) -> dict:
         """Fetch the powerConsumption dict once, or keep last values."""
         # Local WS is primary: while the TV is truly off (not showing Art),
@@ -2823,13 +2904,18 @@ class SmartThingsPowerCoordinator(DataUpdateCoordinator):
             # The last deltaEnergy report is kept, but must not be turned into
             # a power draw while the TV is off.
             data[POWER_DATA_TV_OFF] = True
+            self._st_read_pending = True
             return data
         # In Art Mode the Frame draws power but the draw barely changes, so poll
         # at the slow OFF keepalive (st_poll_off_interval) rather than the — often
         # much faster — "when on" cadence used for responsive channel/picture-mode
         # updates. This decouples the power sensor from the comfort interval.
         # With the keepalive at 0 the cloud is not asked while art is showing.
-        if _tv_in_art_mode(self.hass, self._entry):
+        in_art = _tv_in_art_mode(self.hass, self._entry)
+        if in_art:
+            # A Frame showing art counts as off: leaving art is a power-on for
+            # the "read once when the TV is on" rule (#490).
+            self._st_read_pending = True
             off_interval = _st_poll_off_interval(self._entry)
             if off_interval == ST_POLL_OFF_DISABLED:
                 return self.data or {}
@@ -2843,8 +2929,18 @@ class SmartThingsPowerCoordinator(DataUpdateCoordinator):
         if st_backoff_active(self.hass, self._entry.entry_id):
             # Quota used up, client blocked or rate limited (see st_errors).
             return self.data or {}
+        read_once = (
+            not in_art and _st_poll_on_interval(self._entry) == ST_POLL_ON_DISABLED
+        )
+        if read_once and (
+            not self._st_read_pending or time.monotonic() < self._st_retry_at
+        ):
+            # On, and SmartThings is asked only at power-on (#490): keep the
+            # values read then.
+            return self.data or {}
         st_client = await self._get_st_client()
         if not st_client:
+            self._st_power_read_failed(read_once)
             return self.data or {}
         self._st_last_poll = time.monotonic()
         try:
@@ -2856,7 +2952,11 @@ class SmartThingsPowerCoordinator(DataUpdateCoordinator):
             if (seconds := backoff_for(kind)) is not None:
                 set_st_backoff(self.hass, self._entry.entry_id, seconds)
             self.logger.debug("Power consumption read failed (%s): %s", kind, ex)
+            self._st_power_read_failed(read_once)
             return self.data or {}
+        self._st_retry_failures = 0
+        if read_once:
+            self._st_read_pending = False
         main = components.get("main", {})
         # String capability/attribute names: the dict is keyed that way and it
         # avoids depending on enum names across pysmartthings versions.

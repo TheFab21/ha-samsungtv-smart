@@ -163,6 +163,10 @@
           "show_channel_number": "Show Channel Number",
           "power_on_method": "Power On Method",
           "show_adv_opt": "Show Advanced Options"
+        },
+        "data_description": {
+          "use_st_status_info": "Use the power state read from SmartThings alongside local detection. This decides whether the polled data is used, not whether SmartThings is called: to make fewer cloud calls, set the SmartThings intervals in the advanced options (0 when on, 0 when off), or reconfigure the TV as local only.",
+          "use_st_channel_info": "Use the channel name and number read from SmartThings. This decides whether the polled data is used, not whether SmartThings is called: to make fewer cloud calls, set the SmartThings intervals in the advanced options (0 when on, 0 when off), or reconfigure the TV as local only."
         }
       },
       "menu": {
@@ -237,7 +241,8 @@
           "report_art_mode_as_off": "Optional: report artwork as off while keeping art_mode_status on. Normal viewing remains on; physical power tracking and Art Mode controls continue. Disabled by default.",
           "art_on_non_frame": "Optional: enable Art Mode for a TV that reports itself as not a Frame but runs the art app, such as the 2026 Micro RGB R95H. The art-app channel is asked for its version and the Art Mode entities are created only when it answers. Have the TV on the first time. Disabled by default.",
           "toggle_art_mode": "Frame TVs only. When the media player's toggle action is used, switch between TV and Art Mode instead of powering off, like a short press of the Frame remote's power button: from Art Mode it goes back to the TV, while watching it goes to Art Mode, and from standby it turns the TV on. Turn on, turn off and the Power switch are not affected.",
-          "st_poll_off_interval": "How often SmartThings is asked while the TV is off, which for Home Assistant includes a Frame showing art. 0 = not at all: power-on is then detected locally only, so keep a value above 0 if the TV's local WebSocket cannot be reached and SmartThings is what notices it turning on. Otherwise 30–3600 s (default 300; values below 30 count as 30). Every call counts against your SmartThings API plan: at 30 s that is about 2,880 calls a day per TV, at 300 s about 288."
+          "st_poll_off_interval": "How often SmartThings is asked while the TV is off, which for Home Assistant includes a Frame showing art. 0 = not at all: power-on is then detected locally only, so keep a value above 0 if the TV's local WebSocket cannot be reached and SmartThings is what notices it turning on. Otherwise 30–3600 s (default 300; values below 30 count as 30). Every call counts against your SmartThings API plan: at 30 s that is about 2,880 calls a day per TV, at 300 s about 288.",
+          "st_poll_on_interval": "How often SmartThings is asked while the TV is on. 0 = only once at each power-on: the source, picture mode and sound mode lists and values are read then, and the refresh command (about once a minute) is skipped. Leaving Art Mode counts as a power-on. The power-on is noticed by the TV's local WebSocket, so keep a value above 0 if that cannot be reached. Something changed with the remote or another app while the TV is on (picture mode, sound mode, input) then only shows up at the next power-on; power, volume and input keep coming from the local channels. Otherwise 5–600 s (default 30; values below 5 count as 5). Every call counts against your SmartThings API plan: at 30 s an hour of viewing is about 120 status calls plus about 60 refresh commands."
         }
       },
       "save_exit": {

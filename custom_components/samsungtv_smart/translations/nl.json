@@ -444,6 +444,10 @@
           "show_channel_number": "Zendernummer tonen",
           "power_on_method": "Inschakelmethode",
           "show_adv_opt": "Geavanceerde opties tonen"
+        },
+        "data_description": {
+          "use_st_status_info": "Gebruik de aan/uit-status uit SmartThings naast de lokale detectie. Dit bepaalt of de opgehaalde gegevens worden gebruikt, niet of SmartThings wordt aangeroepen: voor minder cloudaanroepen stel je de SmartThings-intervallen in de geavanceerde opties in (0 als de tv aan is, 0 als hij uit is), of configureer je de tv opnieuw als alleen lokaal.",
+          "use_st_channel_info": "Gebruik zendernaam en -nummer uit SmartThings. Dit bepaalt of de opgehaalde gegevens worden gebruikt, niet of SmartThings wordt aangeroepen: voor minder cloudaanroepen stel je de SmartThings-intervallen in de geavanceerde opties in (0 als de tv aan is, 0 als hij uit is), of configureer je de tv opnieuw als alleen lokaal."
         }
       },
       "menu": {
@@ -518,7 +522,8 @@
           "report_art_mode_as_off": "Optioneel: meld kunst als uit terwijl art_mode_status aan blijft. De normale weergave blijft aan; de fysieke aan-/uitregistratie en de bediening van de kunstmodus blijven werken. Standaard uitgeschakeld.",
           "art_on_non_frame": "Optioneel: schakel de kunstmodus in voor een tv die zichzelf als niet-Frame meldt maar wel de kunst-app draait, zoals de Micro RGB R95H uit 2026. Het kunst-app-kanaal wordt om zijn versie gevraagd en de kunstmodusentiteiten worden pas aangemaakt wanneer het antwoordt. Zet de tv de eerste keer aan. Standaard uitgeschakeld.",
           "toggle_art_mode": "Alleen voor Frame-tv's. Wanneer de schakelactie (toggle) van de mediaspeler wordt gebruikt, wisselen tussen tv en kunstmodus in plaats van uitschakelen, zoals een korte druk op de aan/uit-knop van de Frame-afstandsbediening: vanuit de kunstmodus terug naar de tv, tijdens het kijken naar de kunstmodus, en vanuit stand-by wordt de tv ingeschakeld. Inschakelen, uitschakelen en de Power-schakelaar worden niet beïnvloed.",
-          "st_poll_off_interval": "Hoe vaak SmartThings wordt bevraagd terwijl de tv uit staat; voor Home Assistant hoort een Frame die kunst toont daar ook bij. 0 = helemaal niet: inschakelen wordt dan alleen lokaal gedetecteerd, dus houd een waarde boven 0 als de lokale WebSocket van de tv niet bereikbaar is en SmartThings degene is die het inschakelen opmerkt. Anders 30–3600 s (standaard 300; waarden onder 30 tellen als 30). Elke aanroep telt mee voor je SmartThings API-abonnement: bij 30 s is dat ongeveer 2.880 aanroepen per dag per tv, bij 300 s ongeveer 288."
+          "st_poll_off_interval": "Hoe vaak SmartThings wordt bevraagd terwijl de tv uit staat; voor Home Assistant hoort een Frame die kunst toont daar ook bij. 0 = helemaal niet: inschakelen wordt dan alleen lokaal gedetecteerd, dus houd een waarde boven 0 als de lokale WebSocket van de tv niet bereikbaar is en SmartThings degene is die het inschakelen opmerkt. Anders 30–3600 s (standaard 300; waarden onder 30 tellen als 30). Elke aanroep telt mee voor je SmartThings API-abonnement: bij 30 s is dat ongeveer 2.880 aanroepen per dag per tv, bij 300 s ongeveer 288.",
+          "st_poll_on_interval": "Hoe vaak SmartThings wordt bevraagd terwijl de tv aan staat. 0 = alleen eenmaal bij elke keer aanzetten: dan worden de lijsten en waarden van bron, beeldmodus en geluidsmodus gelezen, en het verversingscommando (ongeveer eens per minuut) wordt overgeslagen. Kunstmodus verlaten telt als aanzetten. Het aanzetten wordt opgemerkt via de lokale WebSocket van de tv; houd dus een waarde boven 0 aan als die niet bereikbaar is. Wat terwijl de tv aan staat met de afstandsbediening of een andere app wordt gewijzigd (beeldmodus, geluidsmodus, ingang), verschijnt dan pas bij de volgende keer aanzetten; aan/uit, volume en ingang blijven via de lokale kanalen komen. Anders 5–600 s (standaard 30; waarden onder 5 tellen als 5). Elke aanroep telt mee voor je SmartThings API-abonnement: bij 30 s kost een uur kijken ongeveer 120 statusaanroepen plus ongeveer 60 verversingscommando's."
         }
       },
       "save_exit": {

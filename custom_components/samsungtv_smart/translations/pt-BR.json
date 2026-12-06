@@ -163,6 +163,10 @@
           "show_channel_number": "Use as informações de número dos canais de TV SmartThings",
           "power_on_method": "Método usado para ligar a TV",
           "show_adv_opt": "Mostrar menu opções"
+        },
+        "data_description": {
+          "use_st_status_info": "Usar o estado liga/desliga lido do SmartThings junto com a detecção local. Isso decide se os dados consultados são usados, não se o SmartThings é chamado: para fazer menos chamadas à nuvem, ajuste os intervalos do SmartThings nas opções avançadas (0 com a TV ligada, 0 desligada) ou reconfigure a TV como somente local.",
+          "use_st_channel_info": "Usar o nome e o número do canal lidos do SmartThings. Isso decide se os dados consultados são usados, não se o SmartThings é chamado: para fazer menos chamadas à nuvem, ajuste os intervalos do SmartThings nas opções avançadas (0 com a TV ligada, 0 desligada) ou reconfigure a TV como somente local."
         }
       },
       "menu": {
@@ -237,7 +241,8 @@
           "report_art_mode_as_off": "Opcional: relate a arte como desligada mantendo art_mode_status ligado. A visualização normal permanece ligada; o monitoramento de energia física e os controles do Modo Arte continuam. Desabilitado por padrão.",
           "art_on_non_frame": "Opcional: habilite o Modo Arte para uma TV que se declara não Frame mas executa o aplicativo de arte, como o Micro RGB R95H de 2026. O canal do aplicativo de arte é consultado pela versão e as entidades do Modo Arte são criadas apenas quando ele responde. Mantenha a TV ligada na primeira vez. Desabilitado por padrão.",
           "toggle_art_mode": "Somente TVs Frame. Quando a ação de alternar (toggle) do reprodutor de mídia é usada, alterna entre TV e Modo Arte em vez de desligar, como um toque curto no botão liga/desliga do controle da Frame: do Modo Arte volta para a TV, assistindo vai para o Modo Arte, e em espera liga a TV. Ligar, desligar e o interruptor Power não são afetados.",
-          "st_poll_off_interval": "Com que frequência o SmartThings é consultado enquanto a TV está desligada; para o Home Assistant isso inclui uma Frame exibindo arte. 0 = nunca: a ligação passa a ser detectada apenas localmente, então mantenha um valor acima de 0 se o WebSocket local da TV não estiver acessível e for o SmartThings que percebe a TV ligando. Caso contrário, 30–3600 s (padrão 300; valores abaixo de 30 contam como 30). Cada chamada conta no seu plano de API do SmartThings: a 30 s são cerca de 2.880 chamadas por dia por TV, a 300 s cerca de 288."
+          "st_poll_off_interval": "Com que frequência o SmartThings é consultado enquanto a TV está desligada; para o Home Assistant isso inclui uma Frame exibindo arte. 0 = nunca: a ligação passa a ser detectada apenas localmente, então mantenha um valor acima de 0 se o WebSocket local da TV não estiver acessível e for o SmartThings que percebe a TV ligando. Caso contrário, 30–3600 s (padrão 300; valores abaixo de 30 contam como 30). Cada chamada conta no seu plano de API do SmartThings: a 30 s são cerca de 2.880 chamadas por dia por TV, a 300 s cerca de 288.",
+          "st_poll_on_interval": "Com que frequência o SmartThings é consultado enquanto a TV está ligada. 0 = apenas uma vez a cada vez que a TV liga: as listas e os valores de fonte, modo de imagem e modo de som são lidos nesse momento, e o comando de atualização (cerca de uma vez por minuto) é ignorado. Sair do modo Arte conta como ligar a TV. A ligação é detectada pelo WebSocket local da TV, então mantenha um valor acima de 0 se ele não estiver acessível. O que for alterado com o controle remoto ou outro app enquanto a TV está ligada (modo de imagem, modo de som, entrada) só aparece na próxima vez que ela ligar; liga/desliga, volume e entrada continuam vindo pelos canais locais. Caso contrário, 5–600 s (padrão 30; valores abaixo de 5 contam como 5). Cada chamada conta no seu plano de API do SmartThings: a 30 s, uma hora de TV custa cerca de 120 consultas de status mais cerca de 60 comandos de atualização."
         }
       },
       "save_exit": {
