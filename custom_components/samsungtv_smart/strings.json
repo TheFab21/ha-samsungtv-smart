@@ -218,6 +218,7 @@
           "dump_apps": "Debug: Dump Applications",
           "toggle_art_mode": "Toggle Art Mode on Power",
           "st_poll_on_interval": "SmartThings interval when on (s)",
+          "st_poll_off_interval": "SmartThings interval when off (s)",
           "ip_control_poll_interval": "IP Control interval (s)",
           "content_list_interval": "Art content list refresh interval (s)",
           "art_exit_source": "Source after leaving Art Mode",
@@ -234,7 +235,8 @@
           "rest_app_poll_interval": "Apps with a recent reading from the normal tracker need no extra checks. Other apps refresh every 30 seconds by default, with up to 120 scheduled checks per app per hour. Results are cached between refreshes; source changes and Art Mode events can refresh sooner. An empty app list adds no requests.",
           "report_art_mode_as_off": "Optional: report artwork as off while keeping art_mode_status on. Normal viewing remains on; physical power tracking and Art Mode controls continue. Disabled by default.",
           "art_on_non_frame": "Optional: enable Art Mode for a TV that reports itself as not a Frame but runs the art app, such as the 2026 Micro RGB R95H. The art-app channel is asked for its version and the Art Mode entities are created only when it answers. Have the TV on the first time. Disabled by default.",
-          "toggle_art_mode": "Frame TVs only. When the media player's toggle action is used, switch between TV and Art Mode instead of powering off, like a short press of the Frame remote's power button: from Art Mode it goes back to the TV, while watching it goes to Art Mode, and from standby it turns the TV on. Turn on, turn off and the Power switch are not affected."
+          "toggle_art_mode": "Frame TVs only. When the media player's toggle action is used, switch between TV and Art Mode instead of powering off, like a short press of the Frame remote's power button: from Art Mode it goes back to the TV, while watching it goes to Art Mode, and from standby it turns the TV on. Turn on, turn off and the Power switch are not affected.",
+          "st_poll_off_interval": "How often SmartThings is asked while the TV is off, which for Home Assistant includes a Frame showing art. 0 = not at all: power-on is then detected locally only, so keep a value above 0 if the TV's local WebSocket cannot be reached and SmartThings is what notices it turning on. Otherwise 30–3600 s (default 300; values below 30 count as 30). Every call counts against your SmartThings API plan: at 30 s that is about 2,880 calls a day per TV, at 300 s about 288."
         }
       },
       "save_exit": {

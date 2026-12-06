@@ -76,7 +76,7 @@ MAX_CONTENT_LIST_INTERVAL = 3600
 # volume, mute) and keep polling every SCAN_INTERVAL; SmartThings is only
 # hit for cloud-only data (channel name, picture mode, sound mode, power
 # metering) at this slower cadence to cut cloud API usage. While the TV is
-# OFF, SmartThings is throttled to ST_POLL_OFF_INTERVAL regardless.
+# OFF, CONF_ST_POLL_OFF_INTERVAL applies instead.
 CONF_ST_POLL_ON_INTERVAL = "st_poll_on_interval"
 DEFAULT_ST_POLL_ON_INTERVAL = 30
 MIN_ST_POLL_ON_INTERVAL = 5
@@ -95,10 +95,28 @@ DEFAULT_IP_CONTROL_POLL_INTERVAL = 10
 MIN_IP_CONTROL_POLL_INTERVAL = 5
 MAX_IP_CONTROL_POLL_INTERVAL = 600
 
-# Fixed SmartThings poll cadence (seconds) while the TV is OFF. A short
-# keepalive so a power-on is still picked up from the cloud as a backup to
-# the local WebSocket, without hammering the API during standby.
-ST_POLL_OFF_INTERVAL = 30
+# SmartThings poll cadence (seconds) while the TV is OFF — which, for Home
+# Assistant, includes a Frame showing art. A keepalive so a power-on is still
+# picked up from the cloud as a backup to the local WebSocket; the WebSocket
+# wake edge already forces an immediate poll, so the keepalive is only that
+# backup. It used to be a fixed 30 s, which under Samsung's paid API plans is
+# 2,880 calls/day (~86,000/month) per TV in standby alone (issue #487).
+# 0 = never poll SmartThings while the TV is off (relies on local power
+# detection). Any other value is clamped to MIN..MAX.
+CONF_ST_POLL_OFF_INTERVAL = "st_poll_off_interval"
+DEFAULT_ST_POLL_OFF_INTERVAL = 300
+MIN_ST_POLL_OFF_INTERVAL = 30
+MAX_ST_POLL_OFF_INTERVAL = 3600
+ST_POLL_OFF_DISABLED = 0
+
+
+def clamp_st_poll_off_interval(value) -> int:
+    """Normalise a st_poll_off_interval: 0 stays 0, anything else MIN..MAX."""
+    value = int(value)
+    if value <= ST_POLL_OFF_DISABLED:
+        return ST_POLL_OFF_DISABLED
+    return max(MIN_ST_POLL_OFF_INTERVAL, min(MAX_ST_POLL_OFF_INTERVAL, value))
+
 
 # Persisted (entry.data): which SmartThings capability was VERIFIED to actually
 # actuate the panel for setPictureMode ("custom.picturemode" or

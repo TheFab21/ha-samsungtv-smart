@@ -288,10 +288,26 @@ Or by hand:
 > which they are local, free and faster — at the cost of re-pairing each one
 > and losing them from the SmartThings app.
 >
-> **Keeping the call volume down if you do subscribe.** SmartThings polling is
-> throttled and **configurable from 5 to 30 seconds** (with a separate, longer
-> content-list interval). At 30 s that is at most ~2 calls/minute while the TV
-> is on, and effectively none while it is off.
+> **Keeping the call volume down if you do subscribe.** Every SmartThings call
+> counts against the plan, and the integration polls on two separate cadences:
+>
+> - **SmartThings interval when on** (5–600 s, default 30) — one status call
+>   per interval while the TV is on: at 30 s that is 120 calls an hour of
+>   viewing, plus about one refresh command a minute.
+> - **SmartThings interval when off** (0 or 30–3600 s, default 300) — a
+>   keepalive while the TV is off. **A Frame showing art counts as off**, so
+>   this cadence usually runs most of the day. At 300 s it is 288 calls a day
+>   per TV; at 30 s (the fixed value before 9.8.0) it was 2,880 a day, about
+>   86,000 a month per TV, which on its own nearly fills a 100,000-calls-a-month
+>   plan. **0** stops polling while the TV is off: power-on is then detected
+>   by the local WebSocket only, so keep a value above 0 if the WebSocket
+>   cannot reach your TV and SmartThings is what notices it turning on.
+>
+> A rough monthly budget per TV is
+> `30 × ((24 − hours on) × 3,600 / off interval + hours on × (3,600 / on interval + 60))`
+> — with the defaults and 4 hours on a day, about 29,000 calls. Separate
+> SmartThings child sensors (the Frame light sensor) follow the same two
+> intervals.
 
 Three methods are available. Choose **one**.
 
@@ -446,7 +462,8 @@ After initial setup, click **Configure** on the integration card to access these
 | **App launch method** | Standard, Remote, or REST |
 | **Power on method** | How the TV is woken when it is off: **Wake-on-LAN** (default), **SmartThings**, or **IP Control**. This is an explicit choice, not "whatever is available" — pairing IP Control does not make it the wake method. Note that IP Control cannot wake a set that has left the network (port 1516 stops answering when it is off, and the integration then falls back to WOL), so on a Frame that drops off Wi-Fi in standby, **SmartThings** is the reliable option, with WOL next if the magic packet reaches it |
 | **WOL repeat count** | Number of WOL packets sent (1–5) |
-| **Scan interval** | SmartThings polling interval (seconds) |
+| **SmartThings interval when on** | How often SmartThings is polled while the TV is on (5–600 s, default 30). Each poll is a cloud call counted by your SmartThings API plan — see [Keeping the call volume down](#smartthings-authentication) |
+| **SmartThings interval when off** | Keepalive poll of SmartThings while the TV is off — for Home Assistant that includes a Frame showing art (0 or 30–3600 s, default 300; values below 30 count as 30). **0** = no cloud calls while off; power-on is then detected locally only, so keep it above 0 if the local WebSocket cannot reach the TV. 300 s is 288 calls/day per TV, 30 s is 2,880 |
 | **Use ST channel info** | Fetch live channel info from SmartThings |
 | **Use ST status info** | Fetch power/input status from SmartThings |
 | **Show channel number** | Display channel number alongside channel name |

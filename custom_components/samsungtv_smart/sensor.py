@@ -62,6 +62,7 @@ from .const import (
     CONF_IS_FRAME_TV,
     CONF_OAUTH_TOKEN,
     CONF_SLIDESHOW_API,
+    CONF_ST_POLL_OFF_INTERVAL,
     CONF_ST_POLL_ON_INTERVAL,
     CONF_WS_NAME,
     DATA_ART_API,
@@ -71,12 +72,14 @@ from .const import (
     DEFAULT_CONTENT_LIST_INTERVAL,
     DEFAULT_IP_CONTROL_POLL_INTERVAL,
     DEFAULT_PORT,
+    DEFAULT_ST_POLL_OFF_INTERVAL,
     DEFAULT_ST_POLL_ON_INTERVAL,
     DOMAIN,
     IS_FRAME_TV_ART_APP,
-    ST_POLL_OFF_INTERVAL,
+    ST_POLL_OFF_DISABLED,
     TUNER_INPUT_SOURCES,
     WS_PREFIX,
+    clamp_st_poll_off_interval,
     ip_control_port,
 )
 from .coordinator_entity import ChangedCoordinatorEntity
@@ -109,6 +112,13 @@ def _ip_control_poll_interval(entry: ConfigEntry) -> int:
 def _st_poll_on_interval(entry: ConfigEntry) -> int:
     """Configured SmartThings poll cadence (seconds) while the TV is ON."""
     return entry.options.get(CONF_ST_POLL_ON_INTERVAL, DEFAULT_ST_POLL_ON_INTERVAL)
+
+
+def _st_poll_off_interval(entry: ConfigEntry) -> int:
+    """Configured SmartThings keepalive (seconds) while the TV is OFF; 0 = none."""
+    return clamp_st_poll_off_interval(
+        entry.options.get(CONF_ST_POLL_OFF_INTERVAL, DEFAULT_ST_POLL_OFF_INTERVAL)
+    )
 
 
 def _tv_powered_off(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -174,7 +184,9 @@ def _st_child_gate(entity) -> bool:
     automations — and SmartThings keeps publishing it while the TV is off. So
     do NOT stop polling in standby (that froze the light sensor at its last
     value / left it unavailable after a restart while the TV was off); instead
-    fall back to the slow OFF keepalive cadence. When the TV is on, throttle to
+    fall back to the slow OFF keepalive cadence (``st_poll_off_interval``; with
+    that option at 0 the sensor is not polled while the TV is off and keeps its
+    last value). When the TV is on, throttle to
     the configured ST cadence rather than the 15 s module scan interval.
     ``entity`` must expose ``hass``, ``_entry`` and a mutable ``_st_last_poll``.
 
@@ -184,7 +196,9 @@ def _st_child_gate(entity) -> bool:
     if st_backoff_active(entity.hass, entity._entry.entry_id):
         return False
     if _tv_powered_off(entity.hass, entity._entry):
-        interval = ST_POLL_OFF_INTERVAL
+        interval = _st_poll_off_interval(entity._entry)
+        if interval == ST_POLL_OFF_DISABLED:
+            return False
     else:
         interval = _st_poll_on_interval(entity._entry)
     now = time.monotonic()
@@ -2811,12 +2825,16 @@ class SmartThingsPowerCoordinator(DataUpdateCoordinator):
             data[POWER_DATA_TV_OFF] = True
             return data
         # In Art Mode the Frame draws power but the draw barely changes, so poll
-        # at a fixed slow keepalive (ST_POLL_OFF_INTERVAL) rather than the — often
+        # at the slow OFF keepalive (st_poll_off_interval) rather than the — often
         # much faster — "when on" cadence used for responsive channel/picture-mode
         # updates. This decouples the power sensor from the comfort interval.
+        # With the keepalive at 0 the cloud is not asked while art is showing.
         if _tv_in_art_mode(self.hass, self._entry):
+            off_interval = _st_poll_off_interval(self._entry)
+            if off_interval == ST_POLL_OFF_DISABLED:
+                return self.data or {}
             now = time.monotonic()
-            if now - self._st_last_poll < ST_POLL_OFF_INTERVAL:
+            if now - self._st_last_poll < off_interval:
                 self.logger.debug(
                     "Power sensors: Art Mode, throttling SmartThings poll for %s",
                     self._device_name,
