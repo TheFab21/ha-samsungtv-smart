@@ -109,6 +109,7 @@ def _device(error):
     device = object.__new__(SamsungTVDevice)
     device._st = SimpleNamespace(async_device_update=AsyncMock(side_effect=error))
     device._use_channel_info = True
+    device._st_poll_on_interval = 30  # set in __init__; 0 skips the refresh (#490)
     device._st_last_exc = None
     device._st_auth_error_count = 0
     device._st_account_error = None

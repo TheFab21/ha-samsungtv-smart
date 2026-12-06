@@ -163,6 +163,10 @@
           "show_channel_number": "Mostrar número de canal",
           "power_on_method": "Método de encendido",
           "show_adv_opt": "Mostrar opciones avanzadas"
+        },
+        "data_description": {
+          "use_st_status_info": "Usar el estado de encendido leído de SmartThings junto con la detección local. Esto decide si se usan los datos consultados, no si se llama a SmartThings: para hacer menos llamadas a la nube, ajusta los intervalos de SmartThings en las opciones avanzadas (0 con la TV encendida, 0 apagada) o vuelve a configurar la TV como solo local.",
+          "use_st_channel_info": "Usar el nombre y el número del canal leídos de SmartThings. Esto decide si se usan los datos consultados, no si se llama a SmartThings: para hacer menos llamadas a la nube, ajusta los intervalos de SmartThings en las opciones avanzadas (0 con la TV encendida, 0 apagada) o vuelve a configurar la TV como solo local."
         }
       },
       "menu": {
@@ -236,7 +240,8 @@
           "report_art_mode_as_off": "Opcional: informa de la obra de arte como apagada manteniendo art_mode_status activo. La visualización normal sigue encendida; el seguimiento del encendido físico y los controles del modo Arte continúan. Desactivado de forma predeterminada.",
           "art_on_non_frame": "Opcional: habilita el modo Arte para un televisor que se declara no Frame pero ejecuta la aplicación de arte, como el Micro RGB R95H de 2026. Se consulta la versión al canal de la aplicación de arte y las entidades del modo Arte se crean solo si responde. Ten el televisor encendido la primera vez. Desactivado de forma predeterminada.",
           "toggle_art_mode": "Solo televisores Frame. Cuando se usa la acción de alternar (toggle) del reproductor multimedia, cambia entre TV y modo Arte en lugar de apagar, como una pulsación corta del botón de encendido del mando de la Frame: desde el modo Arte vuelve a la TV, mientras se ve la TV pasa al modo Arte, y desde el modo de espera enciende el televisor. Encender, apagar y el interruptor Power no se ven afectados.",
-          "st_poll_off_interval": "Con qué frecuencia se consulta SmartThings mientras la TV está apagada; para Home Assistant eso incluye una Frame mostrando arte. 0 = nunca: el encendido solo se detecta en local, así que mantén un valor mayor que 0 si el WebSocket local de la TV no es accesible y es SmartThings quien detecta el encendido. Si no, 30–3600 s (300 por defecto; los valores por debajo de 30 cuentan como 30). Cada llamada cuenta para tu plan de API de SmartThings: a 30 s son unas 2.880 llamadas al día por TV, a 300 s unas 288."
+          "st_poll_off_interval": "Con qué frecuencia se consulta SmartThings mientras la TV está apagada; para Home Assistant eso incluye una Frame mostrando arte. 0 = nunca: el encendido solo se detecta en local, así que mantén un valor mayor que 0 si el WebSocket local de la TV no es accesible y es SmartThings quien detecta el encendido. Si no, 30–3600 s (300 por defecto; los valores por debajo de 30 cuentan como 30). Cada llamada cuenta para tu plan de API de SmartThings: a 30 s son unas 2.880 llamadas al día por TV, a 300 s unas 288.",
+          "st_poll_on_interval": "Con qué frecuencia se consulta SmartThings mientras la TV está encendida. 0 = solo una vez en cada encendido: entonces se leen las listas y los valores de fuente, modo de imagen y modo de sonido, y se omite el comando de actualización (aproximadamente una vez por minuto). Salir del modo arte cuenta como un encendido. El encendido se detecta mediante el WebSocket local de la TV, así que mantén un valor mayor que 0 si no es accesible. Lo que se cambie con el mando u otra app mientras la TV está encendida (modo de imagen, modo de sonido, entrada) solo aparecerá en el siguiente encendido; encendido/apagado, volumen y entrada siguen llegando por los canales locales. Si no, 5–600 s (30 por defecto; los valores por debajo de 5 cuentan como 5). Cada llamada cuenta para tu plan de API de SmartThings: a 30 s, una hora de TV son unas 120 consultas de estado más unos 60 comandos de actualización."
         }
       },
       "save_exit": {

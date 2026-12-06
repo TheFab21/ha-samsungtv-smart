@@ -228,6 +228,7 @@ from .const import (
     SIGNAL_CONFIG_ENTITY,
     SIGNAL_WAKE_NUDGE,
     ST_POLL_OFF_DISABLED,
+    ST_POLL_ON_DISABLED,
     STD_APP_LIST,
     TUNER_INPUT_SOURCES,
     WS_PREFIX,
@@ -235,7 +236,9 @@ from .const import (
     AppLoadMethod,
     PowerOnMethod,
     clamp_st_poll_off_interval,
+    clamp_st_poll_on_interval,
     ip_control_port,
+    st_poll_on_retry_delay,
 )
 from .entity import SamsungTVEntity
 from .logo import LOGO_OPTION_DEFAULT, LocalImageUrl, Logo, LogoOption
@@ -1224,6 +1227,10 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         self._st_last_poll = 0.0
         self._st_poll_on_interval = DEFAULT_ST_POLL_ON_INTERVAL
         self._st_poll_off_interval = DEFAULT_ST_POLL_OFF_INTERVAL
+        # On-interval 0 (#490): a SmartThings read is owed once the TV is on —
+        # set while it is off or showing art, cleared by a successful read.
+        self._st_on_read_pending = True
+        self._st_on_read_failures = 0
         self._ws_was_connected = False
         self._setvolumebyst = False
 
@@ -2287,8 +2294,8 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         )
         self._use_st_status = self._get_option(CONF_USE_ST_STATUS_INFO, True)
         self._use_channel_info = self._get_option(CONF_USE_ST_CHANNEL_INFO, True)
-        self._st_poll_on_interval = self._get_option(
-            CONF_ST_POLL_ON_INTERVAL, DEFAULT_ST_POLL_ON_INTERVAL
+        self._st_poll_on_interval = clamp_st_poll_on_interval(
+            self._get_option(CONF_ST_POLL_ON_INTERVAL, DEFAULT_ST_POLL_ON_INTERVAL)
         )
         self._st_poll_off_interval = clamp_st_poll_off_interval(
             self._get_option(CONF_ST_POLL_OFF_INTERVAL, DEFAULT_ST_POLL_OFF_INTERVAL)
@@ -3544,7 +3551,9 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         throttled cadence: the configurable interval while the TV is ON, and
         the configurable keepalive (``st_poll_off_interval``, default 300 s)
         otherwise — or no poll at all while off when that option is 0, which
-        leaves power-on to local detection (#487). Power-on is
+        leaves power-on to local detection (#487). With the on-interval at 0
+        there is no periodic poll while on either: only the wake edge below
+        polls, once per power-on (#490). Power-on is
         detected locally: on the *transition* of the local WebSocket to
         connected, force one immediate poll so cloud-only fields refresh right
         away instead of lagging by the throttle interval. We key off the
@@ -3560,12 +3569,20 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         ws_connected = self._ws.is_connected
         wake_edge = ws_connected and not self._ws_was_connected
         self._ws_was_connected = ws_connected
+        if self._st_poll_on_interval == ST_POLL_ON_DISABLED and (
+            not ws_connected or self._art_mode_is_on() is True
+        ):
+            # Off or showing art: the next time the TV is on, read once. A
+            # Frame keeps its WebSocket up in Art Mode, so leaving art gives no
+            # wake edge — this is what makes it count as a power-on (#490).
+            self._st_on_read_pending = True
         if st_backoff_active(self.hass, self._entry_id):
             # Quota used up, client blocked or rate limited: the next call
             # would get the same answer and count against the quota again.
             return False
         if wake_edge:
             self._st_last_poll = now
+            self._st_on_read_pending = False
             return True
         if self._st_auth_error_count >= MAX_ST_AUTH_ERROR_COUNT:
             # SmartThings is refusing this device id outright. Keep a slow
@@ -3573,6 +3590,19 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             # stop polling at the normal cadence.
             interval = ST_POLL_AUTH_ERROR_INTERVAL
         elif self._state == MediaPlayerState.ON:
+            if self._st_poll_on_interval == ST_POLL_ON_DISABLED:
+                # On, and SmartThings is asked only at power-on: once after the
+                # TV came on (or left Art Mode) unless the wake edge above
+                # already read it, and again only if that read failed — after
+                # a back-off that grows with every failure (const.py).
+                if not self._st_on_read_pending:
+                    return False
+                delay = st_poll_on_retry_delay(self._st_on_read_failures)
+                if now - self._st_last_poll < delay:
+                    return False
+                self._st_last_poll = now
+                self._st_on_read_pending = False
+                return True
             interval = self._st_poll_on_interval
         elif self._st_poll_off_interval == ST_POLL_OFF_DISABLED:
             # Off (a Frame showing art included) and the user chose not to
@@ -3584,6 +3614,19 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             self._st_last_poll = now
             return True
         return False
+
+    def _note_st_read_result(self, ok: bool) -> None:
+        """At on-interval 0, owe the read again after a failure (#490).
+
+        A success resets the back-off; each failure lengthens it
+        (st_poll_on_retry_delay), so a cloud that keeps failing is not asked
+        every 30 s for as long as the TV is on.
+        """
+        if ok:
+            self._st_on_read_failures = 0
+        elif self._st_poll_on_interval == ST_POLL_ON_DISABLED:
+            self._st_on_read_pending = True
+            self._st_on_read_failures += 1
 
     @staticmethod
     def _st_error_is_authorization(exc: Exception) -> bool:
@@ -3631,11 +3674,18 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
 
     async def _async_st_update(self, **kwargs) -> bool | None:
         """Update SmartThings state of device."""
+        # With the on-interval at 0 the ~1/min refresh command is skipped as
+        # well, otherwise it would cost most of what the option saves (#490).
+        # Decided before the try: a fault here must not pass for a cloud error.
+        allow_refresh = (
+            self._st_poll_on_interval != ST_POLL_ON_DISABLED
+            and self._allow_st_refresh()
+        )
         try:
             async with asyncio.timeout(ST_UPDATE_TIMEOUT):
                 await self._st.async_device_update(
                     self._use_channel_info,
-                    allow_refresh=self._allow_st_refresh(),
+                    allow_refresh=allow_refresh,
                 )
         except (asyncio.TimeoutError, ClientConnectionError) as exc:
             self._log.debug("%s - SmartThings error: [%s]", self.entity_id, exc)
@@ -3833,6 +3883,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         if self._st and self._should_poll_st():
             if (st_update := await self._async_st_update()) is not None:
                 st_error = not st_update
+                self._note_st_read_result(st_update)
 
         result = await self._check_status()
         if not self._started_up or not result:

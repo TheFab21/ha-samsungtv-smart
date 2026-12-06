@@ -200,6 +200,7 @@ async def test_media_player_passes_panel_verdict_to_smartthings(allow_refresh):
     device = object.__new__(SamsungTVDevice)
     device._st = st
     device._use_channel_info = True
+    device._st_poll_on_interval = 30  # set in __init__; 0 skips the refresh (#490)
     device._st_last_exc = None
     device._st_auth_error_count = 0
     device.hass = None

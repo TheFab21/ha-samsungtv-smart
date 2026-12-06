@@ -77,10 +77,40 @@ MAX_CONTENT_LIST_INTERVAL = 3600
 # hit for cloud-only data (channel name, picture mode, sound mode, power
 # metering) at this slower cadence to cut cloud API usage. While the TV is
 # OFF, CONF_ST_POLL_OFF_INTERVAL applies instead.
+# 0 = no periodic poll while on (#490): SmartThings is then asked only at
+# power-on (the local wake edge), which keeps the source and picture/sound
+# mode lists and values correct for a handful of calls a day; the ~1/min
+# refresh command is skipped too. A change made with the remote or another app
+# while the TV is on then shows up at the next power-on. Any other value is
+# clamped to MIN..MAX.
 CONF_ST_POLL_ON_INTERVAL = "st_poll_on_interval"
 DEFAULT_ST_POLL_ON_INTERVAL = 30
 MIN_ST_POLL_ON_INTERVAL = 5
 MAX_ST_POLL_ON_INTERVAL = 600
+ST_POLL_ON_DISABLED = 0
+# At an on-interval of 0, a power-on read that failed is retried after
+# ST_POLL_ON_RETRY seconds, doubling with every further failure up to
+# ST_POLL_ON_RETRY_MAX, until one succeeds — so a cloud that keeps failing
+# costs a few calls an hour, not one every 30 s.
+ST_POLL_ON_RETRY = DEFAULT_ST_POLL_ON_INTERVAL
+ST_POLL_ON_RETRY_MAX = 600
+
+
+def st_poll_on_retry_delay(failures: int) -> int:
+    """Seconds before the next power-on read after `failures` failed ones."""
+    if failures <= 1:
+        return ST_POLL_ON_RETRY
+    return min(ST_POLL_ON_RETRY_MAX, ST_POLL_ON_RETRY * 2 ** (failures - 1))
+
+
+def clamp_st_poll_on_interval(value) -> int:
+    """Normalise a st_poll_on_interval: 0 stays 0, anything else MIN..MAX."""
+    value = int(value)
+    if value <= ST_POLL_ON_DISABLED:
+        return ST_POLL_ON_DISABLED
+    return max(MIN_ST_POLL_ON_INTERVAL, min(MAX_ST_POLL_ON_INTERVAL, value))
+
+
 # IP Control (local JSON-RPC) poll cadence (seconds) for the read-only state
 # sensors: speaker, volume, mute, picture size/mode, sound mode, input source
 # and — when the tuner is the active input — the local channel number. This is
