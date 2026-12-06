@@ -175,6 +175,7 @@
           "init": "Basic Options",
           "adv_opt": "Advanced Options",
           "art_identify": "Art Identification",
+          "art_folder_sync": "Folder Sync",
           "save_exit": "Save and Exit"
         }
       },
@@ -253,6 +254,23 @@
           "art_llm_model": "LLM model (blank = provider default)",
           "art_identify_personal": "Also identify personal photos (usually off)"
         }
+      },
+      "art_folder_sync": {
+        "title": "Folder sync",
+        "description": "Keep a folder of images mirrored to My Photos. While the TV is in Art Mode the folder is checked every few minutes: new and changed images are uploaded, and art whose file left the folder is deleted. What was uploaded is remembered by Home Assistant, so a read-only folder (NAS, media mount) works.",
+        "data": {
+          "art_folder_sync": "Enable folder sync",
+          "art_folder_path": "Folder (absolute path, e.g. /media/Frame)",
+          "art_folder_matte": "Matte for uploaded images (none = no matte)",
+          "art_folder_delete": "What to delete from My Photos",
+          "art_folder_slideshow": "Keep the TV's slideshow on My Photos",
+          "art_folder_shuffle": "Shuffle the slideshow",
+          "art_folder_interval": "Check the folder every"
+        },
+        "data_description": {
+          "art_folder_delete": "Only synced images: images you upload some other way stay. Everything: My Photos shows exactly the folder.",
+          "art_folder_slideshow": "The TV rotates the images itself. Keep = don't touch the slideshow setting."
+        }
       }
     },
     "error": {
@@ -260,7 +278,9 @@
       "ip_control_pair_failed": "Pairing failed. Make sure the TV is on and in normal viewing (not Art Mode), and that IP Remote is enabled, then try again.",
       "ip_control_unreachable": "Could not reach the TV on port 1516 -- nothing is listening there. This model most likely does not support IP Control; the TV's state and the IP Remote setting are not the cause. Only the backlight, colour tone, picture calibration and reboot entities depend on it.",
       "ip_control_no_host": "No host address is configured for this TV.",
-      "invalid_rest_app_list": "Enter unique display names and native app IDs using letters, digits, dots, underscores or hyphens."
+      "invalid_rest_app_list": "Enter unique display names and native app IDs using letters, digits, dots, underscores or hyphens.",
+      "folder_required": "Enter the folder to sync.",
+      "folder_not_found": "Home Assistant cannot find that folder."
     }
   },
   "application_credentials": {
@@ -924,6 +944,10 @@
           "description": "If true (default), power the TV on and switch it to Art Mode first. If false, only apply the change while Art Mode is already on screen, and do nothing otherwise — for automations that must not pull the TV out of an app or a menu."
         }
       }
+    },
+    "art_folder_sync": {
+      "name": "Sync Art Folder",
+      "description": "Run a folder sync pass now (folder sync must be enabled in the options). Returns what was uploaded and deleted (use a response variable)."
     }
   },
   "selector": {
@@ -963,6 +987,23 @@
       "options": {
         "on": "Add to favourites",
         "off": "Remove from favourites"
+      }
+    },
+    "art_folder_delete": {
+      "options": {
+        "synced": "Only images uploaded by folder sync",
+        "all": "Everything in My Photos that is not in the folder"
+      }
+    },
+    "art_folder_slideshow": {
+      "options": {
+        "keep": "Keep (don't change)",
+        "3min": "3 minutes",
+        "15min": "15 minutes",
+        "1h": "1 hour",
+        "12h": "12 hours",
+        "1d": "1 day",
+        "7d": "7 days"
       }
     }
   }
