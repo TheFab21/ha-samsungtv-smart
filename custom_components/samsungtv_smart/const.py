@@ -144,6 +144,30 @@ CONF_ART_LLM_MODEL = "art_llm_model"
 CONF_ART_IDENTIFY_PERSONAL = "art_identify_personal"
 
 ART_LLM_PROVIDERS = ("anthropic", "openai", "gemini")
+
+# Folder sync (opt-in): mirror a folder of images to My Photos.
+CONF_ART_FOLDER_SYNC = "art_folder_sync"
+CONF_ART_FOLDER_PATH = "art_folder_path"
+CONF_ART_FOLDER_MATTE = "art_folder_matte"
+CONF_ART_FOLDER_DELETE = "art_folder_delete"
+CONF_ART_FOLDER_SLIDESHOW = "art_folder_slideshow"
+CONF_ART_FOLDER_SHUFFLE = "art_folder_shuffle"
+CONF_ART_FOLDER_INTERVAL = "art_folder_interval"
+DEFAULT_ART_FOLDER_MATTE = "none"
+DEFAULT_ART_FOLDER_DELETE = "synced"
+DEFAULT_ART_FOLDER_SLIDESHOW = "keep"
+DEFAULT_ART_FOLDER_INTERVAL = 5
+ART_FOLDER_DELETE_MODES = ("synced", "all")
+ART_FOLDER_SLIDESHOW_OPTIONS = ("keep", "3min", "15min", "1h", "12h", "1d", "7d")
+ART_FOLDER_OPTIONS = (
+    CONF_ART_FOLDER_SYNC,
+    CONF_ART_FOLDER_PATH,
+    CONF_ART_FOLDER_MATTE,
+    CONF_ART_FOLDER_DELETE,
+    CONF_ART_FOLDER_SLIDESHOW,
+    CONF_ART_FOLDER_SHUFFLE,
+    CONF_ART_FOLDER_INTERVAL,
+)
 DEFAULT_ART_LLM_PROVIDER = "anthropic"
 # Last-resort defaults, used ONLY when the provider's model list cannot be
 # read (no key yet, or the API is unreachable). The real default is picked
@@ -372,6 +396,7 @@ SERVICE_ART_IDENTIFY = "art_identify"
 SERVICE_ART_SELECT_IMAGE = "art_select_image"
 SERVICE_ART_UPLOAD = "art_upload"
 SERVICE_ART_UPLOAD_BATCH = "art_upload_batch"
+SERVICE_ART_FOLDER_SYNC = "art_folder_sync"
 SERVICE_ART_DELETE = "art_delete"
 SERVICE_ART_GET_THUMBNAIL = "art_get_thumbnail"
 SERVICE_ART_GET_THUMBNAILS_BATCH = "art_get_thumbnails_batch"

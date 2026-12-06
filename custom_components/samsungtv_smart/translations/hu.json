@@ -175,7 +175,8 @@
           "init": "Alapbeállítások",
           "adv_opt": "Haladó opciók",
           "save_exit": "Opciók mentése és kilépés",
-          "art_identify": "Műalkotás azonosítása"
+          "art_identify": "Műalkotás azonosítása",
+          "art_folder_sync": "Mappa szinkronizálása"
         }
       },
       "source_list": {
@@ -253,6 +254,23 @@
           "art_llm_model": "LLM-modell (üres = szolgáltató alapértelmezése)",
           "art_identify_personal": "Személyes fotók azonosítása is (általában kikapcsolva)"
         }
+      },
+      "art_folder_sync": {
+        "title": "Mappa szinkronizálása",
+        "description": "Egy képmappát tükröz a Saját fotók közé. Amíg a TV Art módban van, a mappát néhány percenként ellenőrzi: az új és módosított képeket feltölti, és törli azokat a műveket, amelyek fájlja kikerült a mappából. A Home Assistant megjegyzi, mit töltött fel, így írásvédett mappa (NAS, média csatolás) is működik. Üres vagy olvashatatlan mappa (nem csatolt megosztás) soha nem töröl semmit.",
+        "data": {
+          "art_folder_sync": "Mappa szinkronizálásának bekapcsolása",
+          "art_folder_path": "Mappa (abszolút útvonal, pl. /media/Frame)",
+          "art_folder_matte": "Paszpartu a feltöltött képekhez (none = nincs)",
+          "art_folder_delete": "Mit töröljön a Saját fotók közül",
+          "art_folder_slideshow": "A TV diavetítése maradjon a Saját fotókon",
+          "art_folder_shuffle": "Véletlenszerű diavetítés",
+          "art_folder_interval": "Mappa ellenőrzése ennyi időnként"
+        },
+        "data_description": {
+          "art_folder_delete": "Csak szinkronizált képek: a máshogy feltöltött képek maradnak. Minden: a Saját fotók pontosan a mappát mutatja, és a telefonról küldött fotók törlődnek.",
+          "art_folder_slideshow": "A TV maga váltja a képeket. Megtartás = a diavetítés beállításához nem nyúl."
+        }
       }
     },
     "error": {
@@ -260,7 +278,9 @@
       "ip_control_no_host": "Nincs gazdacím beállítva ehhez a TV-hez.",
       "ip_control_pair_failed": "A párosítás sikertelen. Győződjön meg róla, hogy a TV be van kapcsolva és normál nézetben van (nem Art módban), és hogy az IP Remote engedélyezve van, majd próbálja újra.",
       "ip_control_unreachable": "A tévé nem érhető el az 1516-os porton: semmi nem figyel rajta. Így sem a tévé állapota, sem az IP Remote beállítás nem az ok. Ez a modell nagy valószínűséggel nem támogatja az IP Controlt. Csak a háttérvilágítás, színtónus, képkalibráció és újraindítás entitások függenek tőle.",
-      "invalid_rest_app_list": "Adj meg egyedi megjelenített neveket és natív alkalmazásazonosítókat betűkkel, számjegyekkel, pontokkal, aláhúzásokkal vagy kötőjelekkel."
+      "invalid_rest_app_list": "Adj meg egyedi megjelenített neveket és natív alkalmazásazonosítókat betűkkel, számjegyekkel, pontokkal, aláhúzásokkal vagy kötőjelekkel.",
+      "folder_required": "Add meg a szinkronizálandó mappát.",
+      "folder_not_found": "A Home Assistant nem találja ezt a mappát."
     }
   },
   "application_credentials": {
@@ -563,6 +583,31 @@
     "camera": {
       "art_current": {
         "name": "Aktuális műalkotás"
+      }
+    }
+  },
+  "services": {
+    "art_folder_sync": {
+      "name": "Art mappa szinkronizálása",
+      "description": "Azonnal lefuttat egy szinkronizálást (be kell kapcsolni a beállításokban). Visszaadja, mit töltött fel és mit törölt (használj válaszváltozót)."
+    }
+  },
+  "selector": {
+    "art_folder_delete": {
+      "options": {
+        "synced": "Csak a szinkronizálás által feltöltött képek",
+        "all": "Minden a Saját fotók közül, ami nincs a mappában"
+      }
+    },
+    "art_folder_slideshow": {
+      "options": {
+        "keep": "Megtartás (nem változtat)",
+        "3min": "3 perc",
+        "15min": "15 perc",
+        "1h": "1 óra",
+        "12h": "12 óra",
+        "1d": "1 nap",
+        "7d": "7 nap"
       }
     }
   }

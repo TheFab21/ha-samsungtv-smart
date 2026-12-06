@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from numbers import Number
+import os
 import re
 import socket
 from typing import Any, Dict
@@ -40,6 +41,9 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     EntitySelector,
     EntitySelectorConfig,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     ObjectSelector,
     SelectOptionDict,
     SelectSelector,
@@ -57,6 +61,9 @@ from . import (
     update_shared_oauth_token,
 )
 from .const import (
+    ART_FOLDER_DELETE_MODES,
+    ART_FOLDER_OPTIONS,
+    ART_FOLDER_SLIDESHOW_OPTIONS,
     ART_LLM_PROVIDERS,
     ATTR_DEVICE_MAC,
     ATTR_DEVICE_MODEL,
@@ -70,6 +77,13 @@ from .const import (
     CONF_APP_LIST,
     CONF_APP_LOAD_METHOD,
     CONF_ART_EXIT_SOURCE,
+    CONF_ART_FOLDER_DELETE,
+    CONF_ART_FOLDER_INTERVAL,
+    CONF_ART_FOLDER_MATTE,
+    CONF_ART_FOLDER_PATH,
+    CONF_ART_FOLDER_SHUFFLE,
+    CONF_ART_FOLDER_SLIDESHOW,
+    CONF_ART_FOLDER_SYNC,
     CONF_ART_IDENTIFY_ENABLE,
     CONF_ART_IDENTIFY_PERSONAL,
     CONF_ART_LLM_API_KEY,
@@ -120,6 +134,10 @@ from .const import (
     CONF_USE_ST_STATUS_INFO,
     CONF_WOL_REPEAT,
     CONF_WS_NAME,
+    DEFAULT_ART_FOLDER_DELETE,
+    DEFAULT_ART_FOLDER_INTERVAL,
+    DEFAULT_ART_FOLDER_MATTE,
+    DEFAULT_ART_FOLDER_SLIDESHOW,
     DEFAULT_CONTENT_LIST_INTERVAL,
     DEFAULT_IP_CONTROL_POLL_INTERVAL,
     DEFAULT_PORT,
@@ -1508,6 +1526,13 @@ class OptionsFlowHandler(OptionsFlow):
             for key, values in config_entry.options.items()
             if key in [CONF_SYNC_TURN_OFF, CONF_SYNC_TURN_ON]
         }
+        # Kept apart like the advanced options: the basic form replaces
+        # _std_options wholesale, which dropped these on every save.
+        self._folder_opt = {
+            key: values
+            for key, values in config_entry.options.items()
+            if key in ART_FOLDER_OPTIONS
+        }
         self._app_list = self._std_options.get(CONF_APP_LIST)
         self._channel_list = self._std_options.get(CONF_CHANNEL_LIST)
         self._source_list = self._std_options.get(CONF_SOURCE_LIST)
@@ -1520,6 +1545,7 @@ class OptionsFlowHandler(OptionsFlow):
         """Save configuration options."""
         data.update(self._adv_options)
         data.update(self._sync_ent_opt)
+        data.update(self._folder_opt)
         entry_data = {k: v for k, v in data.items() if v is not None}
         for key, value in entry_data.items():
             if key in ENUM_OPTIONS:
@@ -1650,6 +1676,7 @@ class OptionsFlowHandler(OptionsFlow):
                 "init",
                 "adv_opt",
                 "art_identify",
+                "art_folder_sync",
                 "save_exit",
             ],
         )
@@ -1778,6 +1805,97 @@ class OptionsFlowHandler(OptionsFlow):
         return self.async_show_form(
             step_id="art_identify",
             data_schema=vol.Schema(schema),
+        )
+
+    async def async_step_art_folder_sync(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Configure folder sync: mirror a folder of images to My Photos.
+
+        Stored in the options with the rest; applied live (no reload) when the
+        options are saved.
+        """
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            folder = (user_input.get(CONF_ART_FOLDER_PATH) or "").strip()
+            enabled = user_input.get(CONF_ART_FOLDER_SYNC, False)
+            if enabled and not folder:
+                errors[CONF_ART_FOLDER_PATH] = "folder_required"
+            elif enabled and not await self.hass.async_add_executor_job(
+                os.path.isdir, folder
+            ):
+                errors[CONF_ART_FOLDER_PATH] = "folder_not_found"
+            else:
+                self._folder_opt = {
+                    key: user_input[key]
+                    for key in ART_FOLDER_OPTIONS
+                    if key in user_input
+                }
+                self._folder_opt[CONF_ART_FOLDER_PATH] = folder
+                self._folder_opt[CONF_ART_FOLDER_INTERVAL] = int(
+                    user_input.get(
+                        CONF_ART_FOLDER_INTERVAL, DEFAULT_ART_FOLDER_INTERVAL
+                    )
+                )
+                return await self.async_step_menu()
+
+        opts = {**self._folder_opt, **(user_input or {})}
+        schema = {
+            vol.Required(
+                CONF_ART_FOLDER_SYNC,
+                default=opts.get(CONF_ART_FOLDER_SYNC, False),
+            ): bool,
+            vol.Optional(
+                CONF_ART_FOLDER_PATH,
+                default=opts.get(CONF_ART_FOLDER_PATH, ""),
+            ): TextSelector(),
+            vol.Required(
+                CONF_ART_FOLDER_MATTE,
+                default=opts.get(CONF_ART_FOLDER_MATTE, DEFAULT_ART_FOLDER_MATTE),
+            ): TextSelector(),
+            vol.Required(
+                CONF_ART_FOLDER_DELETE,
+                default=opts.get(CONF_ART_FOLDER_DELETE, DEFAULT_ART_FOLDER_DELETE),
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(ART_FOLDER_DELETE_MODES),
+                    translation_key=CONF_ART_FOLDER_DELETE,
+                    mode=SelectSelectorMode.LIST,
+                )
+            ),
+            vol.Required(
+                CONF_ART_FOLDER_SLIDESHOW,
+                default=opts.get(
+                    CONF_ART_FOLDER_SLIDESHOW, DEFAULT_ART_FOLDER_SLIDESHOW
+                ),
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(ART_FOLDER_SLIDESHOW_OPTIONS),
+                    translation_key=CONF_ART_FOLDER_SLIDESHOW,
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            vol.Required(
+                CONF_ART_FOLDER_SHUFFLE,
+                default=opts.get(CONF_ART_FOLDER_SHUFFLE, True),
+            ): bool,
+            vol.Required(
+                CONF_ART_FOLDER_INTERVAL,
+                default=opts.get(CONF_ART_FOLDER_INTERVAL, DEFAULT_ART_FOLDER_INTERVAL),
+            ): NumberSelector(
+                NumberSelectorConfig(
+                    min=1,
+                    max=1440,
+                    step=1,
+                    unit_of_measurement="min",
+                    mode=NumberSelectorMode.BOX,
+                )
+            ),
+        }
+        return self.async_show_form(
+            step_id="art_folder_sync",
+            data_schema=vol.Schema(schema),
+            errors=errors,
         )
 
     async def async_step_save_exit(self, _) -> ConfigFlowResult:

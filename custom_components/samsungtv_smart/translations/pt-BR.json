@@ -175,7 +175,8 @@
           "init": "Basic Options",
           "adv_opt": "Advanced Options",
           "save_exit": "Save and Exit",
-          "art_identify": "Identificação de obras de arte"
+          "art_identify": "Identificação de obras de arte",
+          "art_folder_sync": "Sincronização de pasta"
         }
       },
       "source_list": {
@@ -253,6 +254,23 @@
           "art_llm_model": "Modelo de LLM (em branco = padrão do provedor)",
           "art_identify_personal": "Também identificar fotos pessoais (geralmente desligado)"
         }
+      },
+      "art_folder_sync": {
+        "title": "Sincronização de pasta",
+        "description": "Mantém uma pasta de imagens espelhada em Minhas fotos. Enquanto a TV está no modo Arte, a pasta é verificada a cada poucos minutos: imagens novas ou alteradas são enviadas e obras cujo arquivo saiu da pasta são excluídas. O Home Assistant lembra o que enviou, então uma pasta somente leitura (NAS, montagem de mídia) funciona. Uma pasta vazia ou ilegível (compartilhamento não montado) nunca exclui nada.",
+        "data": {
+          "art_folder_sync": "Ativar a sincronização de pasta",
+          "art_folder_path": "Pasta (caminho absoluto, ex. /media/Frame)",
+          "art_folder_matte": "Moldura das imagens enviadas (none = nenhuma)",
+          "art_folder_delete": "O que excluir de Minhas fotos",
+          "art_folder_slideshow": "Manter a apresentação da TV em Minhas fotos",
+          "art_folder_shuffle": "Apresentação aleatória",
+          "art_folder_interval": "Verificar a pasta a cada"
+        },
+        "data_description": {
+          "art_folder_delete": "Somente imagens sincronizadas: as enviadas de outra forma ficam. Tudo: Minhas fotos mostra exatamente a pasta, e as fotos enviadas pelo celular são excluídas.",
+          "art_folder_slideshow": "A TV alterna as imagens sozinha. Manter = não mexer na configuração da apresentação."
+        }
       }
     },
     "error": {
@@ -260,7 +278,9 @@
       "ip_control_no_host": "Nenhum endereço de host está configurado para esta TV.",
       "ip_control_pair_failed": "Falha no emparelhamento. Verifique se a TV está ligada e em visualização normal (não no modo Arte) e se o IP Remote está ativado, depois tente novamente.",
       "ip_control_unreachable": "Não foi possível acessar a TV na porta 1516: nada está escutando nela. Portanto, nem o estado da TV nem a configuração IP Remote são a causa. É provável que este modelo não seja compatível com o IP Control. Apenas as entidades de luz de fundo, tom de cor, calibração de imagem e reinicialização dependem dele.",
-      "invalid_rest_app_list": "Insira nomes de exibição e IDs de aplicativo nativos únicos usando letras, dígitos, pontos, sublinhados ou hifens."
+      "invalid_rest_app_list": "Insira nomes de exibição e IDs de aplicativo nativos únicos usando letras, dígitos, pontos, sublinhados ou hifens.",
+      "folder_required": "Informe a pasta a sincronizar.",
+      "folder_not_found": "O Home Assistant não encontra essa pasta."
     }
   },
   "application_credentials": {
@@ -563,6 +583,31 @@
     "camera": {
       "art_current": {
         "name": "Obra atual"
+      }
+    }
+  },
+  "services": {
+    "art_folder_sync": {
+      "name": "Sincronizar pasta de arte",
+      "description": "Executa agora uma sincronização (ela precisa estar ativada nas opções). Retorna o que foi enviado e excluído (use uma variável de resposta)."
+    }
+  },
+  "selector": {
+    "art_folder_delete": {
+      "options": {
+        "synced": "Somente imagens enviadas pela sincronização",
+        "all": "Tudo em Minhas fotos que não está na pasta"
+      }
+    },
+    "art_folder_slideshow": {
+      "options": {
+        "keep": "Manter (não alterar)",
+        "3min": "3 minutos",
+        "15min": "15 minutos",
+        "1h": "1 hora",
+        "12h": "12 horas",
+        "1d": "1 dia",
+        "7d": "7 dias"
       }
     }
   }

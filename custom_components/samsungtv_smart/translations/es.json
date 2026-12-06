@@ -175,7 +175,8 @@
           "init": "Opciones básicas",
           "adv_opt": "Opciones avanzadas",
           "save_exit": "Guardar y salir",
-          "art_identify": "Identificación de obras de arte"
+          "art_identify": "Identificación de obras de arte",
+          "art_folder_sync": "Sincronización de carpeta"
         }
       },
       "source_list": {
@@ -253,6 +254,23 @@
           "art_llm_model": "Modelo de LLM (en blanco = predeterminado del proveedor)",
           "art_identify_personal": "Identificar también fotos personales (normalmente desactivado)"
         }
+      },
+      "art_folder_sync": {
+        "title": "Sincronización de carpeta",
+        "description": "Mantiene una carpeta de imágenes reflejada en Mis fotos. Mientras la TV está en modo Arte, la carpeta se revisa cada pocos minutos: las imágenes nuevas o modificadas se suben y las obras cuyo archivo salió de la carpeta se eliminan. Home Assistant recuerda lo que subió, así que una carpeta de solo lectura (NAS, montaje de medios) funciona. Una carpeta vacía o ilegible (recurso no montado) nunca elimina nada.",
+        "data": {
+          "art_folder_sync": "Activar la sincronización de carpeta",
+          "art_folder_path": "Carpeta (ruta absoluta, p. ej. /media/Frame)",
+          "art_folder_matte": "Paspartú de las imágenes subidas (none = ninguno)",
+          "art_folder_delete": "Qué eliminar de Mis fotos",
+          "art_folder_slideshow": "Mantener la presentación de la TV en Mis fotos",
+          "art_folder_shuffle": "Presentación aleatoria",
+          "art_folder_interval": "Revisar la carpeta cada"
+        },
+        "data_description": {
+          "art_folder_delete": "Solo imágenes sincronizadas: las subidas de otra forma se quedan. Todo: Mis fotos muestra exactamente la carpeta, y las fotos enviadas desde el móvil se eliminan.",
+          "art_folder_slideshow": "La TV rota las imágenes ella misma. Mantener = no tocar el ajuste de la presentación."
+        }
       }
     },
     "error": {
@@ -260,7 +278,9 @@
       "ip_control_no_host": "No hay ninguna dirección de host configurada para este televisor.",
       "ip_control_pair_failed": "Error de emparejamiento. Asegúrate de que el televisor esté encendido y en visualización normal (no en modo Arte), y de que IP Remote esté activado, luego inténtalo de nuevo.",
       "ip_control_unreachable": "No se puede conectar con el televisor en el puerto 1516: no hay nada escuchando ahí. Por tanto, ni el estado del televisor ni el ajuste IP Remote son la causa. Es probable que este modelo no admita IP Control. Solo dependen de él las entidades de retroiluminación, tono de color, calibración de imagen y reinicio.",
-      "invalid_rest_app_list": "Introduce nombres visibles e ID de aplicación nativos únicos usando letras, dígitos, puntos, guiones bajos o guiones."
+      "invalid_rest_app_list": "Introduce nombres visibles e ID de aplicación nativos únicos usando letras, dígitos, puntos, guiones bajos o guiones.",
+      "folder_required": "Indica la carpeta que quieres sincronizar.",
+      "folder_not_found": "Home Assistant no encuentra esa carpeta."
     }
   },
   "application_credentials": {
@@ -563,6 +583,31 @@
     "camera": {
       "art_current": {
         "name": "Obra actual"
+      }
+    }
+  },
+  "services": {
+    "art_folder_sync": {
+      "name": "Sincronizar carpeta de arte",
+      "description": "Ejecuta ahora una sincronización (debe estar activada en las opciones). Devuelve lo que se subió y eliminó (usa una variable de respuesta)."
+    }
+  },
+  "selector": {
+    "art_folder_delete": {
+      "options": {
+        "synced": "Solo las imágenes subidas por la sincronización",
+        "all": "Todo lo que en Mis fotos no está en la carpeta"
+      }
+    },
+    "art_folder_slideshow": {
+      "options": {
+        "keep": "Mantener (no cambiar)",
+        "3min": "3 minutos",
+        "15min": "15 minutos",
+        "1h": "1 hora",
+        "12h": "12 horas",
+        "1d": "1 día",
+        "7d": "7 días"
       }
     }
   }

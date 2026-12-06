@@ -1037,6 +1037,7 @@ These services require a Samsung **Frame TV** with Art Mode. They are called on 
 | `samsungtv_smart.art_select_image` | Display a specific artwork by content ID. Powers the TV on into Art Mode first, unless `wake: false` (then only acts while Art Mode is already on) |
 | `samsungtv_smart.art_upload` | Upload a local image to the TV — see [What happens to your image](#what-happens-to-your-image) |
 | `samsungtv_smart.art_upload_batch` | Upload every image in a folder — idempotent re-runs (skips unchanged files) + throttle for large batches + optional perceptual duplicate check |
+| `samsungtv_smart.art_folder_sync` | Run a [folder sync](#folder-sync) pass now and return what was uploaded, deleted or failed (folder sync must be enabled in the options) |
 | `samsungtv_smart.art_identify` | Identify the current artwork (reverse image search + LLM) and return its metadata. Requires the Art Identification option to be configured |
 | `samsungtv_smart.art_delete` | Delete a user-uploaded artwork (MY-* IDs only) |
 | `samsungtv_smart.art_get_thumbnail` | Download a single artwork thumbnail |
@@ -1187,10 +1188,64 @@ card alike — is therefore normalised first:
   appeared rotated on the TV no longer do.
 - **HEIC/HEIF accepted.** Photos straight from an iPhone work without
   converting them first.
+- **Colours converted to sRGB** from the photo's embedded profile. Phone
+  photos are often Display P3, and the Frame shows every image as sRGB: sent
+  as they were, they looked washed out next to the same photo sent by the
+  SmartThings app.
 
 Uploading does **not** change what is on screen: it never switches the TV into
 Art Mode, and never pulls it away from the input you are watching. The artwork
 is added to the Frame's library, exactly as the SmartThings app does it.
+
+### Folder sync
+
+Keeps a folder of images mirrored to the Frame's **My Photos**, with no
+automation: put photos in a folder (a NAS share, a media folder) and the Frame
+shows them. Opt-in, under **Options → Folder sync** (advanced options), per TV.
+
+While the TV is in Art Mode, the folder is checked every *N* minutes (default
+5):
+
+- new and changed images are uploaded, through the same path as every other
+  upload (see [What happens to your image](#what-happens-to-your-image)) and
+  with the matte you choose;
+- art whose file has left the folder is deleted from the TV;
+- art someone deleted on the TV is uploaded again.
+
+What was uploaded is remembered in Home Assistant's own storage, not in the
+folder, so a **read-only folder** works (an NFS/SMB share mounted read-only,
+for example). The folder is polled rather than watched, because file-change
+notifications don't cross NFS/SMB. Uploads are spaced 3 s apart, and two passes
+never overlap.
+
+| Option | What it does |
+|---|---|
+| **Folder** | Absolute path, e.g. `/media/Frame` or `/share/Frame`. Must exist when you save. |
+| **Matte** | Matte for uploaded images (`none` = no matte). |
+| **What to delete** | `synced` (default): only art this feature uploaded is ever deleted. `all`: **every My Photos image that is not in the folder is deleted**, including photos you sent from your phone or the SmartThings app, so the TV shows exactly the folder. |
+| **Slideshow** | `keep` (default) leaves the TV's slideshow alone. An interval (3 min … 7 days) keeps the TV's own My Photos slideshow on, re-applying it if it was turned off or changed, and brings the TV back to a synced photo if it fell back to a built-in artwork (which it does when the image on screen is deleted). |
+| **Shuffle** | Slideshow in random order. |
+| **Check every** | Minutes between passes (1–1440, default 5). |
+
+> ⚠️ **`all` cannot be undone.** Photos that exist only on the TV (sent from
+> the phone) are deleted for good. Keep the default `synced` unless the folder
+> really is the only source of your My Photos.
+
+**When the folder is unavailable, nothing is deleted.** A pass stops without
+touching the TV if the folder is missing or unreadable, **or empty**: a share
+that is down usually leaves its mount point behind, empty, and that must not
+read as "every photo was removed". It also stops if the TV doesn't return its
+artwork list. The next pass after the share is back carries on as if nothing
+happened. To empty the TV, turn folder sync off and delete by hand.
+
+`samsungtv_smart.art_folder_sync` (on the Frame's `media_player`) runs a pass
+right away. Like the upload services, it powers the TV on if it is in standby,
+but never switches it into Art Mode or away from what you are watching. With a
+response variable it
+returns `folder`, `files` (images found), `uploaded` and `deleted` (content
+ids), `failed` (file names) and, when the slideshow option is set,
+`slideshow` (`set`, `unchanged`, `art_mode_off` or `error`). A pass that
+stopped returns an `error` saying why.
 
 ### Thumbnail Downloads
 

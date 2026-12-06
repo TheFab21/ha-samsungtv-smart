@@ -175,7 +175,8 @@
           "init": "Options de base",
           "adv_opt": "Options avancées",
           "save_exit": "Enregistrer et quitter",
-          "art_identify": "Identification des œuvres"
+          "art_identify": "Identification des œuvres",
+          "art_folder_sync": "Synchronisation de dossier"
         }
       },
       "source_list": {
@@ -253,6 +254,23 @@
           "art_llm_model": "Modèle LLM (vide = valeur par défaut du fournisseur)",
           "art_identify_personal": "Identifier aussi les photos personnelles (généralement désactivé)"
         }
+      },
+      "art_folder_sync": {
+        "title": "Synchronisation de dossier",
+        "description": "Garde un dossier d'images reproduit dans Mes photos. Tant que la TV est en mode Art, le dossier est vérifié toutes les quelques minutes : les images nouvelles ou modifiées sont envoyées, et les œuvres dont le fichier a quitté le dossier sont supprimées. Home Assistant mémorise ce qu'il a envoyé, donc un dossier en lecture seule (NAS, montage média) convient. Un dossier vide ou illisible (partage non monté) ne supprime jamais rien.",
+        "data": {
+          "art_folder_sync": "Activer la synchronisation de dossier",
+          "art_folder_path": "Dossier (chemin absolu, ex. /media/Frame)",
+          "art_folder_matte": "Passe-partout des images envoyées (none = aucun)",
+          "art_folder_delete": "Ce qu'il faut supprimer de Mes photos",
+          "art_folder_slideshow": "Garder le diaporama de la TV sur Mes photos",
+          "art_folder_shuffle": "Diaporama aléatoire",
+          "art_folder_interval": "Vérifier le dossier toutes les"
+        },
+        "data_description": {
+          "art_folder_delete": "Images synchronisées seulement : les images envoyées autrement restent. Tout : Mes photos montre exactement le dossier, et les photos envoyées depuis le téléphone sont supprimées.",
+          "art_folder_slideshow": "La TV fait tourner les images elle-même. Garder = ne pas toucher au réglage du diaporama."
+        }
       }
     },
     "error": {
@@ -260,7 +278,9 @@
       "ip_control_pair_failed": "Échec de l'appairage. Vérifiez que le téléviseur est allumé en visionnage normal (pas en mode Art) et que IP Remote est activé, puis réessayez.",
       "ip_control_unreachable": "Impossible de joindre le téléviseur sur le port 1516 : rien n'écoute à cette adresse. L'état du téléviseur et le réglage IP Remote ne sont donc pas en cause. Ce modèle ne prend probablement pas en charge IP Control. Seules les entités rétroéclairage, tonalité des couleurs, calibration de l'image et redémarrage en dépendent.",
       "ip_control_no_host": "Aucune adresse hôte n'est configurée pour ce téléviseur.",
-      "invalid_rest_app_list": "Saisissez des noms d'affichage et des ID d'application uniques, avec des lettres, chiffres, points, tirets bas ou traits d'union."
+      "invalid_rest_app_list": "Saisissez des noms d'affichage et des ID d'application uniques, avec des lettres, chiffres, points, tirets bas ou traits d'union.",
+      "folder_required": "Indiquez le dossier à synchroniser.",
+      "folder_not_found": "Home Assistant ne trouve pas ce dossier."
     }
   },
   "application_credentials": {
@@ -563,6 +583,31 @@
     "camera": {
       "art_current": {
         "name": "Œuvre affichée"
+      }
+    }
+  },
+  "services": {
+    "art_folder_sync": {
+      "name": "Synchroniser le dossier Art",
+      "description": "Lance tout de suite une synchronisation (elle doit être activée dans les options). Renvoie ce qui a été envoyé et supprimé (utilisez une variable de réponse)."
+    }
+  },
+  "selector": {
+    "art_folder_delete": {
+      "options": {
+        "synced": "Seulement les images envoyées par la synchronisation",
+        "all": "Tout ce qui, dans Mes photos, n'est pas dans le dossier"
+      }
+    },
+    "art_folder_slideshow": {
+      "options": {
+        "keep": "Garder (ne pas changer)",
+        "3min": "3 minutes",
+        "15min": "15 minutes",
+        "1h": "1 heure",
+        "12h": "12 heures",
+        "1d": "1 jour",
+        "7d": "7 jours"
       }
     }
   }
