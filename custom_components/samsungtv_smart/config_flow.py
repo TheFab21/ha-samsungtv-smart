@@ -107,6 +107,7 @@ from .const import (
     CONF_SOURCE_LIST,
     CONF_ST_ENTRY_UNIQUE_ID,
     CONF_ST_PICTURE_MODE_CAPABILITY,
+    CONF_ST_POLL_OFF_INTERVAL,
     CONF_ST_POLL_ON_INTERVAL,
     CONF_SUPPORTS_GET_BRIGHTNESS,
     CONF_SUPPORTS_GET_COLOR_TEMPERATURE,
@@ -125,11 +126,13 @@ from .const import (
     DEFAULT_REPORT_ART_MODE_AS_OFF,
     DEFAULT_REST_APP_LIST,
     DEFAULT_REST_APP_POLL_INTERVAL,
+    DEFAULT_ST_POLL_OFF_INTERVAL,
     DEFAULT_ST_POLL_ON_INTERVAL,
     DOMAIN,
     IP_CONTROL_PORTS,
     MAX_CONTENT_LIST_INTERVAL,
     MAX_IP_CONTROL_POLL_INTERVAL,
+    MAX_ST_POLL_OFF_INTERVAL,
     MAX_ST_POLL_ON_INTERVAL,
     MAX_WOL_REPEAT,
     MIN_CONTENT_LIST_INTERVAL,
@@ -139,6 +142,7 @@ from .const import (
     RESULT_ST_DEVICE_USED,
     RESULT_SUCCESS,
     RESULT_WRONG_APIKEY,
+    ST_POLL_OFF_DISABLED,
     AppLaunchMethod,
     AppLoadMethod,
     PowerOnMethod,
@@ -190,6 +194,7 @@ ADVANCED_OPTIONS = [
     CONF_EXTERNAL_AUDIO_ENTITY,
     CONF_PING_PORT,
     CONF_IP_CONTROL_POLL_INTERVAL,
+    CONF_ST_POLL_OFF_INTERVAL,
     CONF_ST_POLL_ON_INTERVAL,
     CONF_WOL_REPEAT,
     CONF_TOGGLE_ART_MODE,
@@ -2029,6 +2034,22 @@ class OptionsFlowHandler(OptionsFlow):
                     vol.Clamp(
                         min=MIN_ST_POLL_ON_INTERVAL,
                         max=MAX_ST_POLL_ON_INTERVAL,
+                    ),
+                ),
+                # 0 = do not poll SmartThings while the TV is off (#487). The
+                # form accepts 0..MAX so it stays a plain serialisable number
+                # field; 1..MIN-1 is raised to MIN where the value is read
+                # (clamp_st_poll_off_interval).
+                vol.Required(
+                    CONF_ST_POLL_OFF_INTERVAL,
+                    default=options.get(
+                        CONF_ST_POLL_OFF_INTERVAL, DEFAULT_ST_POLL_OFF_INTERVAL
+                    ),
+                ): vol.All(
+                    vol.Coerce(int),
+                    vol.Clamp(
+                        min=ST_POLL_OFF_DISABLED,
+                        max=MAX_ST_POLL_OFF_INTERVAL,
                     ),
                 ),
                 vol.Required(

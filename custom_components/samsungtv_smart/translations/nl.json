@@ -499,6 +499,7 @@
           "dump_apps": "Debug: applicaties dumpen",
           "toggle_art_mode": "Kunstmodus omschakelen bij inschakelen",
           "st_poll_on_interval": "SmartThings-interval wanneer aan (s)",
+          "st_poll_off_interval": "SmartThings-interval wanneer uit (s)",
           "ip_control_poll_interval": "IP Control-interval (s)",
           "content_list_interval": "Vernieuwingsinterval kunstinhoudslijst (s)",
           "art_exit_source": "Bron na verlaten kunstmodus",
@@ -515,7 +516,8 @@
           "rest_app_poll_interval": "Apps met een recente waarde van de normale tracker hebben geen extra controles nodig. Andere apps worden standaard elke 30 seconden vernieuwd, met maximaal 120 geplande controles per app per uur. Resultaten worden tussen vernieuwingen in de cache bewaard; bronwijzigingen en kunstmodusgebeurtenissen kunnen eerder vernieuwen. Een lege app-lijst voegt geen verzoeken toe.",
           "report_art_mode_as_off": "Optioneel: meld kunst als uit terwijl art_mode_status aan blijft. De normale weergave blijft aan; de fysieke aan-/uitregistratie en de bediening van de kunstmodus blijven werken. Standaard uitgeschakeld.",
           "art_on_non_frame": "Optioneel: schakel de kunstmodus in voor een tv die zichzelf als niet-Frame meldt maar wel de kunst-app draait, zoals de Micro RGB R95H uit 2026. Het kunst-app-kanaal wordt om zijn versie gevraagd en de kunstmodusentiteiten worden pas aangemaakt wanneer het antwoordt. Zet de tv de eerste keer aan. Standaard uitgeschakeld.",
-          "toggle_art_mode": "Alleen voor Frame-tv's. Wanneer de schakelactie (toggle) van de mediaspeler wordt gebruikt, wisselen tussen tv en kunstmodus in plaats van uitschakelen, zoals een korte druk op de aan/uit-knop van de Frame-afstandsbediening: vanuit de kunstmodus terug naar de tv, tijdens het kijken naar de kunstmodus, en vanuit stand-by wordt de tv ingeschakeld. Inschakelen, uitschakelen en de Power-schakelaar worden niet beïnvloed."
+          "toggle_art_mode": "Alleen voor Frame-tv's. Wanneer de schakelactie (toggle) van de mediaspeler wordt gebruikt, wisselen tussen tv en kunstmodus in plaats van uitschakelen, zoals een korte druk op de aan/uit-knop van de Frame-afstandsbediening: vanuit de kunstmodus terug naar de tv, tijdens het kijken naar de kunstmodus, en vanuit stand-by wordt de tv ingeschakeld. Inschakelen, uitschakelen en de Power-schakelaar worden niet beïnvloed.",
+          "st_poll_off_interval": "Hoe vaak SmartThings wordt bevraagd terwijl de tv uit staat; voor Home Assistant hoort een Frame die kunst toont daar ook bij. 0 = helemaal niet: inschakelen wordt dan alleen lokaal gedetecteerd, dus houd een waarde boven 0 als de lokale WebSocket van de tv niet bereikbaar is en SmartThings degene is die het inschakelen opmerkt. Anders 30–3600 s (standaard 300; waarden onder 30 tellen als 30). Elke aanroep telt mee voor je SmartThings API-abonnement: bij 30 s is dat ongeveer 2.880 aanroepen per dag per tv, bij 300 s ongeveer 288."
         }
       },
       "save_exit": {

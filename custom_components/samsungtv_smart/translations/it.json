@@ -218,6 +218,7 @@
           "dump_apps": "Mostra lista apps nel file di log all'avvio (se possibile)",
           "toggle_art_mode": "Pulsante di accensione passa a art mode (solo per Frame TV)",
           "st_poll_on_interval": "Intervallo SmartThings a TV accesa (s)",
+          "st_poll_off_interval": "Intervallo SmartThings a TV spenta (s)",
           "content_list_interval": "Intervallo di aggiornamento elenco opere (s)",
           "ip_control_poll_interval": "Intervallo IP Control (s)",
           "art_exit_source": "Sorgente all'uscita dall'Art Mode",
@@ -234,7 +235,8 @@
           "rest_app_poll_interval": "Le app con una lettura recente dal tracker normale non necessitano di controlli extra. Le altre si aggiornano ogni 30 secondi per impostazione predefinita, con un massimo di 120 controlli pianificati per app all'ora. I risultati vengono memorizzati nella cache tra un aggiornamento e l'altro; i cambi di sorgente e gli eventi della modalità Arte possono aggiornare prima. Un elenco di app vuoto non aggiunge richieste.",
           "report_art_mode_as_off": "Facoltativo: segnala l'opera d'arte come spenta mantenendo art_mode_status attivo. La visione normale resta accesa; il monitoraggio dell'accensione fisica e i controlli della modalità Arte continuano. Disabilitato per impostazione predefinita.",
           "art_on_non_frame": "Facoltativo: abilita la modalità Arte per un televisore che si dichiara non Frame ma esegue l'app di arte, come il Micro RGB R95H del 2026. Al canale dell'app di arte viene chiesta la versione e le entità della modalità Arte vengono create solo se risponde. Tieni il televisore acceso la prima volta. Disabilitato per impostazione predefinita.",
-          "toggle_art_mode": "Solo televisori Frame. Quando si usa l'azione di commutazione (toggle) del lettore multimediale, alterna tra TV e modalità Arte invece di spegnere, come una pressione breve del tasto di accensione del telecomando Frame: dalla modalità Arte torna alla TV, durante la visione passa alla modalità Arte e dallo standby accende il televisore. Accensione, spegnimento e l'interruttore Power non sono interessati."
+          "toggle_art_mode": "Solo televisori Frame. Quando si usa l'azione di commutazione (toggle) del lettore multimediale, alterna tra TV e modalità Arte invece di spegnere, come una pressione breve del tasto di accensione del telecomando Frame: dalla modalità Arte torna alla TV, durante la visione passa alla modalità Arte e dallo standby accende il televisore. Accensione, spegnimento e l'interruttore Power non sono interessati.",
+          "st_poll_off_interval": "Ogni quanto viene interrogato SmartThings mentre la TV è spenta; per Home Assistant ciò include una Frame che mostra opere d'arte. 0 = mai: l'accensione viene allora rilevata solo in locale, quindi mantieni un valore maggiore di 0 se il WebSocket locale della TV non è raggiungibile ed è SmartThings a rilevare l'accensione. Altrimenti 30–3600 s (predefinito 300; i valori sotto 30 valgono 30). Ogni chiamata conta sul tuo piano API SmartThings: a 30 s sono circa 2.880 chiamate al giorno per TV, a 300 s circa 288."
         }
       },
       "save_exit": {

@@ -218,6 +218,7 @@
           "dump_apps": "Debug : exporter la liste des applications",
           "toggle_art_mode": "Bouton d'alimentation bascule vers le mode Art",
           "st_poll_on_interval": "Intervalle SmartThings, TV allumée (s)",
+          "st_poll_off_interval": "Intervalle SmartThings, TV éteinte (s)",
           "ip_control_poll_interval": "Intervalle IP Control (s)",
           "content_list_interval": "Intervalle de rafraîchissement de la liste d'œuvres (s)",
           "art_exit_source": "Source en sortant de l'Art Mode",
@@ -234,7 +235,8 @@
           "rest_app_list": "Associez des noms d'affichage aux ID d'applications Tizen natives pour les applications absentes de la découverte automatique. Laissez vide pour désactiver les vérifications d'état REST supplémentaires.",
           "rest_app_poll_interval": "Les applications ayant un relevé récent du suivi normal n'ont besoin d'aucune vérification supplémentaire. Les autres se rafraîchissent toutes les 30 secondes par défaut, avec jusqu'à 120 vérifications planifiées par application et par heure. Les résultats sont mis en cache entre deux rafraîchissements ; un changement de source ou un événement Art Mode peut rafraîchir plus tôt. Une liste d'applications vide n'ajoute aucune requête.",
           "art_on_non_frame": "Facultatif : active l'Art Mode pour une TV qui se déclare non-Frame mais exécute l'application art, comme la Micro RGB R95H 2026. Le canal de l'application art est interrogé sur sa version et les entités Art Mode ne sont créées que s'il répond. Allumez la TV la première fois. Désactivé par défaut.",
-          "toggle_art_mode": "Téléviseurs Frame uniquement. Quand l'action « basculer » (toggle) du lecteur multimédia est utilisée, alterne entre TV et Art Mode au lieu d'éteindre, comme un appui court sur le bouton marche/arrêt de la télécommande Frame : depuis l'Art Mode on revient à la TV, pendant le visionnage on passe en Art Mode, et depuis la veille le TV s'allume. Allumer, éteindre et le switch Power ne sont pas concernés."
+          "toggle_art_mode": "Téléviseurs Frame uniquement. Quand l'action « basculer » (toggle) du lecteur multimédia est utilisée, alterne entre TV et Art Mode au lieu d'éteindre, comme un appui court sur le bouton marche/arrêt de la télécommande Frame : depuis l'Art Mode on revient à la TV, pendant le visionnage on passe en Art Mode, et depuis la veille le TV s'allume. Allumer, éteindre et le switch Power ne sont pas concernés.",
+          "st_poll_off_interval": "Fréquence d'interrogation de SmartThings quand la TV est éteinte ; pour Home Assistant, cela inclut une Frame qui affiche de l'art. 0 = jamais : l'allumage n'est alors détecté qu'en local, gardez donc une valeur supérieure à 0 si le WebSocket local de la TV est injoignable et que c'est SmartThings qui détecte l'allumage. Sinon 30–3600 s (300 par défaut ; une valeur inférieure à 30 compte comme 30). Chaque appel est décompté de votre forfait API SmartThings : à 30 s, cela fait environ 2 880 appels par jour et par TV, à 300 s environ 288."
         }
       },
       "save_exit": {

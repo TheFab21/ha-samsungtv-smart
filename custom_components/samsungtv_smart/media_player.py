@@ -161,6 +161,7 @@ from .const import (
     CONF_SOURCE_LIST,
     CONF_ST_ENTRY_UNIQUE_ID,
     CONF_ST_PICTURE_MODE_CAPABILITY,
+    CONF_ST_POLL_OFF_INTERVAL,
     CONF_ST_POLL_ON_INTERVAL,
     CONF_SUPPORTS_GET_BRIGHTNESS,
     CONF_SUPPORTS_GET_COLOR_TEMPERATURE,
@@ -186,6 +187,7 @@ from .const import (
     DEFAULT_REST_APP_LIST,
     DEFAULT_REST_APP_POLL_INTERVAL,
     DEFAULT_SOURCE_LIST,
+    DEFAULT_ST_POLL_OFF_INTERVAL,
     DEFAULT_ST_POLL_ON_INTERVAL,
     DEFAULT_TIMEOUT,
     DOMAIN,
@@ -225,13 +227,14 @@ from .const import (
     SIGNAL_ART_EXITED,
     SIGNAL_CONFIG_ENTITY,
     SIGNAL_WAKE_NUDGE,
-    ST_POLL_OFF_INTERVAL,
+    ST_POLL_OFF_DISABLED,
     STD_APP_LIST,
     TUNER_INPUT_SOURCES,
     WS_PREFIX,
     AppLaunchMethod,
     AppLoadMethod,
     PowerOnMethod,
+    clamp_st_poll_off_interval,
     ip_control_port,
 )
 from .entity import SamsungTVEntity
@@ -1217,9 +1220,10 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         self._picture_mode_seq = 0
         # SmartThings poll throttling: the local WebSocket is the primary state
         # source; SmartThings is only polled for cloud-only data at a slower
-        # cadence (configurable when ON, fixed keepalive when OFF).
+        # cadence (configurable when ON, a configurable keepalive when OFF).
         self._st_last_poll = 0.0
         self._st_poll_on_interval = DEFAULT_ST_POLL_ON_INTERVAL
+        self._st_poll_off_interval = DEFAULT_ST_POLL_OFF_INTERVAL
         self._ws_was_connected = False
         self._setvolumebyst = False
 
@@ -2285,6 +2289,9 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         self._use_channel_info = self._get_option(CONF_USE_ST_CHANNEL_INFO, True)
         self._st_poll_on_interval = self._get_option(
             CONF_ST_POLL_ON_INTERVAL, DEFAULT_ST_POLL_ON_INTERVAL
+        )
+        self._st_poll_off_interval = clamp_st_poll_off_interval(
+            self._get_option(CONF_ST_POLL_OFF_INTERVAL, DEFAULT_ST_POLL_OFF_INTERVAL)
         )
         self._use_mute_check = self._get_option(CONF_USE_MUTE_CHECK, False)
         audio_entity = self._get_option(CONF_EXTERNAL_AUDIO_ENTITY)
@@ -3534,8 +3541,10 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
 
         The local WebSocket is the primary state source, so SmartThings is
         polled only for cloud-only data (channel name, picture/sound mode) at a
-        throttled cadence: the configurable interval while the TV is ON, and a
-        fixed keepalive (``ST_POLL_OFF_INTERVAL``) otherwise. Power-on is
+        throttled cadence: the configurable interval while the TV is ON, and
+        the configurable keepalive (``st_poll_off_interval``, default 300 s)
+        otherwise — or no poll at all while off when that option is 0, which
+        leaves power-on to local detection (#487). Power-on is
         detected locally: on the *transition* of the local WebSocket to
         connected, force one immediate poll so cloud-only fields refresh right
         away instead of lagging by the throttle interval. We key off the
@@ -3565,8 +3574,12 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             interval = ST_POLL_AUTH_ERROR_INTERVAL
         elif self._state == MediaPlayerState.ON:
             interval = self._st_poll_on_interval
+        elif self._st_poll_off_interval == ST_POLL_OFF_DISABLED:
+            # Off (a Frame showing art included) and the user chose not to
+            # poll the cloud then: the wake edge above still forces a poll.
+            return False
         else:
-            interval = ST_POLL_OFF_INTERVAL
+            interval = self._st_poll_off_interval
         if now - self._st_last_poll >= interval:
             self._st_last_poll = now
             return True
