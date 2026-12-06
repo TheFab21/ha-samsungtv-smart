@@ -12,7 +12,7 @@ import os
 import re
 from socket import error as socketError
 import time
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlparse
 
 from aiohttp import ClientConnectionError, ClientResponseError, ClientSession
@@ -476,6 +476,9 @@ ART_ON_BROADCAST_GRACE = 10.0
 # so a daily refresh is plenty.
 IP_DEVICE_INFO_REFRESH_INTERVAL = timedelta(hours=24)
 
+if TYPE_CHECKING:
+    from .art_folder_sync import ArtFolderSync
+
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -863,6 +866,9 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
     # so source, app and sound mode vanished from history as well. The
     # attribute stays live for templates and cards; it just isn't recorded.
     _unrecorded_attributes = frozenset({"frame_art_last_result"})
+    # Folder sync runner (None when the option is off). A class default too,
+    # so option updates work on instances built without __init__ (tests).
+    _art_folder_sync: ArtFolderSync | None = None
     # Speaker output on which directVolumeControl was refused; see
     # _update_volume_info. None = no refusal on record.
     _ip_volume_refused_output: str | None = None
@@ -1086,7 +1092,6 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         # background after an upload; a failed fetch for one of these is an
         # expected step, not a fault. See _retry_new_thumbnail.
         self._thumbnail_retry_pending: set[str] = set()
-        self._art_folder_sync = None
         # Last SmartThings input that matched nothing in the source list,
         # so the warning above is logged once per change, not per poll.
         self._last_unmapped_source: str | None = None
