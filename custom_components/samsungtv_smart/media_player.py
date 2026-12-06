@@ -135,6 +135,13 @@ from .const import (
     CONF_APP_LIST,
     CONF_APP_LOAD_METHOD,
     CONF_ART_EXIT_SOURCE,
+    CONF_ART_FOLDER_DELETE,
+    CONF_ART_FOLDER_INTERVAL,
+    CONF_ART_FOLDER_MATTE,
+    CONF_ART_FOLDER_PATH,
+    CONF_ART_FOLDER_SHUFFLE,
+    CONF_ART_FOLDER_SLIDESHOW,
+    CONF_ART_FOLDER_SYNC,
     CONF_ART_ON_NON_FRAME,
     CONF_ART_PORT,
     CONF_AUTH_METHOD,
@@ -180,6 +187,10 @@ from .const import (
     DATA_MOBILEBFF,
     DATA_OPTIONS,
     DEFAULT_APP,
+    DEFAULT_ART_FOLDER_DELETE,
+    DEFAULT_ART_FOLDER_INTERVAL,
+    DEFAULT_ART_FOLDER_MATTE,
+    DEFAULT_ART_FOLDER_SLIDESHOW,
     DEFAULT_IP_CONTROL_POLL_INTERVAL,
     DEFAULT_PORT,
     DEFAULT_REPORT_ART_MODE_AS_OFF,
@@ -195,6 +206,7 @@ from .const import (
     SERVICE_ART_AVAILABLE,
     SERVICE_ART_CHANGE_MATTE,
     SERVICE_ART_DELETE,
+    SERVICE_ART_FOLDER_SYNC,
     SERVICE_ART_GET_ARTMODE,
     SERVICE_ART_GET_BRIGHTNESS,
     SERVICE_ART_GET_COLOR_TEMPERATURE,
@@ -590,6 +602,12 @@ async def async_setup_entry(
             vol.Optional("dedup", default=False): cv.boolean,
         },
         "async_art_upload_batch",
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    platform.async_register_entity_service(
+        SERVICE_ART_FOLDER_SYNC,
+        {},
+        "async_art_folder_sync",
         supports_response=SupportsResponse.OPTIONAL,
     )
     platform.async_register_entity_service(
@@ -1068,6 +1086,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         # background after an upload; a failed fetch for one of these is an
         # expected step, not a fault. See _retry_new_thumbnail.
         self._thumbnail_retry_pending: set[str] = set()
+        self._art_folder_sync = None
         # Last SmartThings input that matched nothing in the source list,
         # so the warning above is logged once per change, not per poll.
         self._last_unmapped_source: str | None = None
@@ -2175,9 +2194,15 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         self._ip_device_info_initial_task = self.hass.async_create_task(
             self._refresh_device_information()
         )
+        # Folder sync (opt-in): start it now that hass is set; the options
+        # listener restarts or stops it when the options change.
+        self._apply_art_folder_sync()
 
     async def async_will_remove_from_hass(self):
         """Run when entity will be removed from hass."""
+        if self._art_folder_sync is not None:
+            self._art_folder_sync.async_stop()
+            self._art_folder_sync = None
         if self._external_audio_unsub is not None:
             self._external_audio_unsub()
             self._external_audio_unsub = None
@@ -2265,6 +2290,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
     def _update_config_options(self, first_load=False):
         """Update config options."""
         self._load_tv_lists(first_load)
+        self._apply_art_folder_sync()
         rest_apps = self._get_option(CONF_REST_APP_LIST, DEFAULT_REST_APP_LIST)
         if rest_apps != self._rest_app_list:
             self._rest_app_list = dict(rest_apps) if isinstance(rest_apps, dict) else {}
@@ -7154,6 +7180,55 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
 
             self._log.debug("Frame Art: Upload traceback: %s", traceback.format_exc())
             return {"error": str(ex)}
+
+    @callback
+    def _apply_art_folder_sync(self) -> None:
+        """Start, restart or stop folder sync to match the options."""
+        from .art_folder_sync import ArtFolderSync  # noqa: PLC0415 - lazy
+
+        wanted = None
+        folder = (self._get_option(CONF_ART_FOLDER_PATH) or "").strip()
+        if self.hass is not None and self._get_option(CONF_ART_FOLDER_SYNC, False):
+            if folder:
+                wanted = ArtFolderSync(
+                    self.hass,
+                    self,
+                    self._entry_id,
+                    folder=folder,
+                    matte=self._get_option(
+                        CONF_ART_FOLDER_MATTE, DEFAULT_ART_FOLDER_MATTE
+                    ),
+                    delete_mode=self._get_option(
+                        CONF_ART_FOLDER_DELETE, DEFAULT_ART_FOLDER_DELETE
+                    ),
+                    slideshow=self._get_option(
+                        CONF_ART_FOLDER_SLIDESHOW, DEFAULT_ART_FOLDER_SLIDESHOW
+                    ),
+                    shuffle=self._get_option(CONF_ART_FOLDER_SHUFFLE, True),
+                    interval=self._get_option(
+                        CONF_ART_FOLDER_INTERVAL, DEFAULT_ART_FOLDER_INTERVAL
+                    ),
+                )
+        current = self._art_folder_sync
+        if current is not None and wanted is not None:
+            if current.settings == wanted.settings:
+                return
+        if current is not None:
+            current.async_stop()
+            self._art_folder_sync = None
+        if wanted is not None:
+            self._art_folder_sync = wanted
+            wanted.async_start()
+
+    async def async_art_folder_sync(self) -> dict:
+        """Run a folder sync pass now (the service); needs folder sync enabled."""
+        if self._art_folder_sync is None:
+            return {"error": "Folder sync is not enabled in the options"}
+        if not await self._ensure_frame_tv_check():
+            return {"error": "Frame TV not supported"}
+        if not await self._ensure_tv_awake_for_art():
+            return {"error": "TV unreachable or could not be turned on"}
+        return await self._art_folder_sync.async_sync()
 
     async def async_art_upload_batch(
         self,

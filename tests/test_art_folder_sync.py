@@ -1,0 +1,217 @@
+"""Folder sync mirrors a folder of images to the Frame's My Photos.
+
+The plan (what to upload and delete) is a pure function, pinned case by case.
+The pass itself runs against a fake art API: it must upload new files, delete
+art whose file left the folder, put back art deleted on the TV, and never
+delete anything when the folder or the TV's artwork list cannot be read (an
+unmounted share or a TV that did not answer must not look like "empty").
+"""
+
+import sys
+from types import ModuleType, SimpleNamespace
+
+import pytest
+
+if "pysmartthings" not in sys.modules:
+    pysmartthings = ModuleType("pysmartthings")
+
+    class _Names:
+        def __getattr__(self, name):
+            return name
+
+    pysmartthings.Attribute = _Names()
+    pysmartthings.Capability = _Names()
+    pysmartthings.Command = _Names()
+    pysmartthings.SmartThings = object
+    sys.modules["pysmartthings"] = pysmartthings
+
+from custom_components.samsungtv_smart.art_folder_sync import (  # noqa: E402
+    ArtFolderSync,
+    plan_sync,
+    scan_folder,
+)
+
+
+def _rec(content_id, mtime=1.0, size=10):
+    return {"content_id": content_id, "mtime": mtime, "size": size}
+
+
+# --- plan_sync ---------------------------------------------------------------
+
+
+def test_new_files_are_uploaded():
+    plan = plan_sync({"b.jpg": [1.0, 10], "a.jpg": [1.0, 10]}, {}, set(), False)
+    assert plan.upload == ["a.jpg", "b.jpg"]
+    assert plan.delete == [] and plan.forget == []
+
+
+def test_unchanged_files_do_nothing():
+    plan = plan_sync({"a.jpg": [1.0, 10]}, {"a.jpg": _rec("MY_F1")}, {"MY_F1"}, False)
+    assert (plan.upload, plan.delete, plan.forget) == ([], [], [])
+
+
+def test_removed_file_deletes_its_art():
+    plan = plan_sync({}, {"a.jpg": _rec("MY_F1")}, {"MY_F1"}, False)
+    assert plan.delete == ["MY_F1"]
+    assert plan.forget == ["a.jpg"]
+
+
+def test_removed_file_whose_art_is_already_gone_is_just_forgotten():
+    plan = plan_sync({}, {"a.jpg": _rec("MY_F1")}, set(), False)
+    assert plan.delete == [] and plan.forget == ["a.jpg"]
+
+
+def test_art_deleted_on_the_tv_is_uploaded_again():
+    plan = plan_sync({"a.jpg": [1.0, 10]}, {"a.jpg": _rec("MY_F1")}, set(), False)
+    assert plan.upload == ["a.jpg"] and plan.delete == []
+
+
+@pytest.mark.parametrize("now", [[2.0, 10], [1.0, 11]])
+def test_changed_file_replaces_its_art(now):
+    plan = plan_sync({"a.jpg": now}, {"a.jpg": _rec("MY_F1")}, {"MY_F1"}, False)
+    assert plan.upload == ["a.jpg"]
+    assert plan.delete == ["MY_F1"]
+
+
+def test_other_art_is_kept_by_default():
+    plan = plan_sync(
+        {"a.jpg": [1.0, 10]}, {"a.jpg": _rec("MY_F1")}, {"MY_F1", "MY_F9"}, False
+    )
+    assert plan.delete == []
+
+
+def test_delete_all_removes_art_not_from_the_folder():
+    plan = plan_sync(
+        {"a.jpg": [1.0, 10]},
+        {"a.jpg": _rec("MY_F1"), "gone.jpg": _rec("MY_F2")},
+        {"MY_F1", "MY_F2", "MY_F9"},
+        True,
+    )
+    assert sorted(plan.delete) == ["MY_F2", "MY_F9"]
+
+
+# --- scan_folder -------------------------------------------------------------
+
+
+def test_scan_lists_images_only(tmp_path):
+    for name in ("a.jpg", "B.JPEG", "c.png", "notes.txt", ".hidden.jpg"):
+        (tmp_path / name).write_bytes(b"x")
+    (tmp_path / "sub.jpg").mkdir()
+    assert sorted(scan_folder(str(tmp_path))) == ["B.JPEG", "a.jpg", "c.png"]
+
+
+def test_unreadable_folder_is_none_not_empty(tmp_path):
+    assert scan_folder(str(tmp_path / "missing")) is None
+
+
+# --- one sync pass against a fake TV -------------------------------------------
+
+
+class FakeArtApi:
+    def __init__(self, on_tv=(), answer=True):
+        self.on_tv = set(on_tv)
+        self.answer = answer
+        self.next_id = 100
+        self.uploaded = []
+        self.deleted = []
+
+    async def available(self, category=None, *, strict=False):
+        if not self.answer:
+            return None
+        return [{"content_id": c, "category_id": "MY-C0002"} for c in self.on_tv]
+
+    async def upload(self, path, **_kwargs):
+        self.next_id += 1
+        content_id = f"MY_F{self.next_id}"
+        self.on_tv.add(content_id)
+        self.uploaded.append(path)
+        return content_id
+
+    async def delete(self, content_id):
+        self.on_tv.discard(content_id)
+        self.deleted.append(content_id)
+        return True
+
+
+def _device(api):
+    async def _rotation():
+        return "landscape"
+
+    async def _thumb(_content_id):
+        return None
+
+    return SimpleNamespace(
+        _art_api=api,
+        _art_mode_is_on=lambda: True,
+        _art_panel_size=lambda: (3840, 2160),
+        _async_art_rotation=_rotation,
+        _retry_new_thumbnail=_thumb,
+    )
+
+
+def _sync(hass, api, folder, delete="synced"):
+    return ArtFolderSync(
+        hass,
+        _device(api),
+        "entry1",
+        folder=str(folder),
+        matte="none",
+        delete_mode=delete,
+        slideshow="keep",
+        shuffle=True,
+        interval=5,
+    )
+
+
+@pytest.fixture(autouse=True)
+def _no_throttle(monkeypatch):
+    monkeypatch.setattr(
+        "custom_components.samsungtv_smart.art_folder_sync.UPLOAD_THROTTLE", 0
+    )
+
+
+async def test_pass_uploads_then_mirrors_a_removal(hass, tmp_path):
+    (tmp_path / "a.jpg").write_bytes(b"a")
+    (tmp_path / "b.jpg").write_bytes(b"b")
+    api = FakeArtApi(on_tv={"MY_F0001"})
+    sync = _sync(hass, api, tmp_path)
+
+    first = await sync.async_sync()
+    assert len(first["uploaded"]) == 2 and first["deleted"] == []
+
+    second = await sync.async_sync()
+    assert second["uploaded"] == [] and second["deleted"] == []
+
+    (tmp_path / "a.jpg").unlink()
+    third = await sync.async_sync()
+    assert len(third["deleted"]) == 1
+    assert "MY_F0001" in api.on_tv  # not ours: kept in the default mode
+
+
+async def test_pass_with_delete_all_clears_other_art(hass, tmp_path):
+    (tmp_path / "a.jpg").write_bytes(b"a")
+    api = FakeArtApi(on_tv={"MY_F0001"})
+    result = await _sync(hass, api, tmp_path, delete="all").async_sync()
+    assert result["deleted"] == ["MY_F0001"]
+    assert len(api.on_tv) == 1
+
+
+async def test_tv_without_an_answer_deletes_nothing(hass, tmp_path):
+    (tmp_path / "a.jpg").write_bytes(b"a")
+    api = FakeArtApi(on_tv={"MY_F0001"}, answer=False)
+    result = await _sync(hass, api, tmp_path, delete="all").async_sync()
+    assert "error" in result
+    assert api.deleted == [] and api.uploaded == []
+
+
+async def test_missing_folder_deletes_nothing(hass, tmp_path):
+    (tmp_path / "a.jpg").write_bytes(b"a")
+    api = FakeArtApi()
+    sync = _sync(hass, api, tmp_path)
+    await sync.async_sync()
+    for item in tmp_path.iterdir():
+        item.unlink()
+    tmp_path.rmdir()  # e.g. the share is unmounted
+    result = await sync.async_sync()
+    assert "error" in result
+    assert api.deleted == []
