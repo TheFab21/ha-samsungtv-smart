@@ -7,6 +7,7 @@ delete anything when the folder or the TV's artwork list cannot be read (an
 unmounted share or a TV that did not answer must not look like "empty").
 """
 
+import shutil
 import sys
 from types import ModuleType, SimpleNamespace
 
@@ -215,3 +216,37 @@ async def test_missing_folder_deletes_nothing(hass, tmp_path):
     result = await sync.async_sync()
     assert "error" in result
     assert api.deleted == []
+
+
+@pytest.mark.parametrize("delete", ["synced", "all"])
+async def test_empty_folder_deletes_nothing(hass, tmp_path, tmp_path_factory, delete):
+    # A share that is down usually leaves its mount point behind, empty:
+    # listdir works, so the folder is "readable" but must not read as
+    # "every file was removed" — least of all with delete mode "all", which
+    # would also remove photos sent from the phone.
+    (tmp_path / "a.jpg").write_bytes(b"a")
+    (tmp_path / "b.jpg").write_bytes(b"b")
+    api = FakeArtApi(on_tv={"MY_F0001"})  # a photo sent from the phone
+    sync = _sync(hass, api, tmp_path, delete=delete)
+    await sync.async_sync()
+    on_tv = set(api.on_tv)
+    deleted = list(api.deleted)
+    share = tmp_path_factory.mktemp("share")
+    for item in list(tmp_path.iterdir()):
+        shutil.move(item, share / item.name)  # the mount point stays, empty
+    result = await sync.async_sync()
+    assert "error" in result
+    assert api.deleted == deleted
+    assert api.on_tv == on_tv
+    # The share comes back unchanged: nothing to upload or delete again.
+    for item in list(share.iterdir()):
+        shutil.move(item, tmp_path / item.name)
+    back = await sync.async_sync()
+    assert back["uploaded"] == [] and back["deleted"] == []
+
+
+async def test_empty_folder_from_the_start_deletes_nothing(hass, tmp_path):
+    api = FakeArtApi(on_tv={"MY_F0001"})
+    result = await _sync(hass, api, tmp_path, delete="all").async_sync()
+    assert "error" in result
+    assert api.deleted == [] and api.on_tv == {"MY_F0001"}

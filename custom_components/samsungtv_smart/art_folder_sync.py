@@ -56,8 +56,10 @@ def scan_folder(folder: str) -> dict[str, list[float | int]] | None:
     """Return ``{filename: [mtime, size]}`` for the images directly in ``folder``.
 
     ``None`` when the folder cannot be read. That must never be mistaken for an
-    empty folder, or an unmounted share would delete every synced image.
-    Blocking: call from the executor.
+    empty folder, or an unmounted share would delete every synced image. An
+    empty result is no safer (an unmounted share often leaves an empty mount
+    point), and ``ArtFolderSync`` stops the pass on it too. Blocking: call from
+    the executor.
     """
     try:
         names = os.listdir(folder)
@@ -227,6 +229,18 @@ class ArtFolderSync:
         if files is None:
             _LOGGER.warning("Frame Art: folder sync — cannot read %s", self._folder)
             return {"error": f"Folder not found or unreadable: {self._folder}"}
+        if not files:
+            # A share that is down usually leaves its mount point behind,
+            # empty and readable: never take "no images" for "every image was
+            # removed". With delete mode "all" that would also delete photos
+            # sent from the phone, which may exist nowhere else. To empty the
+            # TV, turn folder sync off and delete by hand.
+            _LOGGER.warning(
+                "Frame Art: folder sync — %s has no images, nothing done "
+                "(share not mounted?)",
+                self._folder,
+            )
+            return {"error": f"No images in {self._folder} (share not mounted?)"}
 
         artwork = await art_api.available(PERSONAL_CATEGORY, strict=True)
         if artwork is None:
