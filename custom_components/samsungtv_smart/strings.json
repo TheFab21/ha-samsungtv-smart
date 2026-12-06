@@ -257,7 +257,7 @@
       },
       "art_folder_sync": {
         "title": "Folder sync",
-        "description": "Keep a folder of images mirrored to My Photos. While the TV is in Art Mode the folder is checked every few minutes: new and changed images are uploaded, and art whose file left the folder is deleted. What was uploaded is remembered by Home Assistant, so a read-only folder (NAS, media mount) works.",
+        "description": "Keep a folder of images mirrored to My Photos. While the TV is in Art Mode the folder is checked every few minutes: new and changed images are uploaded, and art whose file left the folder is deleted. What was uploaded is remembered by Home Assistant, so a read-only folder (NAS, media mount) works. An empty or unreadable folder (share not mounted) never deletes anything.",
         "data": {
           "art_folder_sync": "Enable folder sync",
           "art_folder_path": "Folder (absolute path, e.g. /media/Frame)",
@@ -268,7 +268,7 @@
           "art_folder_interval": "Check the folder every"
         },
         "data_description": {
-          "art_folder_delete": "Only synced images: images you upload some other way stay. Everything: My Photos shows exactly the folder.",
+          "art_folder_delete": "Only synced images: images you upload some other way stay. Everything: My Photos shows exactly the folder, and photos sent from the phone are deleted.",
           "art_folder_slideshow": "The TV rotates the images itself. Keep = don't touch the slideshow setting."
         }
       }

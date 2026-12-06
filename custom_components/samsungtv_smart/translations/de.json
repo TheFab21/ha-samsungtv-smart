@@ -456,7 +456,8 @@
           "init": "Grundlegende Optionen",
           "adv_opt": "Erweiterte Optionen",
           "art_identify": "Kunstwerk-Identifizierung",
-          "save_exit": "Speichern und beenden"
+          "save_exit": "Speichern und beenden",
+          "art_folder_sync": "Ordnersynchronisierung"
         }
       },
       "source_list": {
@@ -534,6 +535,23 @@
           "art_llm_model": "LLM-Modell (leer = Standard des Anbieters)",
           "art_identify_personal": "Auch persönliche Fotos identifizieren (normalerweise aus)"
         }
+      },
+      "art_folder_sync": {
+        "title": "Ordnersynchronisierung",
+        "description": "Spiegelt einen Bilderordner in „Meine Fotos“. Solange der Fernseher im Art-Modus ist, wird der Ordner alle paar Minuten geprüft: neue und geänderte Bilder werden hochgeladen, und Kunstwerke, deren Datei den Ordner verlassen hat, werden gelöscht. Home Assistant merkt sich, was hochgeladen wurde, daher funktioniert auch ein schreibgeschützter Ordner (NAS, Medien-Mount). Ein leerer oder unlesbarer Ordner (Freigabe nicht eingehängt) löscht nie etwas.",
+        "data": {
+          "art_folder_sync": "Ordnersynchronisierung aktivieren",
+          "art_folder_path": "Ordner (absoluter Pfad, z. B. /media/Frame)",
+          "art_folder_matte": "Passepartout für hochgeladene Bilder (none = keins)",
+          "art_folder_delete": "Was aus „Meine Fotos“ gelöscht wird",
+          "art_folder_slideshow": "Diashow des Fernsehers auf „Meine Fotos“ halten",
+          "art_folder_shuffle": "Diashow zufällig",
+          "art_folder_interval": "Ordner prüfen alle"
+        },
+        "data_description": {
+          "art_folder_delete": "Nur synchronisierte Bilder: anders hochgeladene Bilder bleiben. Alles: „Meine Fotos“ zeigt genau den Ordner, und vom Handy gesendete Fotos werden gelöscht.",
+          "art_folder_slideshow": "Der Fernseher wechselt die Bilder selbst. Behalten = die Diashow-Einstellung nicht ändern."
+        }
       }
     },
     "error": {
@@ -541,7 +559,9 @@
       "ip_control_pair_failed": "Kopplung fehlgeschlagen. Stelle sicher, dass der Fernseher eingeschaltet und im normalen Betrieb (nicht im Art-Modus) ist und die IP-Fernbedienung aktiviert ist, und versuche es erneut.",
       "ip_control_unreachable": "Der Fernseher konnte am Port 1516 nicht erreicht werden – dort lauscht nichts. Dieses Modell unterstützt höchstwahrscheinlich kein IP Control; der Zustand des Fernsehers und die Einstellung der IP-Fernbedienung sind nicht die Ursache. Nur die Entitäten für Hintergrundbeleuchtung, Farbton, Bildkalibrierung und Neustart hängen davon ab.",
       "ip_control_no_host": "Für diesen Fernseher ist keine Host-Adresse konfiguriert.",
-      "invalid_rest_app_list": "Gib eindeutige Anzeigenamen und native App-IDs mit Buchstaben, Ziffern, Punkten, Unterstrichen oder Bindestrichen ein."
+      "invalid_rest_app_list": "Gib eindeutige Anzeigenamen und native App-IDs mit Buchstaben, Ziffern, Punkten, Unterstrichen oder Bindestrichen ein.",
+      "folder_required": "Gib den zu synchronisierenden Ordner ein.",
+      "folder_not_found": "Home Assistant findet diesen Ordner nicht."
     }
   },
   "application_credentials": {
@@ -564,6 +584,31 @@
     "legacy_art_folder_watcher": {
       "title": "Folder Watcher auf dem alten Frame-Art-Ordner",
       "description": "Diese Folder-Watcher-Einträge überwachen noch den alten Frame-Art-Ordner in `www`, der nicht mehr verwendet wird: **{watchers}**.\n\nSeit 9.6.0 liegen die Frame-Art-Bilder nicht mehr in `www`, wo Home Assistant sie jedem ohne Anmeldung ausgeliefert hat. Der Ordner eines Folder Watchers lässt sich nach dem Anlegen nicht ändern, daher:\n\n- hat er nur eine Galerie beim Eintreffen von Miniaturen aktualisiert, **lösche ihn**: Die Ordnersensoren der Integration (`…_personal`, `…_store`, `…_other`) folgen dem neuen Ordner von selbst;\n- braucht eine Automatisierung ihn, lösche ihn und lege ihn auf dem neuen Ordner unter `{new_root}` neu an. Füge zuerst `{new_root}` zu `allowlist_external_dirs` in `configuration.yaml` hinzu, sonst lehnt Folder Watcher den Ordner ab.\n\nLege den alten Ordner `www/frame_art` nicht neu an und verlinke ihn nicht mit dem neuen: Deine Fotos wären wieder ohne Anmeldung herunterladbar.\n\nDiese Reparatur verschwindet, sobald kein Folder Watcher mehr den alten Ordner überwacht (geprüft beim Start der Integration)."
+    }
+  },
+  "services": {
+    "art_folder_sync": {
+      "name": "Art-Ordner synchronisieren",
+      "description": "Führt sofort einen Synchronisierungsdurchlauf aus (die Ordnersynchronisierung muss in den Optionen aktiviert sein). Gibt zurück, was hochgeladen und gelöscht wurde (Antwortvariable verwenden)."
+    }
+  },
+  "selector": {
+    "art_folder_delete": {
+      "options": {
+        "synced": "Nur von der Ordnersynchronisierung hochgeladene Bilder",
+        "all": "Alles in „Meine Fotos“, was nicht im Ordner ist"
+      }
+    },
+    "art_folder_slideshow": {
+      "options": {
+        "keep": "Behalten (nicht ändern)",
+        "3min": "3 Minuten",
+        "15min": "15 Minuten",
+        "1h": "1 Stunde",
+        "12h": "12 Stunden",
+        "1d": "1 Tag",
+        "7d": "7 Tage"
+      }
     }
   }
 }

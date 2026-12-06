@@ -175,7 +175,8 @@
           "init": "Opzioni standard",
           "adv_opt": "Opzioni avanzate",
           "save_exit": "Salva le opzioni ed esci",
-          "art_identify": "Identificazione delle opere d'arte"
+          "art_identify": "Identificazione delle opere d'arte",
+          "art_folder_sync": "Sincronizzazione cartella"
         }
       },
       "source_list": {
@@ -253,6 +254,23 @@
           "art_llm_model": "Modello LLM (vuoto = predefinito del provider)",
           "art_identify_personal": "Identifica anche le foto personali (di solito disattivato)"
         }
+      },
+      "art_folder_sync": {
+        "title": "Sincronizzazione cartella",
+        "description": "Mantiene una cartella di immagini rispecchiata in Le mie foto. Mentre la TV è in modalità Arte, la cartella viene controllata ogni pochi minuti: le immagini nuove o modificate vengono caricate e le opere il cui file ha lasciato la cartella vengono eliminate. Home Assistant ricorda ciò che ha caricato, quindi funziona anche una cartella in sola lettura (NAS, mount multimediale). Una cartella vuota o illeggibile (condivisione non montata) non elimina mai nulla.",
+        "data": {
+          "art_folder_sync": "Attiva la sincronizzazione cartella",
+          "art_folder_path": "Cartella (percorso assoluto, es. /media/Frame)",
+          "art_folder_matte": "Passe-partout delle immagini caricate (none = nessuno)",
+          "art_folder_delete": "Cosa eliminare da Le mie foto",
+          "art_folder_slideshow": "Mantenere la presentazione della TV su Le mie foto",
+          "art_folder_shuffle": "Presentazione casuale",
+          "art_folder_interval": "Controlla la cartella ogni"
+        },
+        "data_description": {
+          "art_folder_delete": "Solo immagini sincronizzate: quelle caricate in altro modo restano. Tutto: Le mie foto mostra esattamente la cartella, e le foto inviate dal telefono vengono eliminate.",
+          "art_folder_slideshow": "La TV fa ruotare le immagini da sola. Mantieni = non toccare l'impostazione della presentazione."
+        }
       }
     },
     "error": {
@@ -260,7 +278,9 @@
       "ip_control_no_host": "Nessun indirizzo host è configurato per questo televisore.",
       "ip_control_pair_failed": "Associazione non riuscita. Assicurati che il televisore sia acceso e in visualizzazione normale (non in modalità Arte) e che IP Remote sia abilitato, quindi riprova.",
       "ip_control_unreachable": "Impossibile raggiungere il TV sulla porta 1516: nessun servizio è in ascolto. Lo stato del TV e l'impostazione IP Remote non sono quindi la causa. Con ogni probabilità questo modello non supporta IP Control. Solo le entità retroilluminazione, tonalità colore, calibrazione immagine e riavvio dipendono da esso.",
-      "invalid_rest_app_list": "Inserisci nomi visualizzati e ID app nativi univoci usando lettere, cifre, punti, trattini bassi o trattini."
+      "invalid_rest_app_list": "Inserisci nomi visualizzati e ID app nativi univoci usando lettere, cifre, punti, trattini bassi o trattini.",
+      "folder_required": "Inserisci la cartella da sincronizzare.",
+      "folder_not_found": "Home Assistant non trova quella cartella."
     }
   },
   "application_credentials": {
@@ -563,6 +583,31 @@
     "camera": {
       "art_current": {
         "name": "Opera attuale"
+      }
+    }
+  },
+  "services": {
+    "art_folder_sync": {
+      "name": "Sincronizza cartella Arte",
+      "description": "Esegue subito una sincronizzazione (deve essere attivata nelle opzioni). Restituisce ciò che è stato caricato ed eliminato (usa una variabile di risposta)."
+    }
+  },
+  "selector": {
+    "art_folder_delete": {
+      "options": {
+        "synced": "Solo le immagini caricate dalla sincronizzazione",
+        "all": "Tutto ciò che in Le mie foto non è nella cartella"
+      }
+    },
+    "art_folder_slideshow": {
+      "options": {
+        "keep": "Mantieni (non cambiare)",
+        "3min": "3 minuti",
+        "15min": "15 minuti",
+        "1h": "1 ora",
+        "12h": "12 ore",
+        "1d": "1 giorno",
+        "7d": "7 giorni"
       }
     }
   }

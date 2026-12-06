@@ -456,7 +456,8 @@
           "init": "Basisopties",
           "adv_opt": "Geavanceerde opties",
           "art_identify": "Kunstwerkidentificatie",
-          "save_exit": "Opslaan en afsluiten"
+          "save_exit": "Opslaan en afsluiten",
+          "art_folder_sync": "Mapsynchronisatie"
         }
       },
       "source_list": {
@@ -534,6 +535,23 @@
           "art_llm_model": "LLM-model (leeg = standaard van provider)",
           "art_identify_personal": "Ook persoonlijke foto's identificeren (meestal uit)"
         }
+      },
+      "art_folder_sync": {
+        "title": "Mapsynchronisatie",
+        "description": "Houdt een map met afbeeldingen gespiegeld in Mijn foto's. Zolang de tv in de Art-modus staat, wordt de map om de paar minuten gecontroleerd: nieuwe en gewijzigde afbeeldingen worden geüpload en kunstwerken waarvan het bestand uit de map is verdwenen, worden verwijderd. Home Assistant onthoudt wat er is geüpload, dus een alleen-lezen map (NAS, media-mount) werkt. Een lege of onleesbare map (share niet gekoppeld) verwijdert nooit iets.",
+        "data": {
+          "art_folder_sync": "Mapsynchronisatie inschakelen",
+          "art_folder_path": "Map (absoluut pad, bijv. /media/Frame)",
+          "art_folder_matte": "Passe-partout voor geüploade afbeeldingen (none = geen)",
+          "art_folder_delete": "Wat er uit Mijn foto's wordt verwijderd",
+          "art_folder_slideshow": "Diavoorstelling van de tv op Mijn foto's houden",
+          "art_folder_shuffle": "Diavoorstelling in willekeurige volgorde",
+          "art_folder_interval": "Map controleren elke"
+        },
+        "data_description": {
+          "art_folder_delete": "Alleen gesynchroniseerde afbeeldingen: anders geüploade afbeeldingen blijven. Alles: Mijn foto's toont precies de map, en foto's die vanaf de telefoon zijn verstuurd worden verwijderd.",
+          "art_folder_slideshow": "De tv wisselt de afbeeldingen zelf. Behouden = de instelling van de diavoorstelling niet aanraken."
+        }
       }
     },
     "error": {
@@ -541,7 +559,9 @@
       "ip_control_pair_failed": "Koppelen mislukt. Zorg dat de tv aanstaat en in de normale weergave is (niet in de kunstmodus) en dat de IP-afstandsbediening is ingeschakeld, en probeer het opnieuw.",
       "ip_control_unreachable": "Kan de tv niet bereiken op poort 1516 — daar luistert niets. Dit model ondersteunt hoogstwaarschijnlijk geen IP Control; de status van de tv en de instelling van de IP-afstandsbediening zijn niet de oorzaak. Alleen de entiteiten voor achtergrondverlichting, kleurtoon, beeldkalibratie en opnieuw opstarten zijn ervan afhankelijk.",
       "ip_control_no_host": "Er is geen hostadres geconfigureerd voor deze tv.",
-      "invalid_rest_app_list": "Voer unieke weergavenamen en native app-id's in met letters, cijfers, punten, underscores of koppeltekens."
+      "invalid_rest_app_list": "Voer unieke weergavenamen en native app-id's in met letters, cijfers, punten, underscores of koppeltekens.",
+      "folder_required": "Voer de map in die gesynchroniseerd moet worden.",
+      "folder_not_found": "Home Assistant kan die map niet vinden."
     }
   },
   "application_credentials": {
@@ -564,6 +584,31 @@
     "legacy_art_folder_watcher": {
       "title": "Folder Watcher op de oude Frame Art-map",
       "description": "Deze Folder Watcher-items bewaken nog de oude Frame Art-map in `www`, die niet meer wordt gebruikt: **{watchers}**.\n\nSinds 9.6.0 staan de Frame Art-afbeeldingen niet meer in `www`, waar Home Assistant ze zonder inloggen aan iedereen aanbood. De map van een Folder Watcher kan na het aanmaken niet worden gewijzigd, dus:\n\n- als hij alleen een galerij vernieuwde bij nieuwe miniaturen, **verwijder hem**: de mapsensoren van de integratie (`…_personal`, `…_store`, `…_other`) volgen de nieuwe map vanzelf;\n- als een automatisering hem nodig heeft, verwijder hem en voeg hem opnieuw toe op de nieuwe map, onder `{new_root}`. Voeg eerst `{new_root}` toe aan `allowlist_external_dirs` in `configuration.yaml`, anders weigert Folder Watcher de map.\n\nMaak de oude map `www/frame_art` niet opnieuw aan en koppel hem niet aan de nieuwe: je foto's zouden weer zonder inloggen te downloaden zijn.\n\nDeze melding verdwijnt zodra geen Folder Watcher de oude map nog bewaakt (gecontroleerd bij het starten van de integratie)."
+    }
+  },
+  "services": {
+    "art_folder_sync": {
+      "name": "Art-map synchroniseren",
+      "description": "Voert nu een synchronisatieronde uit (mapsynchronisatie moet in de opties aan staan). Geeft terug wat er geüpload en verwijderd is (gebruik een responsvariabele)."
+    }
+  },
+  "selector": {
+    "art_folder_delete": {
+      "options": {
+        "synced": "Alleen afbeeldingen die mapsynchronisatie heeft geüpload",
+        "all": "Alles in Mijn foto's dat niet in de map staat"
+      }
+    },
+    "art_folder_slideshow": {
+      "options": {
+        "keep": "Behouden (niet wijzigen)",
+        "3min": "3 minuten",
+        "15min": "15 minuten",
+        "1h": "1 uur",
+        "12h": "12 uur",
+        "1d": "1 dag",
+        "7d": "7 dagen"
+      }
     }
   }
 }
