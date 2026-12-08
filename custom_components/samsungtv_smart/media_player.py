@@ -7471,7 +7471,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                 file_exists = await self.hass.async_add_executor_job(_check_file_exists)
 
                 if file_exists:
-                    self._log.info(
+                    self._log.debug(
                         "Thumbnail already exists for %s, skipping download", content_id
                     )
                     result = {

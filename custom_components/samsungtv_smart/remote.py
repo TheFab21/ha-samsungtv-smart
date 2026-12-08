@@ -20,12 +20,16 @@ from homeassistant.const import (
     CONF_SERVICE_DATA,
     SERVICE_TURN_OFF,
     SERVICE_TURN_ON,
+    STATE_OFF,
+    STATE_STANDBY,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
 )
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 from homeassistant.helpers.service import CONF_SERVICE_ENTITY_ID, async_call_from_config
 
 from .const import DATA_CFG, DOMAIN
@@ -80,6 +84,38 @@ class SamsungTVRemote(SamsungTVEntity, RemoteEntity):
         """Initialize the remote."""
         super().__init__(config, entry_id)
         self._mp_entity_id = mp_entity_id
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the media player: the remote has no state of its own."""
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            async_track_state_change_event(
+                self.hass, [self._mp_entity_id], self._async_media_player_changed
+            )
+        )
+
+    @callback
+    def _async_media_player_changed(self, _event: Event[EventStateChangedData]) -> None:
+        self.async_write_ha_state()
+
+    @property
+    def available(self) -> bool:
+        """Available while the media player is."""
+        state = self.hass.states.get(self._mp_entity_id)
+        return state is not None and state.state != STATE_UNAVAILABLE
+
+    @property
+    def is_on(self) -> bool | None:
+        """On whenever the media player is on, whatever it is playing.
+
+        Without this the remote read ``unknown`` forever. It mirrors the media
+        player, so with "Report media player off in Art Mode" it reads off in
+        Art Mode too.
+        """
+        state = self.hass.states.get(self._mp_entity_id)
+        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return None
+        return state.state not in (STATE_OFF, STATE_STANDBY)
 
     async def _async_call_service(
         self,
