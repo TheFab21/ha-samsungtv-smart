@@ -92,6 +92,11 @@ def read_pixels(folder: str, names: list[str]) -> dict[str, list[int]]:
     return pixels
 
 
+def _file_changed(record: dict[str, Any], now: list[float | int]) -> bool:
+    """True when the file's mtime or size differs from the record's."""
+    return [record.get("mtime"), record.get("size")] != list(now)
+
+
 def _fill_changed(
     record: dict[str, Any], portrait_fill: str, box: tuple[int, int] | None
 ) -> bool:
@@ -149,9 +154,8 @@ def plan_sync(
             # Deleted on the TV (or the upload never landed): put it back.
             plan.forget.append(name)
             plan.upload.append(name)
-        elif (
-            [record.get("mtime"), record.get("size")] != list(files[name])
-            or _fill_changed(record, portrait_fill, box)
+        elif _file_changed(record, files[name]) or _fill_changed(
+            record, portrait_fill, box
         ):
             # Changed (or uploaded with another portrait fill): upload the new
             # version, then delete the old one.
