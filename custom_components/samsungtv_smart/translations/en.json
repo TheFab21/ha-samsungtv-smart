@@ -274,7 +274,7 @@
           "art_folder_interval": "Check the folder every"
         },
         "data_description": {
-          "art_folder_portrait_fill": "Without a matte the Frame zooms a portrait photo to the screen width and cuts off its top and bottom. Blurred background or black bars send it whole, centred on a full-screen image. Changing this uploads the folder again.",
+          "art_folder_portrait_fill": "Without a matte the Frame zooms a portrait photo to the screen width and cuts off its top and bottom. Blurred background or black bars send it whole, centred on a full-screen image. Only the images a change affects are uploaded again. Not applied with a matte.",
           "art_folder_delete": "Only synced images: images you upload some other way stay. Everything: My Photos shows exactly the folder, and photos sent from the phone are deleted.",
           "art_folder_slideshow": "The TV rotates the images itself. Keep = don't touch the slideshow setting."
         }

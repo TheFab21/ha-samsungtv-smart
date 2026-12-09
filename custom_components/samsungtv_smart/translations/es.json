@@ -274,7 +274,7 @@
           "art_folder_interval": "Revisar la carpeta cada"
         },
         "data_description": {
-          "art_folder_portrait_fill": "Sin paspartú, el Frame amplía una foto vertical al ancho de la pantalla y recorta la parte superior e inferior. Fondo desenfocado o barras negras la envían entera, centrada en una imagen a pantalla completa. Cambiarlo vuelve a subir la carpeta.",
+          "art_folder_portrait_fill": "Sin paspartú, el Frame amplía una foto vertical al ancho de la pantalla y recorta la parte superior e inferior. Fondo desenfocado o barras negras la envían entera, centrada en una imagen a pantalla completa. Al cambiarlo solo se vuelven a subir las imágenes afectadas. No se aplica con paspartú.",
           "art_folder_delete": "Solo imágenes sincronizadas: las subidas de otra forma se quedan. Todo: Mis fotos muestra exactamente la carpeta, y las fotos enviadas desde el móvil se eliminan.",
           "art_folder_slideshow": "La TV rota las imágenes ella misma. Mantener = no tocar el ajuste de la presentación."
         }

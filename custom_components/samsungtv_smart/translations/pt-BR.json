@@ -274,7 +274,7 @@
           "art_folder_interval": "Verificar a pasta a cada"
         },
         "data_description": {
-          "art_folder_portrait_fill": "Sem moldura, a Frame amplia uma foto em retrato até a largura da tela e corta o topo e a base. Fundo desfocado ou barras pretas a enviam inteira, centralizada em uma imagem de tela cheia. Alterar isso envia a pasta novamente.",
+          "art_folder_portrait_fill": "Sem moldura, a Frame amplia uma foto em retrato até a largura da tela e corta o topo e a base. Fundo desfocado ou barras pretas a enviam inteira, centralizada em uma imagem de tela cheia. Ao alterar, só as imagens afetadas são enviadas novamente. Não é aplicado com moldura.",
           "art_folder_delete": "Somente imagens sincronizadas: as enviadas de outra forma ficam. Tudo: Minhas fotos mostra exatamente a pasta, e as fotos enviadas pelo celular são excluídas.",
           "art_folder_slideshow": "A TV alterna as imagens sozinha. Manter = não mexer na configuração da apresentação."
         }

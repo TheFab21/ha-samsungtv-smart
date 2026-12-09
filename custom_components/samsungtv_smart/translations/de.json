@@ -555,7 +555,7 @@
           "art_folder_interval": "Ordner prüfen alle"
         },
         "data_description": {
-          "art_folder_portrait_fill": "Ohne Passepartout zoomt der Frame ein Hochformatfoto auf die Bildschirmbreite und schneidet oben und unten ab. Unscharfer Hintergrund oder schwarze Balken senden es vollständig, zentriert auf einem bildschirmfüllenden Bild. Eine Änderung lädt den Ordner neu hoch.",
+          "art_folder_portrait_fill": "Ohne Passepartout zoomt der Frame ein Hochformatfoto auf die Bildschirmbreite und schneidet oben und unten ab. Unscharfer Hintergrund oder schwarze Balken senden es vollständig, zentriert auf einem bildschirmfüllenden Bild. Bei einer Änderung werden nur die betroffenen Bilder neu hochgeladen. Mit Passepartout nicht angewendet.",
           "art_folder_delete": "Nur synchronisierte Bilder: anders hochgeladene Bilder bleiben. Alles: „Meine Fotos“ zeigt genau den Ordner, und vom Handy gesendete Fotos werden gelöscht.",
           "art_folder_slideshow": "Der Fernseher wechselt die Bilder selbst. Behalten = die Diashow-Einstellung nicht ändern."
         }

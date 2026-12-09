@@ -555,7 +555,7 @@
           "art_folder_interval": "Map controleren elke"
         },
         "data_description": {
-          "art_folder_portrait_fill": "Zonder passe-partout zoomt de Frame een staande foto in tot de schermbreedte en snijdt boven- en onderkant af. Vage achtergrond of zwarte balken sturen hem heel, gecentreerd op een schermvullende afbeelding. Wijzigen uploadt de map opnieuw.",
+          "art_folder_portrait_fill": "Zonder passe-partout zoomt de Frame een staande foto in tot de schermbreedte en snijdt boven- en onderkant af. Vage achtergrond of zwarte balken sturen hem heel, gecentreerd op een schermvullende afbeelding. Bij wijzigen worden alleen de betrokken afbeeldingen opnieuw geüpload. Niet toegepast met passe-partout.",
           "art_folder_delete": "Alleen gesynchroniseerde afbeeldingen: anders geüploade afbeeldingen blijven. Alles: Mijn foto's toont precies de map, en foto's die vanaf de telefoon zijn verstuurd worden verwijderd.",
           "art_folder_slideshow": "De tv wisselt de afbeeldingen zelf. Behouden = de instelling van de diavoorstelling niet aanraken."
         }

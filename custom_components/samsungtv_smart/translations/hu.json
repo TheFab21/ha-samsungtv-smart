@@ -274,7 +274,7 @@
           "art_folder_interval": "Mappa ellenőrzése ennyi időnként"
         },
         "data_description": {
-          "art_folder_portrait_fill": "Paszpartu nélkül a Frame az álló fotót a képernyő szélességére nagyítja, és levágja a tetejét és az alját. Elmosott háttérrel vagy fekete sávokkal egészben, egy teljes képernyős kép közepén kerül fel. Módosításkor a mappa újra feltöltődik.",
+          "art_folder_portrait_fill": "Paszpartu nélkül a Frame az álló fotót a képernyő szélességére nagyítja, és levágja a tetejét és az alját. Elmosott háttérrel vagy fekete sávokkal egészben, egy teljes képernyős kép közepén kerül fel. Módosításkor csak az érintett képek töltődnek fel újra. Paszpartuval nem érvényes.",
           "art_folder_delete": "Csak szinkronizált képek: a máshogy feltöltött képek maradnak. Minden: a Saját fotók pontosan a mappát mutatja, és a telefonról küldött fotók törlődnek.",
           "art_folder_slideshow": "A TV maga váltja a képeket. Megtartás = a diavetítés beállításához nem nyúl."
         }

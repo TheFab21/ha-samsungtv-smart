@@ -11,6 +11,7 @@ import shutil
 import sys
 from types import ModuleType, SimpleNamespace
 
+from PIL import Image
 import pytest
 
 if "pysmartthings" not in sys.modules:
@@ -74,8 +75,37 @@ def test_changed_file_replaces_its_art(now):
     assert plan.delete == ["MY_F1"]
 
 
-def test_changed_portrait_fill_uploads_again():
+BOX = (3840, 2160)
+
+
+def test_changed_portrait_fill_uploads_a_portrait_again():
     # A record from before the option counts as "none".
+    record = {**_rec("MY_F1"), "pixels": [3000, 4000]}
+    plan = plan_sync(
+        {"a.jpg": [1.0, 10]}, {"a.jpg": record}, {"MY_F1"}, False, "blur", BOX
+    )
+    assert plan.upload == ["a.jpg"] and plan.delete == ["MY_F1"]
+
+
+def test_changed_portrait_fill_leaves_a_landscape_alone():
+    record = {**_rec("MY_F1"), "pixels": [4000, 3000]}
+    plan = plan_sync(
+        {"a.jpg": [1.0, 10]}, {"a.jpg": record}, {"MY_F1"}, False, "blur", BOX
+    )
+    assert plan.upload == [] and plan.delete == []
+
+
+def test_turning_fill_off_only_resends_filled_art():
+    files = {"p.jpg": [1.0, 10], "l.jpg": [1.0, 10]}
+    synced = {
+        "p.jpg": {**_rec("MY_F1"), "pixels": [3000, 4000], "portrait_fill": "blur"},
+        "l.jpg": {**_rec("MY_F2"), "pixels": [4000, 3000], "portrait_fill": "none"},
+    }
+    plan = plan_sync(files, synced, {"MY_F1", "MY_F2"}, False, "none", BOX)
+    assert plan.upload == ["p.jpg"] and plan.delete == ["MY_F1"]
+
+
+def test_changed_portrait_fill_without_size_uploads_again():
     plan = plan_sync(
         {"a.jpg": [1.0, 10]}, {"a.jpg": _rec("MY_F1")}, {"MY_F1"}, False, "blur"
     )
@@ -205,13 +235,57 @@ async def test_pass_uploads_then_mirrors_a_removal(hass, tmp_path):
     assert "MY_F0001" in api.on_tv  # not ours: kept in the default mode
 
 
-async def test_pass_passes_portrait_fill_and_records_it(hass, tmp_path):
-    (tmp_path / "a.jpg").write_bytes(b"a")
+def _image(path, size):
+    Image.new("RGB", size, (200, 40, 40)).save(path, format="JPEG")
+
+
+async def test_pass_records_the_fill_applied(hass, tmp_path):
+    _image(tmp_path / "p.jpg", (300, 400))
+    _image(tmp_path / "l.jpg", (400, 300))
     api = FakeArtApi()
     sync = _sync(hass, api, tmp_path, portrait_fill="blur")
     await sync.async_sync()
     assert api.kwargs["portrait_fill"] == "blur"
-    assert sync._synced["a.jpg"]["portrait_fill"] == "blur"
+    assert sync._synced["p.jpg"]["portrait_fill"] == "blur"
+    assert sync._synced["p.jpg"]["pixels"] == [300, 400]
+    assert sync._synced["l.jpg"]["portrait_fill"] == "none"
+
+
+async def test_switching_fill_on_only_resends_portraits(hass, tmp_path):
+    _image(tmp_path / "p.jpg", (300, 400))
+    _image(tmp_path / "l.jpg", (400, 300))
+    api = FakeArtApi()
+    first = _sync(hass, api, tmp_path)
+    await first.async_sync()
+    assert len(api.uploaded) == 2
+    sync = _sync(hass, api, tmp_path, portrait_fill="blur")
+    # Records from before the size was kept: it is read from the header.
+    sync._synced = {
+        name: {k: v for k, v in record.items() if k not in ("pixels", "portrait_fill")}
+        for name, record in first._synced.items()
+    }
+    result = await sync.async_sync()
+    assert len(result["uploaded"]) == 1 and len(result["deleted"]) == 1
+    assert api.uploaded[-1].endswith("p.jpg")
+    assert sync._synced["l.jpg"]["pixels"] == [400, 300]
+    second = await sync.async_sync()
+    assert second["uploaded"] == [] and second["deleted"] == []
+
+
+async def test_matte_turns_the_fill_off(hass, tmp_path):
+    sync = ArtFolderSync(
+        hass,
+        _device(FakeArtApi()),
+        "entry1",
+        folder=str(tmp_path),
+        matte="shadowbox_polar",
+        portrait_fill="blur",
+        delete_mode="synced",
+        slideshow="keep",
+        shuffle=True,
+        interval=5,
+    )
+    assert sync._portrait_fill == "none"
 
 
 async def test_pass_with_delete_all_clears_other_art(hass, tmp_path):
