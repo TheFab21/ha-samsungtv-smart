@@ -179,8 +179,10 @@ class FakeArtApi:
         return True
 
 
-def _device(api):
+def _device(api, calls=None):
     async def _rotation():
+        if calls is not None:
+            calls.append(1)
         return "landscape"
 
     async def _thumb(_content_id):
@@ -270,6 +272,32 @@ async def test_switching_fill_on_only_resends_portraits(hass, tmp_path):
     assert sync._synced["l.jpg"]["pixels"] == [400, 300]
     second = await sync.async_sync()
     assert second["uploaded"] == [] and second["deleted"] == []
+
+
+async def test_rotation_is_not_read_every_pass(hass, tmp_path):
+    _image(tmp_path / "p.jpg", (300, 400))
+    _image(tmp_path / "l.jpg", (400, 300))
+    calls = []
+    sync = ArtFolderSync(
+        hass,
+        _device(FakeArtApi(), calls),
+        "entry1",
+        folder=str(tmp_path),
+        matte="none",
+        portrait_fill="blur",
+        delete_mode="synced",
+        slideshow="keep",
+        shuffle=True,
+        interval=5,
+    )
+    await sync.async_sync()  # uploads: reads the rotation once
+    first = len(calls)
+    # The landscape record stores "none", which differs from "blur": the
+    # comparison runs, but on the rotation already known.
+    for _ in range(3):
+        result = await sync.async_sync()
+        assert result["uploaded"] == []
+    assert len(calls) == first
 
 
 async def test_matte_turns_the_fill_off(hass, tmp_path):

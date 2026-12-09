@@ -336,8 +336,12 @@ class ArtFolderSync:
             # is "none" whatever it is): find out which of it the setting
             # changes. A record from before the image size was kept gets it
             # once, from the header.
+            # The rotation last read is enough here: asking the TV every pass
+            # would cost a request whenever a landscape photo sits in the
+            # folder with a fill set. Uploads read it afresh anyway.
+            rotation = self._rotation or await self._async_rotation()
             panel = device._art_panel_size()
-            box = fit_box(panel, panel, await self._async_rotation())
+            box = fit_box(panel, panel, rotation)
             missing = [name for name in differs if "pixels" not in synced[name]]
             if missing:
                 pixels = await hass.async_add_executor_job(
