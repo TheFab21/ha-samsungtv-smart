@@ -267,12 +267,14 @@
           "art_folder_sync": "Mappa szinkronizálásának bekapcsolása",
           "art_folder_path": "Mappa (abszolút útvonal, pl. /media/Frame)",
           "art_folder_matte": "Paszpartu a feltöltött képekhez (none = nincs)",
+          "art_folder_portrait_fill": "Álló képek",
           "art_folder_delete": "Mit töröljön a Saját fotók közül",
           "art_folder_slideshow": "A TV diavetítése maradjon a Saját fotókon",
           "art_folder_shuffle": "Véletlenszerű diavetítés",
           "art_folder_interval": "Mappa ellenőrzése ennyi időnként"
         },
         "data_description": {
+          "art_folder_portrait_fill": "Paszpartu nélkül a Frame az álló fotót a képernyő szélességére nagyítja, és levágja a tetejét és az alját. Elmosott háttérrel vagy fekete sávokkal egészben, egy teljes képernyős kép közepén kerül fel. Módosításkor a mappa újra feltöltődik.",
           "art_folder_delete": "Csak szinkronizált képek: a máshogy feltöltött képek maradnak. Minden: a Saját fotók pontosan a mappát mutatja, és a telefonról küldött fotók törlődnek.",
           "art_folder_slideshow": "A TV maga váltja a képeket. Megtartás = a diavetítés beállításához nem nyúl."
         }
@@ -598,6 +600,13 @@
     }
   },
   "selector": {
+    "art_folder_portrait_fill": {
+      "options": {
+        "none": "Változatlanul (a tévé levágja)",
+        "blur": "Egészben, elmosott háttéren",
+        "black": "Egészben, fekete sávokkal"
+      }
+    },
     "art_folder_delete": {
       "options": {
         "synced": "Csak a szinkronizálás által feltöltött képek",

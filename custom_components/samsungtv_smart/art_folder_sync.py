@@ -92,12 +92,15 @@ def plan_sync(
     synced: dict[str, dict[str, Any]],
     on_tv: set[str],
     delete_all: bool,
+    portrait_fill: str = "none",
 ) -> SyncPlan:
     """Work out uploads and deletes. Pure, so it can be tested without a TV.
 
     ``files``: the folder now (``scan_folder``). ``synced``: what this feature
     uploaded before, ``{filename: {content_id, mtime, size}}``. ``on_tv``: the
-    content ids currently in My Photos.
+    content ids currently in My Photos. ``portrait_fill``: the current
+    setting; art uploaded with another one is uploaded again (a record without
+    it was uploaded with "none").
     """
     plan = SyncPlan()
     for name, record in synced.items():
@@ -110,8 +113,11 @@ def plan_sync(
             # Deleted on the TV (or the upload never landed): put it back.
             plan.forget.append(name)
             plan.upload.append(name)
-        elif [record.get("mtime"), record.get("size")] != list(files[name]):
-            # Changed: upload the new version, then delete the old one.
+        elif [record.get("mtime"), record.get("size")] != list(files[name]) or (
+            record.get("portrait_fill", "none") != portrait_fill
+        ):
+            # Changed (or uploaded with another portrait fill): upload the new
+            # version, then delete the old one.
             plan.forget.append(name)
             plan.upload.append(name)
             plan.delete.append(content_id)
@@ -142,6 +148,7 @@ class ArtFolderSync:
         *,
         folder: str,
         matte: str,
+        portrait_fill: str = "none",
         delete_mode: str,
         slideshow: str,
         shuffle: bool,
@@ -152,6 +159,7 @@ class ArtFolderSync:
         self._device = device
         self._folder = folder
         self._matte = matte or "none"
+        self._portrait_fill = portrait_fill or "none"
         self._delete_all = delete_mode == DELETE_ALL
         self._slideshow = slideshow or SLIDESHOW_KEEP
         self._shuffle = shuffle
@@ -171,6 +179,7 @@ class ArtFolderSync:
         return (
             self._folder,
             self._matte,
+            self._portrait_fill,
             self._delete_all,
             self._slideshow,
             self._shuffle,
@@ -255,7 +264,7 @@ class ArtFolderSync:
         }
 
         synced = await self._async_load()
-        plan = plan_sync(files, synced, on_tv, self._delete_all)
+        plan = plan_sync(files, synced, on_tv, self._delete_all, self._portrait_fill)
         for name in plan.forget:
             synced.pop(name, None)
 
@@ -273,6 +282,7 @@ class ArtFolderSync:
                     hass=hass,
                     panel=panel,
                     rotation=rotation,
+                    portrait_fill=self._portrait_fill,
                 )
                 if content_id:
                     mtime, size = files[name]
@@ -280,6 +290,7 @@ class ArtFolderSync:
                         "content_id": content_id,
                         "mtime": mtime,
                         "size": size,
+                        "portrait_fill": self._portrait_fill,
                     }
                     uploaded.append(content_id)
                     hass.async_create_task(device._retry_new_thumbnail(content_id))

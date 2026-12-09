@@ -2953,6 +2953,7 @@ class SamsungTVAsyncArt:
         hass=None,
         panel: tuple[int, int] | None = None,
         rotation: str | None = None,
+        portrait_fill: str | None = None,
     ) -> str | None:
         """Upload a new image to the TV.
 
@@ -2998,10 +2999,11 @@ class SamsungTVAsyncArt:
                     file,
                     panel or _image_prep.DEFAULT_PANEL,
                     rotation,
+                    portrait_fill,
                 )
             else:
                 file, _suffix = _image_prep.normalise_for_frame(
-                    file, panel or _image_prep.DEFAULT_PANEL, rotation
+                    file, panel or _image_prep.DEFAULT_PANEL, rotation, portrait_fill
                 )
             file_type = "jpg"
         except Exception as ex:  # noqa: BLE001 - unsupported/corrupt image

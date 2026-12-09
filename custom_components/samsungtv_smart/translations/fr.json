@@ -267,12 +267,14 @@
           "art_folder_sync": "Activer la synchronisation de dossier",
           "art_folder_path": "Dossier (chemin absolu, ex. /media/Frame)",
           "art_folder_matte": "Passe-partout des images envoyées (none = aucun)",
+          "art_folder_portrait_fill": "Images en portrait",
           "art_folder_delete": "Ce qu'il faut supprimer de Mes photos",
           "art_folder_slideshow": "Garder le diaporama de la TV sur Mes photos",
           "art_folder_shuffle": "Diaporama aléatoire",
           "art_folder_interval": "Vérifier le dossier toutes les"
         },
         "data_description": {
+          "art_folder_portrait_fill": "Sans passe-partout, le Frame agrandit une photo en portrait à la largeur de l'écran et en coupe le haut et le bas. Fond flou ou bandes noires l'envoient entière, centrée sur une image plein écran. Modifier ce réglage renvoie tout le dossier.",
           "art_folder_delete": "Images synchronisées seulement : les images envoyées autrement restent. Tout : Mes photos montre exactement le dossier, et les photos envoyées depuis le téléphone sont supprimées.",
           "art_folder_slideshow": "La TV fait tourner les images elle-même. Garder = ne pas toucher au réglage du diaporama."
         }
@@ -598,6 +600,13 @@
     }
   },
   "selector": {
+    "art_folder_portrait_fill": {
+      "options": {
+        "none": "Inchangées (le téléviseur les recadre)",
+        "blur": "Entières, sur fond flou",
+        "black": "Entières, avec bandes noires"
+      }
+    },
     "art_folder_delete": {
       "options": {
         "synced": "Seulement les images envoyées par la synchronisation",

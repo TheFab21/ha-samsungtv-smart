@@ -74,6 +74,20 @@ def test_changed_file_replaces_its_art(now):
     assert plan.delete == ["MY_F1"]
 
 
+def test_changed_portrait_fill_uploads_again():
+    # A record from before the option counts as "none".
+    plan = plan_sync(
+        {"a.jpg": [1.0, 10]}, {"a.jpg": _rec("MY_F1")}, {"MY_F1"}, False, "blur"
+    )
+    assert plan.upload == ["a.jpg"] and plan.delete == ["MY_F1"]
+
+
+def test_same_portrait_fill_does_nothing():
+    record = {**_rec("MY_F1"), "portrait_fill": "blur"}
+    plan = plan_sync({"a.jpg": [1.0, 10]}, {"a.jpg": record}, {"MY_F1"}, False, "blur")
+    assert plan.upload == [] and plan.delete == []
+
+
 def test_other_art_is_kept_by_default():
     plan = plan_sync(
         {"a.jpg": [1.0, 10]}, {"a.jpg": _rec("MY_F1")}, {"MY_F1", "MY_F9"}, False
@@ -121,7 +135,8 @@ class FakeArtApi:
             return None
         return [{"content_id": c, "category_id": "MY-C0002"} for c in self.on_tv]
 
-    async def upload(self, path, **_kwargs):
+    async def upload(self, path, **kwargs):
+        self.kwargs = kwargs
         self.next_id += 1
         content_id = f"MY_F{self.next_id}"
         self.on_tv.add(content_id)
@@ -150,13 +165,14 @@ def _device(api):
     )
 
 
-def _sync(hass, api, folder, delete="synced"):
+def _sync(hass, api, folder, delete="synced", portrait_fill="none"):
     return ArtFolderSync(
         hass,
         _device(api),
         "entry1",
         folder=str(folder),
         matte="none",
+        portrait_fill=portrait_fill,
         delete_mode=delete,
         slideshow="keep",
         shuffle=True,
@@ -187,6 +203,15 @@ async def test_pass_uploads_then_mirrors_a_removal(hass, tmp_path):
     third = await sync.async_sync()
     assert len(third["deleted"]) == 1
     assert "MY_F0001" in api.on_tv  # not ours: kept in the default mode
+
+
+async def test_pass_passes_portrait_fill_and_records_it(hass, tmp_path):
+    (tmp_path / "a.jpg").write_bytes(b"a")
+    api = FakeArtApi()
+    sync = _sync(hass, api, tmp_path, portrait_fill="blur")
+    await sync.async_sync()
+    assert api.kwargs["portrait_fill"] == "blur"
+    assert sync._synced["a.jpg"]["portrait_fill"] == "blur"
 
 
 async def test_pass_with_delete_all_clears_other_art(hass, tmp_path):

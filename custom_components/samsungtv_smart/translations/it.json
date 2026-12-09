@@ -267,12 +267,14 @@
           "art_folder_sync": "Attiva la sincronizzazione cartella",
           "art_folder_path": "Cartella (percorso assoluto, es. /media/Frame)",
           "art_folder_matte": "Passe-partout delle immagini caricate (none = nessuno)",
+          "art_folder_portrait_fill": "Immagini verticali",
           "art_folder_delete": "Cosa eliminare da Le mie foto",
           "art_folder_slideshow": "Mantenere la presentazione della TV su Le mie foto",
           "art_folder_shuffle": "Presentazione casuale",
           "art_folder_interval": "Controlla la cartella ogni"
         },
         "data_description": {
+          "art_folder_portrait_fill": "Senza passe-partout il Frame ingrandisce una foto verticale alla larghezza dello schermo e ne taglia la parte alta e bassa. Sfondo sfocato o bande nere la inviano intera, centrata su un'immagine a schermo intero. Modificarlo ricarica la cartella.",
           "art_folder_delete": "Solo immagini sincronizzate: quelle caricate in altro modo restano. Tutto: Le mie foto mostra esattamente la cartella, e le foto inviate dal telefono vengono eliminate.",
           "art_folder_slideshow": "La TV fa ruotare le immagini da sola. Mantieni = non toccare l'impostazione della presentazione."
         }
@@ -598,6 +600,13 @@
     }
   },
   "selector": {
+    "art_folder_portrait_fill": {
+      "options": {
+        "none": "Invariate (il televisore le ritaglia)",
+        "blur": "Intere, su sfondo sfocato",
+        "black": "Intere, con bande nere"
+      }
+    },
     "art_folder_delete": {
       "options": {
         "synced": "Solo le immagini caricate dalla sincronizzazione",

@@ -139,6 +139,7 @@ from .const import (
     CONF_ART_FOLDER_INTERVAL,
     CONF_ART_FOLDER_MATTE,
     CONF_ART_FOLDER_PATH,
+    CONF_ART_FOLDER_PORTRAIT_FILL,
     CONF_ART_FOLDER_SHUFFLE,
     CONF_ART_FOLDER_SLIDESHOW,
     CONF_ART_FOLDER_SYNC,
@@ -191,6 +192,7 @@ from .const import (
     DEFAULT_ART_FOLDER_DELETE,
     DEFAULT_ART_FOLDER_INTERVAL,
     DEFAULT_ART_FOLDER_MATTE,
+    DEFAULT_ART_FOLDER_PORTRAIT_FILL,
     DEFAULT_ART_FOLDER_SLIDESHOW,
     DEFAULT_IP_CONTROL_POLL_INTERVAL,
     DEFAULT_PORT,
@@ -7266,6 +7268,9 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                     folder=folder,
                     matte=self._get_option(
                         CONF_ART_FOLDER_MATTE, DEFAULT_ART_FOLDER_MATTE
+                    ),
+                    portrait_fill=self._get_option(
+                        CONF_ART_FOLDER_PORTRAIT_FILL, DEFAULT_ART_FOLDER_PORTRAIT_FILL
                     ),
                     delete_mode=self._get_option(
                         CONF_ART_FOLDER_DELETE, DEFAULT_ART_FOLDER_DELETE

@@ -97,10 +97,60 @@ def _to_srgb(img, icc: bytes | None):
     return img.convert("RGB")
 
 
+PORTRAIT_FILL_NONE = "none"
+PORTRAIT_FILL_BLUR = "blur"
+PORTRAIT_FILL_BLACK = "black"
+PORTRAIT_FILL_MODES = (PORTRAIT_FILL_NONE, PORTRAIT_FILL_BLUR, PORTRAIT_FILL_BLACK)
+
+
+def needs_fill(image_size: tuple[int, int], box: tuple[int, int]) -> bool:
+    """True when the image is portrait (or square) on a landscape box.
+
+    Without a matte the Frame fills the screen, so such an image is zoomed until
+    it covers the width and loses its top and bottom. Wide-ish photos (3:2,
+    4:3) are left alone: the TV only trims a strip of them.
+    """
+    width, height = image_size
+    return box[0] > box[1] and width <= height
+
+
+def fill_to_box(img, box: tuple[int, int], mode: str):
+    """Centre ``img`` (already fitted inside ``box``) on a ``box``-sized canvas.
+
+    ``"blur"``: the background is the image itself, scaled to cover the box,
+    blurred and darkened - the way phone galleries show a portrait photo on a
+    landscape screen. ``"black"``: plain black bars. Anything else returns
+    ``img`` unchanged.
+    """
+    from PIL import Image, ImageEnhance, ImageFilter  # noqa: PLC0415 - lazy
+
+    if mode == PORTRAIT_FILL_BLACK:
+        canvas = Image.new("RGB", box, (0, 0, 0))
+    elif mode == PORTRAIT_FILL_BLUR:
+        # Blur at 1/8 size: same look, a fraction of the work on a 4K canvas.
+        small = (max(1, box[0] // 8), max(1, box[1] // 8))
+        scale = max(small[0] / img.width, small[1] / img.height)
+        cover = img.resize(
+            (max(1, round(img.width * scale)), max(1, round(img.height * scale))),
+            Image.BILINEAR,
+        )
+        left = (cover.width - small[0]) // 2
+        top = (cover.height - small[1]) // 2
+        cover = cover.crop((left, top, left + small[0], top + small[1]))
+        cover = cover.filter(ImageFilter.GaussianBlur(radius=max(small) / 40))
+        cover = ImageEnhance.Brightness(cover).enhance(0.55)
+        canvas = cover.resize(box, Image.BILINEAR)
+    else:
+        return img
+    canvas.paste(img, ((box[0] - img.width) // 2, (box[1] - img.height) // 2))
+    return canvas
+
+
 def normalise_for_frame(
     data: bytes,
     panel: tuple[int, int] = DEFAULT_PANEL,
     rotation: str | None = None,
+    portrait_fill: str | None = None,
 ) -> tuple[bytes, str]:
     """Return (jpeg_bytes, ".jpg") the TV can decode. Blocking — use executor.
 
@@ -110,6 +160,10 @@ def normalise_for_frame(
     were refused by the Frame. EXIF orientation is applied before the metadata
     is dropped, so portrait photos are not sent sideways, and colours are
     converted to sRGB from the embedded ICC profile (see ``_to_srgb``).
+
+    ``portrait_fill`` ("blur" / "black"): a portrait image on a landscape panel
+    is sent as a full-panel image with itself centred, so the TV shows all of it
+    instead of zooming it to the panel's width (see ``fill_to_box``).
     """
     from PIL import Image, ImageOps  # noqa: PLC0415 - lazy: keep PIL out of import
 
@@ -127,6 +181,17 @@ def normalise_for_frame(
         box = fit_box(rgb.size, panel, rotation)
         if rgb.width > box[0] or rgb.height > box[1]:
             rgb.thumbnail(box, Image.LANCZOS)
+        if portrait_fill in (PORTRAIT_FILL_BLUR, PORTRAIT_FILL_BLACK) and needs_fill(
+            rgb.size, box
+        ):
+            if rgb.height < box[1]:
+                # Small source: grow it to the panel height so it is not a
+                # postage stamp in the middle of the canvas.
+                scale = box[1] / rgb.height
+                rgb = rgb.resize(
+                    (max(1, round(rgb.width * scale)), box[1]), Image.LANCZOS
+                )
+            rgb = fill_to_box(rgb, box, portrait_fill)
         out = io.BytesIO()
         rgb.save(
             out,

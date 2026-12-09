@@ -267,12 +267,14 @@
           "art_folder_sync": "Activar la sincronización de carpeta",
           "art_folder_path": "Carpeta (ruta absoluta, p. ej. /media/Frame)",
           "art_folder_matte": "Paspartú de las imágenes subidas (none = ninguno)",
+          "art_folder_portrait_fill": "Imágenes verticales",
           "art_folder_delete": "Qué eliminar de Mis fotos",
           "art_folder_slideshow": "Mantener la presentación de la TV en Mis fotos",
           "art_folder_shuffle": "Presentación aleatoria",
           "art_folder_interval": "Revisar la carpeta cada"
         },
         "data_description": {
+          "art_folder_portrait_fill": "Sin paspartú, el Frame amplía una foto vertical al ancho de la pantalla y recorta la parte superior e inferior. Fondo desenfocado o barras negras la envían entera, centrada en una imagen a pantalla completa. Cambiarlo vuelve a subir la carpeta.",
           "art_folder_delete": "Solo imágenes sincronizadas: las subidas de otra forma se quedan. Todo: Mis fotos muestra exactamente la carpeta, y las fotos enviadas desde el móvil se eliminan.",
           "art_folder_slideshow": "La TV rota las imágenes ella misma. Mantener = no tocar el ajuste de la presentación."
         }
@@ -598,6 +600,13 @@
     }
   },
   "selector": {
+    "art_folder_portrait_fill": {
+      "options": {
+        "none": "Sin cambios (el televisor las recorta)",
+        "blur": "Enteras, sobre fondo desenfocado",
+        "black": "Enteras, con barras negras"
+      }
+    },
     "art_folder_delete": {
       "options": {
         "synced": "Solo las imágenes subidas por la sincronización",

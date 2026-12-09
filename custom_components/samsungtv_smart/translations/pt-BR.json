@@ -267,12 +267,14 @@
           "art_folder_sync": "Ativar a sincronização de pasta",
           "art_folder_path": "Pasta (caminho absoluto, ex. /media/Frame)",
           "art_folder_matte": "Moldura das imagens enviadas (none = nenhuma)",
+          "art_folder_portrait_fill": "Imagens em retrato",
           "art_folder_delete": "O que excluir de Minhas fotos",
           "art_folder_slideshow": "Manter a apresentação da TV em Minhas fotos",
           "art_folder_shuffle": "Apresentação aleatória",
           "art_folder_interval": "Verificar a pasta a cada"
         },
         "data_description": {
+          "art_folder_portrait_fill": "Sem moldura, a Frame amplia uma foto em retrato até a largura da tela e corta o topo e a base. Fundo desfocado ou barras pretas a enviam inteira, centralizada em uma imagem de tela cheia. Alterar isso envia a pasta novamente.",
           "art_folder_delete": "Somente imagens sincronizadas: as enviadas de outra forma ficam. Tudo: Minhas fotos mostra exatamente a pasta, e as fotos enviadas pelo celular são excluídas.",
           "art_folder_slideshow": "A TV alterna as imagens sozinha. Manter = não mexer na configuração da apresentação."
         }
@@ -598,6 +600,13 @@
     }
   },
   "selector": {
+    "art_folder_portrait_fill": {
+      "options": {
+        "none": "Como estão (a TV as recorta)",
+        "blur": "Inteiras, sobre fundo desfocado",
+        "black": "Inteiras, com barras pretas"
+      }
+    },
     "art_folder_delete": {
       "options": {
         "synced": "Somente imagens enviadas pela sincronização",
