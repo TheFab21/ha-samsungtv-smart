@@ -35,6 +35,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 
+from .api._image_prep import PORTRAIT_FILL_NONE, fill_for, fit_box, oriented_size
 from .api._upload_sidecar import IMAGE_EXTS
 
 if TYPE_CHECKING:
@@ -78,6 +79,44 @@ def scan_folder(folder: str) -> dict[str, list[float | int]] | None:
     return files
 
 
+def read_pixels(folder: str, names: list[str]) -> dict[str, list[int]]:
+    """``{filename: [width, height]}`` as displayed, from the image headers.
+
+    Files that cannot be read are left out. Blocking: call from the executor.
+    """
+    pixels: dict[str, list[int]] = {}
+    for name in names:
+        size = oriented_size(os.path.join(folder, name))
+        if size is not None:
+            pixels[name] = list(size)
+    return pixels
+
+
+def _file_changed(record: dict[str, Any], now: list[float | int]) -> bool:
+    """True when the file's mtime or size differs from the record's."""
+    return [record.get("mtime"), record.get("size")] != list(now)
+
+
+def _fill_changed(
+    record: dict[str, Any], portrait_fill: str, box: tuple[int, int] | None
+) -> bool:
+    """True when ``record``'s art would come out different with ``portrait_fill``.
+
+    The record holds the fill that was applied ("none" for an image that did
+    not need one, and for a record from before the option) and the image's
+    pixel size. With both, only an image whose fill actually changes counts:
+    a landscape photo stays "none" whatever the setting. Without the size the
+    change is assumed to apply.
+    """
+    applied = record.get("portrait_fill", PORTRAIT_FILL_NONE)
+    if applied == portrait_fill:
+        return False
+    pixels = record.get("pixels")
+    if box is None or not pixels:
+        return True
+    return fill_for(tuple(pixels), box, portrait_fill) != applied
+
+
 @dataclass
 class SyncPlan:
     """What one sync pass will do."""
@@ -92,12 +131,17 @@ def plan_sync(
     synced: dict[str, dict[str, Any]],
     on_tv: set[str],
     delete_all: bool,
+    portrait_fill: str = PORTRAIT_FILL_NONE,
+    box: tuple[int, int] | None = None,
 ) -> SyncPlan:
     """Work out uploads and deletes. Pure, so it can be tested without a TV.
 
     ``files``: the folder now (``scan_folder``). ``synced``: what this feature
     uploaded before, ``{filename: {content_id, mtime, size}}``. ``on_tv``: the
-    content ids currently in My Photos.
+    content ids currently in My Photos. ``portrait_fill``: the current
+    setting, and ``box`` the panel box it is applied to (``fit_box``); art
+    whose fill would change with them is uploaded again (see
+    ``_fill_changed``).
     """
     plan = SyncPlan()
     for name, record in synced.items():
@@ -110,8 +154,11 @@ def plan_sync(
             # Deleted on the TV (or the upload never landed): put it back.
             plan.forget.append(name)
             plan.upload.append(name)
-        elif [record.get("mtime"), record.get("size")] != list(files[name]):
-            # Changed: upload the new version, then delete the old one.
+        elif _file_changed(record, files[name]) or _fill_changed(
+            record, portrait_fill, box
+        ):
+            # Changed (or uploaded with another portrait fill): upload the new
+            # version, then delete the old one.
             plan.forget.append(name)
             plan.upload.append(name)
             plan.delete.append(content_id)
@@ -142,6 +189,7 @@ class ArtFolderSync:
         *,
         folder: str,
         matte: str,
+        portrait_fill: str = "none",
         delete_mode: str,
         slideshow: str,
         shuffle: bool,
@@ -152,6 +200,13 @@ class ArtFolderSync:
         self._device = device
         self._folder = folder
         self._matte = matte or "none"
+        # With a matte the TV no longer fills the screen, and a filled image
+        # would only show the photo smaller inside the matte: no fill then.
+        self._portrait_fill = (
+            portrait_fill or PORTRAIT_FILL_NONE
+            if self._matte == "none"
+            else PORTRAIT_FILL_NONE
+        )
         self._delete_all = delete_mode == DELETE_ALL
         self._slideshow = slideshow or SLIDESHOW_KEEP
         self._shuffle = shuffle
@@ -160,6 +215,7 @@ class ArtFolderSync:
             hass, STORAGE_VERSION, f"samsungtv_smart_art_folder_sync_{entry_id}"
         )
         self._synced: dict[str, dict[str, Any]] | None = None
+        self._rotation: str | None = None
         self._lock = asyncio.Lock()
         self._unsub = None
         self._task: asyncio.Task | None = None
@@ -171,6 +227,7 @@ class ArtFolderSync:
         return (
             self._folder,
             self._matte,
+            self._portrait_fill,
             self._delete_all,
             self._slideshow,
             self._shuffle,
@@ -212,6 +269,17 @@ class ArtFolderSync:
             result = await self._async_sync()
         self.last_result = result
         return result
+
+    async def _async_rotation(self) -> str | None:
+        """The panel's rotation; the last one read when the TV does not answer.
+
+        A missed read must not make a portrait-hung Frame look landscape, or
+        the fill comparison would re-send art for nothing.
+        """
+        rotation = await self._device._async_art_rotation()
+        if rotation is not None:
+            self._rotation = rotation
+        return self._rotation
 
     async def _async_load(self) -> dict[str, dict[str, Any]]:
         if self._synced is None:
@@ -255,7 +323,34 @@ class ArtFolderSync:
         }
 
         synced = await self._async_load()
-        plan = plan_sync(files, synced, on_tv, self._delete_all)
+        box: tuple[int, int] | None = None
+        dirty = False
+        fill = self._portrait_fill
+        differs = [
+            name
+            for name, record in synced.items()
+            if name in files and record.get("portrait_fill", PORTRAIT_FILL_NONE) != fill
+        ]
+        if differs:
+            # Art sent with another fill than the setting (a landscape photo
+            # is "none" whatever it is): find out which of it the setting
+            # changes. A record from before the image size was kept gets it
+            # once, from the header.
+            # The rotation last read is enough here: asking the TV every pass
+            # would cost a request whenever a landscape photo sits in the
+            # folder with a fill set. Uploads read it afresh anyway.
+            rotation = self._rotation or await self._async_rotation()
+            panel = device._art_panel_size()
+            box = fit_box(panel, panel, rotation)
+            missing = [name for name in differs if "pixels" not in synced[name]]
+            if missing:
+                pixels = await hass.async_add_executor_job(
+                    read_pixels, self._folder, missing
+                )
+                for name, size in pixels.items():
+                    synced[name]["pixels"] = size
+                dirty = bool(pixels)
+        plan = plan_sync(files, synced, on_tv, self._delete_all, fill, box)
         for name in plan.forget:
             synced.pop(name, None)
 
@@ -263,28 +358,43 @@ class ArtFolderSync:
         failed: list[str] = []
         if plan.upload:
             panel = device._art_panel_size()
-            rotation = await device._async_art_rotation()
+            rotation = await self._async_rotation()
+            box = fit_box(panel, panel, rotation)
             for index, name in enumerate(plan.upload):
                 if index:
                     await asyncio.sleep(UPLOAD_THROTTLE)
+                path = os.path.join(self._folder, name)
                 content_id = await art_api.upload(
-                    os.path.join(self._folder, name),
+                    path,
                     matte=self._matte,
                     hass=hass,
                     panel=panel,
                     rotation=rotation,
+                    portrait_fill=self._portrait_fill,
                 )
                 if content_id:
                     mtime, size = files[name]
-                    synced[name] = {
+                    record: dict[str, Any] = {
                         "content_id": content_id,
                         "mtime": mtime,
                         "size": size,
+                        "portrait_fill": self._portrait_fill,
                     }
+                    shown = await hass.async_add_executor_job(oriented_size, path)
+                    if shown is not None:
+                        # Record the fill actually applied, so a later change
+                        # of the setting only re-sends the images it alters.
+                        record["pixels"] = list(shown)
+                        record["portrait_fill"] = fill_for(
+                            shown, box, self._portrait_fill
+                        )
+                    synced[name] = record
                     uploaded.append(content_id)
                     hass.async_create_task(device._retry_new_thumbnail(content_id))
                 else:
                     failed.append(name)
+            dirty = True
+        if dirty:
             await self._async_save()
 
         deleted: list[str] = []

@@ -63,6 +63,7 @@ from . import (
 from .const import (
     ART_FOLDER_DELETE_MODES,
     ART_FOLDER_OPTIONS,
+    ART_FOLDER_PORTRAIT_FILL_MODES,
     ART_FOLDER_SLIDESHOW_OPTIONS,
     ART_LLM_PROVIDERS,
     ATTR_DEVICE_MAC,
@@ -81,6 +82,7 @@ from .const import (
     CONF_ART_FOLDER_INTERVAL,
     CONF_ART_FOLDER_MATTE,
     CONF_ART_FOLDER_PATH,
+    CONF_ART_FOLDER_PORTRAIT_FILL,
     CONF_ART_FOLDER_SHUFFLE,
     CONF_ART_FOLDER_SLIDESHOW,
     CONF_ART_FOLDER_SYNC,
@@ -137,6 +139,7 @@ from .const import (
     DEFAULT_ART_FOLDER_DELETE,
     DEFAULT_ART_FOLDER_INTERVAL,
     DEFAULT_ART_FOLDER_MATTE,
+    DEFAULT_ART_FOLDER_PORTRAIT_FILL,
     DEFAULT_ART_FOLDER_SLIDESHOW,
     DEFAULT_CONTENT_LIST_INTERVAL,
     DEFAULT_IP_CONTROL_POLL_INTERVAL,
@@ -1853,6 +1856,18 @@ class OptionsFlowHandler(OptionsFlow):
                 CONF_ART_FOLDER_MATTE,
                 default=opts.get(CONF_ART_FOLDER_MATTE, DEFAULT_ART_FOLDER_MATTE),
             ): TextSelector(),
+            vol.Required(
+                CONF_ART_FOLDER_PORTRAIT_FILL,
+                default=opts.get(
+                    CONF_ART_FOLDER_PORTRAIT_FILL, DEFAULT_ART_FOLDER_PORTRAIT_FILL
+                ),
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(ART_FOLDER_PORTRAIT_FILL_MODES),
+                    translation_key=CONF_ART_FOLDER_PORTRAIT_FILL,
+                    mode=SelectSelectorMode.LIST,
+                )
+            ),
             vol.Required(
                 CONF_ART_FOLDER_DELETE,
                 default=opts.get(CONF_ART_FOLDER_DELETE, DEFAULT_ART_FOLDER_DELETE),

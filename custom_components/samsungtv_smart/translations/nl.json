@@ -548,12 +548,14 @@
           "art_folder_sync": "Mapsynchronisatie inschakelen",
           "art_folder_path": "Map (absoluut pad, bijv. /media/Frame)",
           "art_folder_matte": "Passe-partout voor geüploade afbeeldingen (none = geen)",
+          "art_folder_portrait_fill": "Staande afbeeldingen",
           "art_folder_delete": "Wat er uit Mijn foto's wordt verwijderd",
           "art_folder_slideshow": "Diavoorstelling van de tv op Mijn foto's houden",
           "art_folder_shuffle": "Diavoorstelling in willekeurige volgorde",
           "art_folder_interval": "Map controleren elke"
         },
         "data_description": {
+          "art_folder_portrait_fill": "Zonder passe-partout zoomt de Frame een staande foto in tot de schermbreedte en snijdt boven- en onderkant af. Vage achtergrond of zwarte balken sturen hem heel, gecentreerd op een schermvullende afbeelding. Bij wijzigen worden alleen de betrokken afbeeldingen opnieuw geüpload. Niet toegepast met passe-partout.",
           "art_folder_delete": "Alleen gesynchroniseerde afbeeldingen: anders geüploade afbeeldingen blijven. Alles: Mijn foto's toont precies de map, en foto's die vanaf de telefoon zijn verstuurd worden verwijderd.",
           "art_folder_slideshow": "De tv wisselt de afbeeldingen zelf. Behouden = de instelling van de diavoorstelling niet aanraken."
         }
@@ -598,6 +600,13 @@
     }
   },
   "selector": {
+    "art_folder_portrait_fill": {
+      "options": {
+        "none": "Ongewijzigd (de tv snijdt ze bij)",
+        "blur": "Heel, op een vage achtergrond",
+        "black": "Heel, met zwarte balken"
+      }
+    },
     "art_folder_delete": {
       "options": {
         "synced": "Alleen afbeeldingen die mapsynchronisatie heeft geüpload",

@@ -97,10 +97,110 @@ def _to_srgb(img, icc: bytes | None):
     return img.convert("RGB")
 
 
+PORTRAIT_FILL_NONE = "none"
+PORTRAIT_FILL_BLUR = "blur"
+PORTRAIT_FILL_BLACK = "black"
+PORTRAIT_FILL_MODES = (PORTRAIT_FILL_NONE, PORTRAIT_FILL_BLUR, PORTRAIT_FILL_BLACK)
+
+
+def needs_fill(image_size: tuple[int, int], box: tuple[int, int]) -> bool:
+    """True when the image's orientation differs from the box's, or it is square.
+
+    Without a matte the Frame fills the screen, so such an image is zoomed until
+    it covers the panel and loses two of its edges: a portrait photo its top and
+    bottom on a landscape-hung Frame, a landscape photo its sides on a
+    portrait-hung one. Photos of the box's orientation are left alone, even when
+    their shape differs a little (3:2, 4:3): the TV only trims a strip of them.
+    """
+    width, height = image_size
+    if width == height:
+        return True
+    return (width > height) != (box[0] > box[1])
+
+
+def fill_for(
+    image_size: tuple[int, int], box: tuple[int, int], mode: str | None
+) -> str:
+    """The fill ``normalise_for_frame`` applies to an image of ``image_size``.
+
+    ``mode`` when the image needs one (``needs_fill``), otherwise "none", so
+    a caller can tell which images a change of the setting actually alters.
+    """
+    if mode in (PORTRAIT_FILL_BLUR, PORTRAIT_FILL_BLACK) and needs_fill(
+        image_size, box
+    ):
+        return mode
+    return PORTRAIT_FILL_NONE
+
+
+def _register_heif() -> None:
+    try:
+        import pillow_heif  # noqa: PLC0415 - optional HEIC codec
+
+        pillow_heif.register_heif_opener()
+    except Exception:  # noqa: BLE001 - HEIC just stays unsupported without it
+        pass
+
+
+def oriented_size(path: str) -> tuple[int, int] | None:
+    """(width, height) of the image at ``path`` as displayed, EXIF rotation applied.
+
+    Reads only the header. ``None`` when the file cannot be read as an image.
+    Blocking: call from the executor.
+    """
+    from PIL import Image  # noqa: PLC0415 - lazy
+
+    _register_heif()
+    try:
+        with Image.open(path) as img:
+            width, height = img.size
+            try:
+                orientation = img.getexif().get(0x0112)
+            except Exception:  # noqa: BLE001 - no usable EXIF: as stored
+                orientation = None
+    except Exception:  # noqa: BLE001 - not an image Pillow can open
+        return None
+    # EXIF orientations 5-8 turn the image a quarter.
+    return (height, width) if orientation in (5, 6, 7, 8) else (width, height)
+
+
+def fill_to_box(img, box: tuple[int, int], mode: str):
+    """Centre ``img`` (already fitted inside ``box``) on a ``box``-sized canvas.
+
+    ``"blur"``: the background is the image itself, scaled to cover the box,
+    blurred and darkened - the way phone galleries show a portrait photo on a
+    landscape screen. ``"black"``: plain black bars. Anything else returns
+    ``img`` unchanged.
+    """
+    from PIL import Image, ImageEnhance, ImageFilter  # noqa: PLC0415 - lazy
+
+    if mode == PORTRAIT_FILL_BLACK:
+        canvas = Image.new("RGB", box, (0, 0, 0))
+    elif mode == PORTRAIT_FILL_BLUR:
+        # Blur at 1/8 size: same look, a fraction of the work on a 4K canvas.
+        small = (max(1, box[0] // 8), max(1, box[1] // 8))
+        scale = max(small[0] / img.width, small[1] / img.height)
+        cover = img.resize(
+            (max(1, round(img.width * scale)), max(1, round(img.height * scale))),
+            Image.BILINEAR,
+        )
+        left = (cover.width - small[0]) // 2
+        top = (cover.height - small[1]) // 2
+        cover = cover.crop((left, top, left + small[0], top + small[1]))
+        cover = cover.filter(ImageFilter.GaussianBlur(radius=max(small) / 40))
+        cover = ImageEnhance.Brightness(cover).enhance(0.55)
+        canvas = cover.resize(box, Image.BILINEAR)
+    else:
+        return img
+    canvas.paste(img, ((box[0] - img.width) // 2, (box[1] - img.height) // 2))
+    return canvas
+
+
 def normalise_for_frame(
     data: bytes,
     panel: tuple[int, int] = DEFAULT_PANEL,
     rotation: str | None = None,
+    portrait_fill: str | None = None,
 ) -> tuple[bytes, str]:
     """Return (jpeg_bytes, ".jpg") the TV can decode. Blocking — use executor.
 
@@ -110,15 +210,15 @@ def normalise_for_frame(
     were refused by the Frame. EXIF orientation is applied before the metadata
     is dropped, so portrait photos are not sent sideways, and colours are
     converted to sRGB from the embedded ICC profile (see ``_to_srgb``).
+
+    ``portrait_fill`` ("blur" / "black"): an image whose orientation differs
+    from the panel's (or a square one) is sent as a full-panel image with
+    itself centred, so the TV shows all of it instead of zooming it to cover
+    the panel (see ``needs_fill`` and ``fill_to_box``).
     """
     from PIL import Image, ImageOps  # noqa: PLC0415 - lazy: keep PIL out of import
 
-    try:
-        import pillow_heif  # noqa: PLC0415 - optional HEIC codec
-
-        pillow_heif.register_heif_opener()
-    except Exception:  # noqa: BLE001 - HEIC just stays unsupported without it
-        pass
+    _register_heif()
 
     with Image.open(io.BytesIO(data)) as img:
         icc = img.info.get("icc_profile")  # read before transpose copies the image
@@ -127,6 +227,20 @@ def normalise_for_frame(
         box = fit_box(rgb.size, panel, rotation)
         if rgb.width > box[0] or rgb.height > box[1]:
             rgb.thumbnail(box, Image.LANCZOS)
+        fill = fill_for(rgb.size, box, portrait_fill)
+        if fill != PORTRAIT_FILL_NONE:
+            scale = min(box[0] / rgb.width, box[1] / rgb.height)
+            if scale > 1:
+                # Small source: grow it to fit the panel so it is not a
+                # postage stamp in the middle of the canvas.
+                rgb = rgb.resize(
+                    (
+                        min(box[0], max(1, round(rgb.width * scale))),
+                        min(box[1], max(1, round(rgb.height * scale))),
+                    ),
+                    Image.LANCZOS,
+                )
+            rgb = fill_to_box(rgb, box, fill)
         out = io.BytesIO()
         rgb.save(
             out,
