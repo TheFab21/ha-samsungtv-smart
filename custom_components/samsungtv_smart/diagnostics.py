@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from homeassistant.components.diagnostics import REDACTED, async_redact_data
+from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_API_KEY, CONF_ID, CONF_MAC, CONF_TOKEN
 from homeassistant.core import HomeAssistant, callback
@@ -32,6 +32,10 @@ TO_REDACT = {
     CONF_TOKEN,
 }
 
+# State attributes that carry a short-lived access token: the entity picture
+# URL of media players and cameras, and the camera's own access_token.
+STATE_ATTRIBUTES_TO_REDACT = {"access_token", "entity_picture"}
+
 
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: ConfigEntry
@@ -48,7 +52,7 @@ async def async_get_config_entry_diagnostics(
         diag_data["smartthings_power_report"] = power
 
     device_id = entry.data.get(CONF_ID, entry.entry_id)
-    hass_data = _async_device_ha_info(hass, device_id)
+    hass_data = _async_device_ha_info(hass, entry, device_id)
     if hass_data:
         diag_data["device"] = hass_data
 
@@ -56,12 +60,26 @@ async def async_get_config_entry_diagnostics(
 
 
 @callback
-def _async_device_ha_info(hass: HomeAssistant, device_id: str) -> dict | None:
+def _async_device_ha_info(
+    hass: HomeAssistant, entry: ConfigEntry, device_id: str
+) -> dict | None:
     """Gather information how this TV device is represented in Home Assistant."""
 
     device_registry = dr.async_get(hass)
     entity_registry = er.async_get(hass)
-    hass_device = device_registry.async_get_device(identifiers={(DOMAIN, device_id)})
+    # Look the device up among the entry's own devices: async_get_device is
+    # deprecated (identifiers are no longer unique across config entries) and
+    # its replacement does not exist in older Home Assistant versions.
+    hass_device = next(
+        (
+            device
+            for device in dr.async_entries_for_config_entry(
+                device_registry, entry.entry_id
+            )
+            if (DOMAIN, device_id) in device.identifiers
+        ),
+        None,
+    )
     if not hass_device:
         return None
 
@@ -93,12 +111,10 @@ def _async_device_ha_info(hass: HomeAssistant, device_id: str) -> dict | None:
             state_dict.pop("entity_id", None)
             # The context doesn't provide useful information in this case.
             state_dict.pop("context", None)
-            # Redact the `entity_picture` attribute as it contains a token.
-            if "entity_picture" in state_dict["attributes"]:
-                state_dict["attributes"] = {
-                    **state_dict["attributes"],
-                    "entity_picture": REDACTED,
-                }
+            # Redact the attributes that contain an access token.
+            state_dict["attributes"] = async_redact_data(
+                state_dict["attributes"], STATE_ATTRIBUTES_TO_REDACT
+            )
 
         data["entities"][entity_entry.entity_id] = {
             "name": entity_entry.name,
