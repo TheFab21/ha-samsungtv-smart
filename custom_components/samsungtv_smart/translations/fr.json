@@ -97,7 +97,7 @@
       },
       "reconfigure_ip_pair": {
         "title": "Appairer IP Control",
-        "description": "Appaire l'interface IP Control de la TV.\n\nAvant de continuer :\n1. La TV doit être allumée en mode normal — pas en mode Art.\n2. Activez IP Remote : Paramètres → Tous les paramètres → Connexions → Réseau → Paramètres experts → Activer IP Remote.\n\nAcceptez la demande d'autorisation sur la TV quand elle apparaît. Statut actuel : {status}."
+        "description": "Appaire l'interface IP Control de la TV.\n\nAvant de continuer :\n1. La TV doit être allumée en mode normal — pas en mode Art.\n2. Activez IP Remote : Paramètres → Tous les paramètres → Connexions → Réseau → Paramètres experts → Activer IP Remote. Sur une Frame 2026, elle n'est disponible qu'une fois « Allumer avec le mobile » activé dans le même menu.\n\nAcceptez la demande d'autorisation sur la TV quand elle apparaît. Statut actuel : {status}."
       },
       "reconfigure_st_device": {
         "title": "Appareil SmartThings",
@@ -126,7 +126,7 @@
       "st_device_used": "Cet appareil SmartThings est déjà configuré.",
       "not_successful": "Impossible de créer une connexion WebSocket avec cette télévision Samsung.",
       "ip_control_pair_failed": "Échec de l'appairage IP Control. Assurez-vous que la TV est allumée en mode normal (pas en mode Art) et que IP Remote est activé dans les Paramètres, puis réessayez.",
-      "ip_control_unreachable": "Impossible de joindre le téléviseur sur le port 1516 : rien n'écoute à cette adresse. L'état du téléviseur et le réglage IP Remote ne sont donc pas en cause. Ce modèle ne prend probablement pas en charge IP Control. Seules les entités rétroéclairage, tonalité des couleurs, calibration de l'image et redémarrage en dépendent.",
+      "ip_control_unreachable": "Impossible de joindre le téléviseur sur le port 1516 : rien n'écoute à cette adresse. Vérifiez d'abord IP Remote : Paramètres → Tous les paramètres → Connexions → Réseau → Paramètres experts → IP Remote. Sur une Frame 2026, le port reste fermé tant qu'il n'est pas activé, et l'option n'est disponible qu'une fois « Allumer avec le mobile » activé dans le même menu. Si IP Remote est activé et que le port reste fermé, ce modèle n'a très probablement pas de serveur IP Control : c'est une fonction Samsung absente de nombreux téléviseurs, surtout les plus anciens. Tout le reste de l'intégration fonctionne sans elle ; seules les entités rétroéclairage, tonalité des couleurs, calibration de l'image et redémarrage en ont besoin.",
       "ip_control_no_host": "Aucun hôte TV n'est configuré pour cette entrée."
     },
     "abort": {
@@ -283,7 +283,7 @@
     "error": {
       "invalid_tv_list": "Format invalide. Veuillez utiliser le format JSON valide.",
       "ip_control_pair_failed": "Échec de l'appairage. Vérifiez que le téléviseur est allumé en visionnage normal (pas en mode Art) et que IP Remote est activé, puis réessayez.",
-      "ip_control_unreachable": "Impossible de joindre le téléviseur sur le port 1516 : rien n'écoute à cette adresse. L'état du téléviseur et le réglage IP Remote ne sont donc pas en cause. Ce modèle ne prend probablement pas en charge IP Control. Seules les entités rétroéclairage, tonalité des couleurs, calibration de l'image et redémarrage en dépendent.",
+      "ip_control_unreachable": "Impossible de joindre le téléviseur sur le port 1516 : rien n'écoute à cette adresse. Vérifiez qu'IP Remote est activé (Paramètres → Tous les paramètres → Connexions → Réseau → Paramètres experts ; sur une Frame 2026, il n'est disponible qu'une fois « Allumer avec le mobile » activé). S'il est activé et que le port reste fermé, ce modèle ne prend très probablement pas en charge IP Control. Seules les entités rétroéclairage, tonalité des couleurs, calibration de l'image et redémarrage en dépendent.",
       "ip_control_no_host": "Aucune adresse hôte n'est configurée pour ce téléviseur.",
       "invalid_rest_app_list": "Saisissez des noms d'affichage et des ID d'application uniques, avec des lettres, chiffres, points, tirets bas ou traits d'union.",
       "folder_required": "Indiquez le dossier à synchroniser.",
