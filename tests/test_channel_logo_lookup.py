@@ -1,4 +1,4 @@
-"""Tests for tuner-channel logo lookup by configured channel name."""
+"""Tests for tuner-channel logo lookup through the channel list."""
 
 import sys
 from types import ModuleType, SimpleNamespace
@@ -13,13 +13,9 @@ if "pysmartthings" not in sys.modules:
 
 from homeassistant.components.media_player import MediaPlayerState  # noqa: E402
 
-from custom_components.samsungtv_smart.config_flow import (  # noqa: E402
-    OptionsFlowHandler,
-    _validate_channel_logo_map,
-)
+from custom_components.samsungtv_smart.config_flow import OptionsFlowHandler  # noqa: E402
 from custom_components.samsungtv_smart.const import (  # noqa: E402
     CONF_CHANNEL_LOGO_MAP,
-    CONF_USE_CHANNEL_LOGOS,
     DEFAULT_APP,
 )
 from custom_components.samsungtv_smart.logo import LOGO_OPTION_DEFAULT  # noqa: E402
@@ -28,14 +24,10 @@ from custom_components.samsungtv_smart.media_player import (  # noqa: E402
 )
 
 
-def _device(channel, logo_results, use_channel_logos=True):
+def _device(channel, logo_results, channel_list=None):
     """Create a media player with only the state used by its logo update."""
     device = object.__new__(SamsungTVDevice)
-    options = {
-        CONF_USE_CHANNEL_LOGOS: use_channel_logos,
-        CONF_CHANNEL_LOGO_MAP: {"7": "La7", "2": "Rai 2"},
-    }
-    device._get_option = lambda key, default=None: options.get(key, default)
+    device._get_option = lambda key, default=None: default
     device._get_new_media_title = lambda: "TV"
     device._get_ip_control_channel = lambda: channel
     device._state = MediaPlayerState.ON
@@ -43,6 +35,7 @@ def _device(channel, logo_results, use_channel_logos=True):
     device._running_app = DEFAULT_APP
     device._rest_app_id = None
     device._app_list = {}
+    device._channel_list = channel_list or {}
     device._logo_option = LOGO_OPTION_DEFAULT
     device._logo = SimpleNamespace(
         check_requested=lambda: False,
@@ -53,7 +46,7 @@ def _device(channel, logo_results, use_channel_logos=True):
     device._attr_media_image_url = None
     device._attr_media_image_remotely_accessible = False
     device._last_icon_app = None
-    device._last_channel_logo_name = None
+    device._last_logo_lookup_title = None
     device._media_icon_app = lambda _: None
     device._local_media_image = AsyncMock(return_value=None)
     device._tv_app_icon_url = AsyncMock(return_value=None)
@@ -61,39 +54,30 @@ def _device(channel, logo_results, use_channel_logos=True):
     return device
 
 
-def test_channel_logo_map_trims_names_and_rejects_empty_entries():
-    """Trim valid values and reject empty map entries."""
-    assert _validate_channel_logo_map({" 7 ": " La7 "}) == {"7": "La7"}
-    assert _validate_channel_logo_map({"7": " "}) is None
-    assert _validate_channel_logo_map({" ": "La7"}) is None
-    assert _validate_channel_logo_map(["7", "La7"]) is None
-
-
-async def test_channel_logo_map_options_page_saves_to_advanced_options():
-    """Keep edits from the map page when the options flow saves."""
+def test_legacy_logo_map_is_migrated_to_the_channel_list():
+    """Convert mappings from the preview feature into standard channel entries."""
     flow = OptionsFlowHandler(
-        SimpleNamespace(entry_id="test", options={}, data={})
+        SimpleNamespace(
+            entry_id="test",
+            options={
+                CONF_CHANNEL_LOGO_MAP: {"7": "La7", "2": "Existing Name"},
+                "channel_list": {"Existing Name": "3@TV", "Rai 2": "2@TV"},
+            },
+            data={},
+        )
     )
-    flow.async_step_menu = AsyncMock(return_value="menu")
 
-    result = await flow.async_step_channel_logo_map(
-        {CONF_CHANNEL_LOGO_MAP: {"7": " La7 "}}
-    )
-
-    assert result == "menu"
-    assert flow._adv_options[CONF_CHANNEL_LOGO_MAP] == {"7": "La7"}
-
-
-def test_channel_logo_name_is_opt_in():
-    """Leave standard title matching in place unless channel logos are enabled."""
-    device = _device("7", [], use_channel_logos=False)
-
-    assert device._channel_logo_name() is None
+    assert flow._channel_list == {
+        "Existing Name": "3@TV",
+        "Rai 2": "2@TV",
+        "La7": "7@TV",
+    }
+    assert CONF_CHANNEL_LOGO_MAP not in flow._std_options
 
 
 async def test_mapped_channel_name_uses_existing_logo_lookup():
-    """Pass the mapped channel name to the existing logo matcher."""
-    device = _device("7", ["jaruba-la7.png"])
+    """Reverse the existing number@source channel-list values for lookup."""
+    device = _device("7", ["jaruba-la7.png"], {"La7": "7@TV"})
 
     await device._update_media()
 
@@ -104,7 +88,11 @@ async def test_mapped_channel_name_uses_existing_logo_lookup():
 
 async def test_channel_change_refreshes_logo_while_title_stays_the_same():
     """Refresh the image when the channel changes but the title remains TV."""
-    device = _device("7", ["jaruba-la7.png", "jaruba-rai2.png"])
+    device = _device(
+        "7",
+        ["jaruba-la7.png", "jaruba-rai2.png"],
+        {"La7": "7@TV", "Rai 2": "2@TV"},
+    )
 
     await device._update_media()
     device._get_ip_control_channel = lambda: "2"
@@ -115,22 +103,19 @@ async def test_channel_change_refreshes_logo_while_title_stays_the_same():
     assert device._attr_media_image_url == "jaruba-rai2.png"
 
 
-async def test_missing_channel_logo_falls_back_to_media_title_lookup():
-    """Use the normal media title when the mapped channel has no logo."""
-    device = _device("7", [None, "title-logo.png"])
+async def test_unmapped_channel_uses_media_title_lookup():
+    """Use the normal title lookup if the channel is not in the channel list."""
+    device = _device("7", ["title-logo.png"], {"La7": "8@TV"})
 
     await device._update_media()
 
-    assert [call.args for call in device._logo.async_find_match.await_args_list] == [
-        ("La7",),
-        ("TV",),
-    ]
+    device._logo.async_find_match.assert_awaited_once_with("TV")
     assert device._attr_media_image_url == "title-logo.png"
 
 
 async def test_running_app_logo_takes_precedence_over_stale_tuner_channel():
     """Do not show a mapped tuner logo while an app is running."""
-    device = _device("7", ["prime-video-logo.png"])
+    device = _device("7", ["prime-video-logo.png"], {"La7": "7@TV"})
     device._running_app = "Prime Video"
     device._get_new_media_title = lambda: "Prime Video"
 

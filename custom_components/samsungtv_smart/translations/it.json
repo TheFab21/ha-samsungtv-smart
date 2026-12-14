@@ -157,7 +157,6 @@
         "data": {
           "logo_option": "Visualizza il logo per sorgenti, apps e canali conosciuti",
           "use_local_logo": "Permetti l'uso delle immagini logo locali",
-          "use_channel_logos": "Usa la mappa dei loghi dei canali",
           "app_load_method": "Modalità caricamento lista applicazioni all'avvio",
           "use_st_status_info": "Usa informazioni Stato TV da SmartThings",
           "use_st_channel_info": "Usa informazioni Canale TV da SmartThings",
@@ -167,8 +166,7 @@
         },
         "data_description": {
           "use_st_status_info": "Usa lo stato di accensione letto da SmartThings insieme al rilevamento locale. Questo decide se i dati interrogati vengono usati, non se SmartThings viene chiamato: per fare meno chiamate al cloud, imposta gli intervalli SmartThings nelle opzioni avanzate (0 a TV accesa, 0 a TV spenta) oppure riconfigura la TV come solo locale.",
-          "use_st_channel_info": "Usa il nome e il numero del canale letti da SmartThings. Questo decide se i dati interrogati vengono usati, non se SmartThings viene chiamato: per fare meno chiamate al cloud, imposta gli intervalli SmartThings nelle opzioni avanzate (0 a TV accesa, 0 a TV spenta) oppure riconfigura la TV come solo locale.",
-          "use_channel_logos": "Usa la mappa numero-canale/nome per i loghi della TV in diretta. I canali non mappati usano il normale titolo multimediale."
+          "use_st_channel_info": "Usa il nome e il numero del canale letti da SmartThings. Questo decide se i dati interrogati vengono usati, non se SmartThings viene chiamato: per fare meno chiamate al cloud, imposta gli intervalli SmartThings nelle opzioni avanzate (0 a TV accesa, 0 a TV spenta) oppure riconfigura la TV come solo locale."
         }
       },
       "menu": {
@@ -177,7 +175,6 @@
           "source_list": "Configurazione lista sorgenti",
           "app_list": "Configurazione lista applicazioni",
           "channel_list": "Configurazione lista canali",
-          "channel_logo_map": "Configurazione mappa loghi canali",
           "sync_ent": "Configurazione entità collegate",
           "init": "Opzioni standard",
           "adv_opt": "Opzioni avanzate",
@@ -205,13 +202,6 @@
         "description": "Define favorite channels (name: channel_number pairs).",
         "data": {
           "channel_list": "Lista canali:"
-        }
-      },
-      "channel_logo_map": {
-        "title": "Configurazione mappa loghi canali",
-        "description": "Associa i numeri dei canali ai nomi usati per cercare i loghi.",
-        "data": {
-          "channel_logo_map": "Numero canale e nome"
         }
       },
       "sync_ent": {
@@ -291,7 +281,6 @@
       }
     },
     "error": {
-      "invalid_channel_logo_map": "Inserisci numeri di canale e nomi non vuoti.",
       "invalid_tv_list": "Formato not valido. Controlla la documentazione",
       "ip_control_no_host": "Nessun indirizzo host è configurato per questo televisore.",
       "ip_control_pair_failed": "Associazione non riuscita. Assicurati che il televisore sia acceso e in visualizzazione normale (non in modalità Arte) e che IP Remote sia abilitato, quindi riprova.",

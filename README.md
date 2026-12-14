@@ -474,7 +474,6 @@ After initial setup, click **Configure** on the integration card to access these
 | **Source list** | Define custom input sources (JSON: `{"HDMI 1": "KEY_HDMI1", ...}`); on supported IP Control TVs, local sources can use values such as `IP_HDMI1`. A list left empty is auto-discovered from SmartThings and then holds `ST_` keys only — see [Which channel a source key uses](#which-channel-a-source-key-uses) |
 | **App list** | Define custom app shortcuts (JSON `{"name": "id"}`). Usually unnecessary — most TVs auto-list their home-screen apps as sources; see [Where the app list comes from](#where-the-app-list-comes-from-and-why-older-tvs-may-show-none) |
 | **Channel list** | Favourite channels (JSON `{"name": "number@source"}`, e.g. `{"Rai 1": "1@TV"}`, or a stream URL). They appear in the source list, and `media_player.play_media` with `media_content_type: channel` accepts either a **number** or one of these **names** (matched ignoring case and spaces, so "RAI1" finds "Rai 1") — which is what voice assistants such as Alexa send. A channel asked for while an app is running switches to the TV tuner first. A channel that cannot be set (unknown name, no tuner source) now fails the action with an error instead of being dropped silently |
-| **Channel logo map** | Map the TV-reported tuner channel number to its logo catalog name, e.g. `{"7": "La7", "2": "Rai 2"}`. Use with the **Use channel logo map** option below. |
 | **App load method** | How to load the app list: All, Default, or Disabled |
 | **App launch method** | Standard, Remote, or REST |
 | **Power on method** | How the TV is woken when it is off: **Wake-on-LAN** (default), **SmartThings**, or **IP Control**. This is an explicit choice, not "whatever is available" — pairing IP Control does not make it the wake method. Note that IP Control cannot wake a set that has left the network (port 1516 stops answering when it is off, and the integration then falls back to WOL), so on a Frame that drops off Wi-Fi in standby, **SmartThings** is the reliable option, with WOL next if the magic packet reaches it |
@@ -486,7 +485,6 @@ After initial setup, click **Configure** on the integration card to access these
 | **Show channel number** | Display channel number alongside channel name |
 | **Use mute check** | Detect mute state via SmartThings |
 | **Logo option** | Show logos for apps/channels (local or remote) |
-| **Use channel logo map** | When enabled, use the configured tuner-channel-number → channel-name map for logo lookup; if a channel is unmapped or has no matching logo, fall back to the normal media-title lookup |
 | **Sync turn on/off** | Optional entity to mirror TV power state |
 | **External power entity** | Use an external sensor to determine power state |
 | **Toggle Art Mode on Power** | Frame TVs only. Makes the media player's **toggle** action switch between TV and Art Mode instead of powering off, like a short press of the Frame remote's power button: Art Mode → TV, TV → Art Mode, standby → on. `turn_on`, `turn_off` and the Power switch are not affected |
@@ -496,23 +494,26 @@ After initial setup, click **Configure** on the integration card to access these
 | **Ping port** | Port used to detect TV presence |
 | **WS name** | Name shown on the TV when pairing (default: `[Home Assistant]`) |
 
-### Mapping tuner channels to logos
+### Channel logos without SmartThings
 
-Enable **Use channel logo map**, choose **Show advanced options**, then open
-**Configure Channel Logo Map** and enter channel-number-to-name pairs. The
-number must match the TV's `media_channel` attribute; the name is searched in
-the same Jaruba channel logo catalog as the normal media-title lookup. For example:
+Add your channels under **Configure → Show advanced options → Configure
+Channels**, using the channel name as the key and `number@TV` as the value:
 
 ```json
 {
-  "7": "La7",
-  "2": "Rai 2"
+  "La7": "7@TV",
+  "Rai 2": "2@TV"
 }
 ```
 
-This affects live tuner channels only. Other sources and apps keep their normal
-logo lookup. Unmapped channels, or names without a matching catalog logo, fall
-back to the standard media-title lookup. The option is off by default.
+When live TV is playing, the integration matches the TV-reported
+`media_channel` number against the number in each channel-list value and uses
+the corresponding name for the existing Jaruba logo lookup. This requires
+**IP Control to be paired and enabled** when running without SmartThings,
+because IP Control is then the local source of `media_channel`. If no channel
+entry matches, the normal media-title lookup is used. Apps and other sources
+continue using their normal logo lookup. Channel entries also remain available
+for channel selection as before.
 
 > **IP Control moved.** Pairing and the *Enable IP Control* / *Switch Art Mode over IP Control* toggles are no longer in this Options screen — they now live under **Reconfigure → IP Control** (see [Reconfigure](#reconfigure) below).
 
