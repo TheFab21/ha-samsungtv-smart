@@ -111,6 +111,13 @@ _MATTE_TYPES_FALLBACK = [
     "mix",
     "squares",
 ]
+# How long a matte the user just applied wins over the Frame Art sensor's
+# published one. Home Assistant re-reads a polled entity right after a service
+# call, and the sensor only picks the new matte up on its next art poll, so
+# without this the select would jump back to the old matte for a few seconds.
+# If the TV never reports the new matte in that window, the sensor wins again.
+MATTE_PENDING_GRACE = 20.0
+
 _MATTE_COLORS_FALLBACK = [
     "black",
     "neutral",
@@ -2004,6 +2011,8 @@ class SamsungTVMatteSelectBase(SelectEntity):
         self._device_unique_id = device_unique_id
         self._attr_options: list[str] = []
         self._attr_current_option: str | None = None
+        # (matte_id, monotonic time) of the matte this select just applied.
+        self._pending_matte: tuple[str, float] | None = None
         # Poll (default 30s): async_update reads the Frame Art sensor's
         # already-published current_matte_id — no extra TV traffic — so a matte
         # changed on the TV or through the sibling select syncs by itself.
@@ -2049,7 +2058,37 @@ class SamsungTVMatteSelectBase(SelectEntity):
             return
         matte_id = state.attributes.get("current_matte_id")
         if isinstance(matte_id, str) and matte_id:
+            if self._sensor_behind_pending(matte_id):
+                return
             self._parse_matte_id(matte_id)
+
+    def _sensor_behind_pending(self, matte_id: str) -> bool:
+        """True while the sensor still shows the matte from before our change."""
+        if self._pending_matte is None:
+            return False
+        pending, since = self._pending_matte
+        if (
+            matte_id.lower() == pending
+            or time.monotonic() - since > MATTE_PENDING_GRACE
+        ):
+            self._pending_matte = None
+            return False
+        return True
+
+    async def _async_apply_option(
+        self, option: str, content_id: str, new_matte_id: str
+    ) -> None:
+        """Show the choice at once, apply it, and roll back if the TV fails."""
+        previous = self._attr_current_option
+        self._attr_current_option = option
+        self.async_write_ha_state()
+        try:
+            await self._apply_matte(content_id, new_matte_id)
+        except Exception:
+            self._attr_current_option = previous
+            self.async_write_ha_state()
+            raise
+        self._pending_matte = (new_matte_id.lower(), time.monotonic())
 
     def _frame_art_sensor_state(self):
         """Return the Frame Art sensor's HA state object, or None."""
@@ -2137,9 +2176,7 @@ class SamsungTVMatteTypeSelect(SamsungTVMatteSelectBase):
 
             new_matte_id = f"{option}_{color_part}" if option != "none" else "none"
 
-            await self._apply_matte(content_id, new_matte_id)
-            self._attr_current_option = option
-            self.async_write_ha_state()
+            await self._async_apply_option(option, content_id, new_matte_id)
             _LOGGER.debug(
                 "Matte type changed to %s (full id: %s)", option, new_matte_id
             )
@@ -2198,9 +2235,7 @@ class SamsungTVMatteColorSelect(SamsungTVMatteSelectBase):
 
             new_matte_id = f"{type_part}_{option}"
 
-            await self._apply_matte(content_id, new_matte_id)
-            self._attr_current_option = option
-            self.async_write_ha_state()
+            await self._async_apply_option(option, content_id, new_matte_id)
             _LOGGER.debug(
                 "Matte color changed to %s (full id: %s)", option, new_matte_id
             )
