@@ -175,6 +175,7 @@
           "source_list": "Configurazione lista sorgenti",
           "app_list": "Configurazione lista applicazioni",
           "channel_list": "Configurazione lista canali",
+          "channel_logo_map": "Configurazione mappa nomi canali",
           "sync_ent": "Configurazione entità collegate",
           "init": "Opzioni standard",
           "adv_opt": "Opzioni avanzate",
@@ -202,6 +203,13 @@
         "description": "Define favorite channels (name: channel_number pairs).",
         "data": {
           "channel_list": "Lista canali:"
+        }
+      },
+      "channel_logo_map": {
+        "title": "Configurazione mappa nomi canali",
+        "description": "Associa i numeri dei canali ai nomi da visualizzare. Sono usati se SmartThings non fornisce un nome utile e per cercare il logo.",
+        "data": {
+          "channel_logo_map": "Numero canale e nome"
         }
       },
       "sync_ent": {
@@ -281,6 +289,7 @@
       }
     },
     "error": {
+      "invalid_channel_logo_map": "Inserisci numeri di canale e nomi non vuoti.",
       "invalid_tv_list": "Formato not valido. Controlla la documentazione",
       "ip_control_no_host": "Nessun indirizzo host è configurato per questo televisore.",
       "ip_control_pair_failed": "Associazione non riuscita. Assicurati che il televisore sia acceso e in visualizzazione normale (non in modalità Arte) e che IP Remote sia abilitato, quindi riprova.",
