@@ -39,7 +39,9 @@ class GuardShapeTest(unittest.TestCase):
     def test_the_broadcast_is_still_authoritative(self):
         # art_mode_changed still drives art_mode from 'status'.
         self.assertIn('elif sub_event == "art_mode_changed":', ART)
-        self.assertIn('self.art_mode = data.get("status") == "on"', ART)
+        self.assertIn(
+            'self.art_mode = data.get("status", data.get("value")) == "on"', ART
+        )
 
 
 def _art_mode_after(sub_event: str, data: dict):
@@ -48,7 +50,7 @@ def _art_mode_after(sub_event: str, data: dict):
     if "artmode_status" in sub_event and sub_event != "set_artmode_status":
         art_mode = data.get("value") == "on"
     elif sub_event == "art_mode_changed":
-        art_mode = data.get("status") == "on"
+        art_mode = data.get("status", data.get("value")) == "on"
     return art_mode
 
 
