@@ -42,6 +42,8 @@ from .api.ipcontrol import (
     resolve_speaker_select_option,
 )
 from .api.mobilebff import (
+    SETTING_APPLIED,
+    SETTING_UNREPORTED,
     SamsungMobileBFF,
     SettingLayer,
     apps_from_data,
@@ -2831,20 +2833,6 @@ QUICK_SETTING_LAYERS = {
 }
 
 
-# Quick-setting changes a 2026 Frame Pro (26_RSM_FTV) parks behind an on-screen
-# "Changing this setting to <X> may increase power consumption. Select OK to
-# confirm." dialog (#404): set.settings.data answers "ok", then nothing is
-# reported until someone presses OK on the remote, whatever payload is sent.
-# The changes the other way (AI Mode Off, Energy Saving Solution On) apply at
-# once. Keyed by layer id and the target element's id suffix.
-QS_CONFIRM_ON_TV = frozenset(
-    {
-        ("s/setting.layer.aitech", "on"),
-        ("s/setting.layer.energysavingsolution", "off"),
-    }
-)
-
-
 def quick_setting_options(layer: SettingLayer) -> list[str]:
     """Option labels, made unique (a select cannot offer one label twice)."""
     options: list[str] = []
@@ -2952,22 +2940,22 @@ class SamsungTVQuickSettingSelect(SelectEntity):
         index = options.index(option)
         if layer.elements[index].dim:
             raise HomeAssistantError(f"The TV has '{option}' greyed out right now.")
-        if not await self._mobilebff.async_set_setting(self._layer_id, index):
-            target = layer.elements[index].element_id.rpartition("@")[2]
-            if (self._layer_id, target.casefold()) in QS_CONFIRM_ON_TV:
-                # Not ignored: waiting for OK on the TV. The entity follows the
-                # TV's own report, so it updates as soon as OK is pressed.
-                raise HomeAssistantError(
-                    f"The TV is asking for confirmation on its screen before "
-                    f"applying '{option}' ("
-                    f"{layer.elements[index].title or self._layer_id}: "
-                    '"may increase power consumption"). Press OK on the '
-                    "remote; it applies at once."
-                )
+        result = await self._mobilebff.async_apply_setting(self._layer_id, index)
+        title = layer.elements[index].title or self._layer_id
+        if result == SETTING_UNREPORTED:
+            # The TV said "ok" and then reported nothing: a change that raises
+            # power use waits for OK on its screen (2026 Frame Pro AI Mode
+            # #404, S95D Game Mode #510). The entity follows the TV's own
+            # report, so it updates as soon as OK is pressed.
             raise HomeAssistantError(
-                f"The TV did not apply '{option}' "
-                f"({layer.elements[index].title or self._layer_id})."
+                f"The TV accepted '{option}' ({title}) but has not applied it: "
+                "it is most likely asking for confirmation on its screen "
+                '("may increase power consumption"). Press OK on the remote; '
+                "it applies at once. In an automation, mark this step "
+                "continue_on_error: true and send KEY_ENTER next."
             )
+        if result != SETTING_APPLIED:
+            raise HomeAssistantError(f"The TV did not apply '{option}' ({title}).")
         self._refresh()
         self.async_write_ha_state()
 

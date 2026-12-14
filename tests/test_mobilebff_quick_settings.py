@@ -460,9 +460,9 @@ def test_select_raises_when_the_tv_does_not_apply_the_option():
     entity = _qs_select(client)
 
     async def refuse(layer_id, index):
-        return False
+        return "refused"
 
-    client.async_set_setting = refuse
+    client.async_apply_setting = refuse
     with pytest.raises(HomeAssistantError):
         asyncio.run(entity.async_select_option("Chaude 1"))
 
@@ -479,9 +479,9 @@ def test_select_follows_the_tv_after_a_confirmed_write():
                 {"updateElement": [_layer(COLORTONE, COLORTONE_OPTIONS, index)]},
             )
         )
-        return True
+        return "applied"
 
-    client.async_set_setting = apply
+    client.async_apply_setting = apply
     asyncio.run(entity.async_select_option("Chaude 1"))
     assert entity.current_option == "Chaude 1"
 
@@ -770,9 +770,16 @@ def _energy_layer(current):
 
 def _unconfirmed(client):
     async def not_reported(layer_id, index):
-        return False
+        return "unreported"
 
-    client.async_set_setting = not_reported
+    client.async_apply_setting = not_reported
+
+
+def _refused(client):
+    async def refuse(layer_id, index):
+        return "refused"
+
+    client.async_apply_setting = refuse
 
 
 def test_ai_mode_on_asks_to_confirm_on_the_tv():
@@ -796,34 +803,46 @@ def test_energy_saving_off_asks_to_confirm_on_the_tv():
     assert "Press OK on the remote" in str(caught.value)
 
 
-def test_a_change_that_lowers_consumption_keeps_the_plain_error():
-    # AI Mode -> Off and Energy Saving -> On apply at once; when they do not,
-    # nothing is waiting on the screen.
-    client = _client()
-    client._handle(_msg("get.settings.data", [_toggle_layer("On", "On")]))
-    entity = _qs_select(client, "s/setting.layer.aitech")
-    _unconfirmed(client)
-    with pytest.raises(HomeAssistantError) as caught:
-        asyncio.run(entity.async_select_option("Off"))
-    assert str(caught.value).startswith("The TV did not apply 'Off'")
-
-    client = _client()
-    client._handle(_msg("get.settings.data", [_energy_layer(0)]))
-    entity = _qs_select(client, ENERGY)
-    _unconfirmed(client)
-    with pytest.raises(HomeAssistantError) as caught:
-        asyncio.run(entity.async_select_option("On"))
-    assert str(caught.value).startswith("The TV did not apply 'On'")
-
-
-def test_other_settings_keep_the_plain_error():
+def test_any_setting_accepted_but_not_applied_asks_to_confirm_on_the_tv():
+    # #510: Game Mode -> Auto on an S95D raised the same dialog, which a fixed
+    # list of settings did not know about. Any "ok" the TV does not follow
+    # with a report now points at the on-screen confirmation.
     client = _client()
     client._handle(_msg("get.settings.data", [_layer(COLORTONE, COLORTONE_OPTIONS, 1)]))
     entity = _qs_select(client)
     _unconfirmed(client)
     with pytest.raises(HomeAssistantError) as caught:
         asyncio.run(entity.async_select_option("Chaude 1"))
+    message = str(caught.value)
+    assert "confirmation on its screen" in message
+    assert "continue_on_error" in message
+    assert "KEY_ENTER" in message
+
+
+def test_a_refused_setting_keeps_the_plain_error():
+    client = _client()
+    client._handle(_msg("get.settings.data", [_toggle_layer("On", "On")]))
+    entity = _qs_select(client, "s/setting.layer.aitech")
+    _refused(client)
+    with pytest.raises(HomeAssistantError) as caught:
+        asyncio.run(entity.async_select_option("Off"))
+    assert str(caught.value).startswith("The TV did not apply 'Off'")
     assert "Press OK" not in str(caught.value)
+
+
+def test_apply_setting_tells_refused_from_unreported():
+    client = _client()
+    client._handle(_msg("get.settings.data", [_layer(COLORTONE, COLORTONE_OPTIONS, 1)]))
+
+    async def run():
+        tv = asyncio.ensure_future(_answer_then(client))
+        result = await client.async_apply_setting(COLORTONE, 2, confirm_timeout=0.2)
+        await tv
+        return result
+
+    assert asyncio.run(run()) == "unreported"
+    assert asyncio.run(client.async_apply_setting(COLORTONE, 99)) == "refused"
+    assert asyncio.run(client.async_apply_setting(COLORTONE, 1)) == "applied"
 
 
 def test_the_probe_compares_the_index_as_well_as_the_words():
