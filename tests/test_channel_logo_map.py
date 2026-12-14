@@ -126,3 +126,15 @@ async def test_missing_channel_logo_falls_back_to_media_title_lookup():
         ("TV",),
     ]
     assert device._attr_media_image_url == "title-logo.png"
+
+
+async def test_running_app_logo_takes_precedence_over_stale_tuner_channel():
+    """Do not show a mapped tuner logo while an app is running."""
+    device = _device("7", ["prime-video-logo.png"])
+    device._running_app = "Prime Video"
+    device._get_new_media_title = lambda: "Prime Video"
+
+    await device._update_media()
+
+    device._logo.async_find_match.assert_awaited_once_with("Prime Video")
+    assert device._attr_media_image_url == "prime-video-logo.png"

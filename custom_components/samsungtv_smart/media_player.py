@@ -147,8 +147,8 @@ from .const import (
     CONF_ART_ON_NON_FRAME,
     CONF_ART_PORT,
     CONF_AUTH_METHOD,
-    CONF_CHANNEL_LOGO_MAP,
     CONF_CHANNEL_LIST,
+    CONF_CHANNEL_LOGO_MAP,
     CONF_DUMP_APPS,
     CONF_ENABLE_IP_CONTROL,
     CONF_EXT_POWER_ENTITY,
@@ -4284,6 +4284,8 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
     def _channel_logo_name(self) -> str | None:
         """Return the configured logo lookup name for the current tuner channel."""
         if not self._get_option(CONF_USE_CHANNEL_LOGOS, False):
+            return None
+        if not self._is_on_tuner():
             return None
         channel = self.media_channel
         if channel is None:
