@@ -730,8 +730,11 @@ Where:
   > especially, do not run it at all, so having *IP Remote* on proves nothing.
   > Pairing tries both known ports: **1516** (2020 and later) and **1515**
   > (2019 and earlier — Samsung moved the port once). If it fails **instantly**
-  > with "could not reach the TV", nothing is listening on either and no change
-  > of TV settings will help. To confirm from a shell:
+  > with "could not reach the TV", nothing is listening on either. Check
+  > *IP Remote* first: on a 2026 Frame (GQ55LS03HAUXZG) port 1516 stayed closed
+  > until it was on, and the option is only available once *Power On with Mobile* is
+  > on in the same Expert Settings menu. With *IP Remote* on and the port still
+  > closed, no change of TV settings will help. To confirm from a shell:
   >
   > ```bash
   > nc -vz <tv-ip> 1516 ; nc -vz <tv-ip> 1515
@@ -1602,10 +1605,10 @@ Mitigations built into this fork:
 **Why:** with neither IP Control nor SmartThings, the only power-off left is the remote's `KEY_POWER`, held for 3 s over the WebSocket. On 2024 and newer Frames the TV reads that key as **TV ↔ Art Mode**, however long it is held, so it never reaches standby. Older Frames and non-Frame TVs do go to standby with it. The integration logs a warning the first time this happens.
 
 **Fix — pair IP Control:**
-1. On the TV: **Settings → All Settings → Connection → Network → Expert Settings → IP Remote** → on.
+1. On the TV: **Settings → All Settings → Connection → Network → Expert Settings → IP Remote** → on. On a 2026 Frame this option is only available once **Power On with Mobile** (same menu) is on.
 2. With the TV **on in normal viewing (not Art Mode)**: **Settings → Devices & services → SamsungTV Smart → ⋮ → Reconfigure → IP Control**, tick **Pair now** and accept the prompt on the TV. Leave **Enable IP Control** on; *Switch Art Mode over IP Control* is not needed for power.
 
-Power off then sends IP Control `powerOff`, from TV or Art Mode, and is only trusted once the TV reports `powerOff`; otherwise it falls back to SmartThings, then the remote. If pairing says port 1516 is unreachable, this model has no IP Control server, and SmartThings is the only remaining real power off.
+Power off then sends IP Control `powerOff`, from TV or Art Mode, and is only trusted once the TV reports `powerOff`; otherwise it falls back to SmartThings, then the remote. If pairing says port 1516 is unreachable although IP Remote is on, this model has no IP Control server, and SmartThings is the only remaining real power off.
 
 ### Art Mode won't turn on from standby (some 2020 Frames)
 
