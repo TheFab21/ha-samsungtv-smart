@@ -429,6 +429,13 @@ SCAN_INTERVAL = timedelta(seconds=5)
 # Control state is read back, so the result shows without waiting for the
 # next poll. The second read catches a TV that is slower to switch input.
 IP_CONTROL_READBACK_DELAYS = (1.0, 3.0)
+# How long a source the user just selected wins over the input the TV reports.
+# Home Assistant re-reads the media player right after the service call, and
+# the cached IP Control input only changes once the TV has switched (often
+# 2 s or more for an HDMI input) and been read back, so without this the
+# source would jump back to the previous input meanwhile. If the TV never
+# reports the new input in that window, the reported one wins again.
+SOURCE_PENDING_GRACE = 10.0
 # Phase 2: background poll period for the authoritative Art Mode state via
 # IP Control. Cheap LAN call (~50–100 ms over HTTPS:1516); matches the
 # SmartThings polling cadence so the art mode switch feels just as
@@ -1149,6 +1156,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         self._ip_art_mode_initial_task: asyncio.Task | None = None
         self._ip_device_info_refresh_unsub: Callable[[], None] | None = None
         self._ip_readback_unsubs: list[Callable[[], None]] = []
+        self._pending_source: tuple[str, float] | None = None
         self._qs_readback_client = None
         self._qs_readback_unsub: Callable[[], None] | None = None
         self._ip_device_info_initial_task: asyncio.Task | None = None
@@ -3388,7 +3396,25 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         return None
 
     def _get_source(self):
-        """Return the current input source."""
+        """Return the current input source, holding a just-selected one."""
+        derived = self._derive_source()
+        pending = getattr(self, "_pending_source", None)
+        if pending is None:
+            return derived
+        wanted, since = pending
+        if (
+            derived is None
+            or derived == wanted
+            or self._running_app != DEFAULT_APP
+            or time.monotonic() - since > SOURCE_PENDING_GRACE
+        ):
+            self._pending_source = None
+            return derived
+        self._source = wanted
+        return wanted
+
+    def _derive_source(self):
+        """Return the input source the TV reports."""
         if self.state != MediaPlayerState.ON:
             self._source = None
             return self._source
@@ -6247,6 +6273,11 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         self._rest_app_observed_at = None
         self._running_app = running_app
         self._source = source
+        # Hold an input switch over the TV's report until it catches up; an
+        # app is reported through the running app instead.
+        self._pending_source = (
+            (source, time.monotonic()) if running_app == DEFAULT_APP else None
+        )
 
         # Reflect the new source on the card right away instead of waiting for
         # the next scheduled poll (~SCAN_INTERVAL). Recompute the media title /
