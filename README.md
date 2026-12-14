@@ -1180,7 +1180,9 @@ data:
 > `7d`) or any integer number of minutes (e.g. `30`, `180`), and `off` stops
 > the slideshow; some models reject values outside their supported set. A 2023 Frame
 > (QE32LS03C) accepts only the presets: any other duration is refused and it keeps its
-> previous interval, which the service response then reports as an `error`. A plain
+> previous interval, which the service response then reports as an `error`. For an
+> interval the TV refuses (5 min, 30 min…), let Home Assistant drive the slideshow
+> instead: see [Slideshow with a selectable source](Frame_Art_Automations.md#slideshow-with-a-selectable-source). A plain
 > number such as `12` becomes the My Collection category `MY-C0012`. On some
 > models the read-back can say `off` while a slideshow is in fact rotating, so
 > treat it as a hint.
