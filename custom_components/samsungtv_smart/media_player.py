@@ -813,6 +813,24 @@ _SLIDESHOW_DURATIONS = {
 }
 
 
+def _slideshow_duration_kept(requested: int, reported) -> int | None:
+    """The interval the TV kept instead of ``requested``, if it read one back.
+
+    Only a different NUMBER counts: some models read the slideshow back as
+    ``off`` while it rotates, so ``off`` (or anything unparsable) proves
+    nothing and returns None, as does a match or a request to stop it.
+    """
+    if requested <= 0:
+        return None
+    try:
+        value = int(str(reported).strip())
+    except (TypeError, ValueError):
+        return None
+    if value <= 0 or value == requested:
+        return None
+    return value
+
+
 def _parse_slideshow_duration(duration) -> int | None:
     """Return a slideshow duration in minutes, or None if it is not one.
 
@@ -8608,7 +8626,10 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
 
         if not acknowledged:
             return {
-                "error": "The TV did not acknowledge the slideshow request",
+                "error": (
+                    "The TV refused or did not acknowledge the slideshow "
+                    "request (see the log)"
+                ),
                 "api": self._get_active_slideshow_api(),
             }
 
@@ -8629,6 +8650,24 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                 for key in ("value", "category_id", "sub_category_id", "type")
                 if key in status
             }
+            kept = _slideshow_duration_kept(duration_minutes, status.get("value"))
+            if kept is not None:
+                # Measured on a Frame 2024: any duration outside 3, 15, 60,
+                # 720, 1440 and 10080 min is answered without an error and
+                # the TV keeps its previous interval.
+                self._log.warning(
+                    "Frame Art: the TV kept its slideshow interval at %s min "
+                    "instead of %s min; this Frame only accepts some durations "
+                    "(3min, 15min, 1h, 12h, 1d, 7d)",
+                    kept,
+                    duration_minutes,
+                )
+                del result["success"]
+                result["error"] = (
+                    f"The TV kept the slideshow interval at {kept} min instead "
+                    f"of {duration_minutes} min: it only accepts some durations "
+                    "(3min, 15min, 1h, 12h, 1d, 7d)"
+                )
         return result
 
     async def async_art_set_auto_rotation(

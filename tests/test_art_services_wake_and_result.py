@@ -32,7 +32,10 @@ SERVICES = (ROOT / "services.yaml").read_text()
 def _load(name):
     start = MEDIA_PLAYER.index(f"    async def {name}(")
     end = MEDIA_PLAYER.index("\n    async def ", start + 10)
-    namespace = {"_parse_slideshow_duration": lambda duration: 15}
+    namespace = {
+        "_parse_slideshow_duration": lambda duration: 15,
+        "_slideshow_duration_kept": lambda requested, reported: None,
+    }
     exec(
         compile(textwrap.dedent(MEDIA_PLAYER[start:end]), "media_player.py", "exec"),
         namespace,

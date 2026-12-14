@@ -39,7 +39,9 @@ def _load_art_helpers():
 
 
 def _load_media_player_parts():
-    parser = _slice(MEDIA_PLAYER, "_SLIDESHOW_DURATIONS = {", "def _get_default_app_info(")
+    parser = _slice(
+        MEDIA_PLAYER, "_SLIDESHOW_DURATIONS = {", "def _get_default_app_info("
+    )
     method = textwrap.dedent(
         _slice(
             MEDIA_PLAYER,
@@ -96,7 +98,9 @@ class RequestTest(unittest.TestCase):
 
     def test_no_sub_category_key_unless_given(self):
         self.assertNotIn("sub_category_id", build("set_slideshow_status", 3, True, 2))
-        self.assertNotIn("sub_category_id", build("set_slideshow_status", 3, True, 2, ""))
+        self.assertNotIn(
+            "sub_category_id", build("set_slideshow_status", 3, True, 2, "")
+        )
 
     def test_zero_means_off(self):
         self.assertEqual(build("set_auto_rotation_status", 0, True, 4)["value"], "off")
@@ -189,3 +193,84 @@ class ServiceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RefusedDurationTest(unittest.TestCase):
+    """A Frame 2024 answers a duration it refuses without an error.
+
+    Measured on a QE32LS03D: 5, 10, 30, 180 and 300 were all answered and
+    the read-back still showed the previous interval; only 3, 15, 60, 720,
+    1440 and 10080 were applied. The service said ``success: true``.
+    """
+
+    def test_a_kept_interval_is_an_error(self):
+        device = _Device(status={"value": "15", "type": "slideshow"})
+        result = _run(device, "5", False, "MY-C0002")
+        self.assertNotIn("success", result)
+        self.assertIn("15 min instead of 5 min", result["error"])
+        self.assertEqual(result["status"]["value"], "15")
+
+    def test_an_applied_interval_is_a_success(self):
+        result = _run(_Device(status={"value": "60"}), "1h", False, "MY-C0002")
+        self.assertTrue(result["success"])
+        self.assertNotIn("error", result)
+
+    def test_an_off_read_back_proves_nothing(self):
+        # Some models read the slideshow back as off while it rotates.
+        result = _run(_Device(status={"value": "off"}), "15min", False, "MY-C0002")
+        self.assertTrue(result["success"])
+
+    def test_stopping_the_slideshow_is_not_checked(self):
+        result = _run(_Device(status={"value": "15"}), "off", False, "MY-C0002")
+        self.assertTrue(result["success"])
+
+
+def _load_write_accepted():
+    source = textwrap.dedent(
+        _slice(
+            ART,
+            "    def _slideshow_write_accepted(",
+            "\n    async def set_auto_rotation_status(",
+        )
+    )
+    namespace = {
+        "Any": object,
+        "_describe_art_error": lambda code: f"described({code})",
+    }
+    exec(compile(source, "art.py", "exec"), namespace)
+    return namespace["_slideshow_write_accepted"]
+
+
+class _Recorder:
+    def __init__(self):
+        self.warnings = []
+
+    def warning(self, *args):
+        self.warnings.append(args)
+
+
+class _Art:
+    def __init__(self):
+        self._log = _Recorder()
+
+
+write_accepted = _load_write_accepted()
+
+
+class WriteAcceptedTest(unittest.TestCase):
+    def test_an_error_reply_is_a_refusal_and_is_logged(self):
+        art = _Art()
+        data = {"event": "error", "error_code": -7}
+        self.assertFalse(write_accepted(art, "set_slideshow_status", data))
+        self.assertEqual(
+            art._log.warnings[0][1:], ("set_slideshow_status", "described(-7)")
+        )
+
+    def test_no_answer_is_not_accepted(self):
+        self.assertFalse(write_accepted(_Art(), "set_slideshow_status", None))
+
+    def test_an_answer_is_accepted(self):
+        art = _Art()
+        data = {"event": "set_slideshow_status", "value": "15"}
+        self.assertTrue(write_accepted(art, "set_slideshow_status", data))
+        self.assertEqual(art._log.warnings, [])

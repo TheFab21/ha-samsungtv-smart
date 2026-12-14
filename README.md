@@ -1153,7 +1153,9 @@ data:
 > `art_set_slideshow` and `art_set_auto_rotation` are interchangeable aliases —
 > use either. `duration` accepts the presets (`3min`, `15min`, `1h`, `12h`, `1d`,
 > `7d`) or any integer number of minutes (e.g. `30`, `180`), and `off` stops
-> the slideshow; some models reject values outside their supported set. A plain
+> the slideshow; some models reject values outside their supported set. A Frame
+> 2024 accepts only the presets: any other duration is refused and it keeps its
+> previous interval, which the service response then reports as an `error`. A plain
 > number such as `12` becomes the My Collection category `MY-C0012`. On some
 > models the read-back can say `off` while a slideshow is in fact rotating, so
 > treat it as a hint.
