@@ -241,6 +241,7 @@ DEFAULT_REST_APP_LIST: dict[str, str] = {}
 CONF_REST_APP_POLL_INTERVAL = "rest_app_poll_interval"
 DEFAULT_REST_APP_POLL_INTERVAL = 30
 CONF_CHANNEL_LIST = "channel_list"
+CONF_CHANNEL_LOGO_MAP = "channel_logo_map"
 CONF_DEVICE_MODEL = "device_model"
 CONF_DEVICE_NAME = "device_name"
 CONF_DEVICE_OS = "device_os"
@@ -284,6 +285,7 @@ CONF_ART_ON_NON_FRAME = "art_on_non_frame"
 # True alone, and to seed the shared art client with the confirmation.
 IS_FRAME_TV_ART_APP = "art_app"
 CONF_USE_LOCAL_LOGO = "use_local_logo"
+CONF_USE_CHANNEL_LOGOS = "use_channel_logos"
 CONF_USE_MUTE_CHECK = "use_mute_check"
 CONF_USE_ST_CHANNEL_INFO = "use_st_channel_info"
 CONF_USE_ST_STATUS_INFO = "use_st_status_info"

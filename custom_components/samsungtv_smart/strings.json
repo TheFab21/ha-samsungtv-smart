@@ -157,6 +157,7 @@
         "data": {
           "logo_option": "Logo Style",
           "use_local_logo": "Use Local Logo Cache",
+          "use_channel_logos": "Use Channel Logo Map",
           "app_load_method": "Application Load Method",
           "use_st_status_info": "Use SmartThings for Status",
           "use_st_channel_info": "Use SmartThings for Channel Info",
@@ -166,7 +167,8 @@
         },
         "data_description": {
           "use_st_status_info": "Use the power state read from SmartThings alongside local detection. This decides whether the polled data is used, not whether SmartThings is called: to make fewer cloud calls, set the SmartThings intervals in the advanced options (0 when on, 0 when off), or reconfigure the TV as local only.",
-          "use_st_channel_info": "Use the channel name and number read from SmartThings. This decides whether the polled data is used, not whether SmartThings is called: to make fewer cloud calls, set the SmartThings intervals in the advanced options (0 when on, 0 when off), or reconfigure the TV as local only."
+          "use_st_channel_info": "Use the channel name and number read from SmartThings. This decides whether the polled data is used, not whether SmartThings is called: to make fewer cloud calls, set the SmartThings intervals in the advanced options (0 when on, 0 when off), or reconfigure the TV as local only.",
+          "use_channel_logos": "Use the channel number-to-name map for live TV logos. Unmapped channels fall back to the standard media-title lookup."
         }
       },
       "menu": {
@@ -175,6 +177,7 @@
           "source_list": "Configure Sources",
           "app_list": "Configure Applications",
           "channel_list": "Configure Channels",
+          "channel_logo_map": "Configure Channel Logo Map",
           "sync_ent": "Synchronized Entities",
           "init": "Basic Options",
           "adv_opt": "Advanced Options",
@@ -202,6 +205,13 @@
         "description": "Define favorite channels (name: channel_number pairs).",
         "data": {
           "channel_list": "Channel List"
+        }
+      },
+      "channel_logo_map": {
+        "title": "Configure Channel Logo Map",
+        "description": "Map tuner channel numbers to channel names for logo lookup.",
+        "data": {
+          "channel_logo_map": "Channel Number to Name"
         }
       },
       "sync_ent": {
@@ -281,6 +291,7 @@
       }
     },
     "error": {
+      "invalid_channel_logo_map": "Enter non-empty channel numbers and channel names.",
       "invalid_tv_list": "Invalid list format. Please use valid JSON format.",
       "ip_control_pair_failed": "Pairing failed. Make sure the TV is on and in normal viewing (not Art Mode), and that IP Remote is enabled, then try again.",
       "ip_control_unreachable": "Could not reach the TV on port 1516 -- nothing is listening there. Check that IP Remote is on (Settings → All Settings → Connection → Network → Expert Settings; on a 2026 Frame it is only available once Power On with Mobile is on). If it is on and the port is still closed, this model most likely does not support IP Control. Only the backlight, colour tone, picture calibration and reboot entities depend on it.",

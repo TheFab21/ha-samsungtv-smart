@@ -147,6 +147,7 @@ from .const import (
     CONF_ART_ON_NON_FRAME,
     CONF_ART_PORT,
     CONF_AUTH_METHOD,
+    CONF_CHANNEL_LOGO_MAP,
     CONF_CHANNEL_LIST,
     CONF_DUMP_APPS,
     CONF_ENABLE_IP_CONTROL,
@@ -177,6 +178,7 @@ from .const import (
     CONF_SYNC_TURN_OFF,
     CONF_SYNC_TURN_ON,
     CONF_TOGGLE_ART_MODE,
+    CONF_USE_CHANNEL_LOGOS,
     CONF_USE_LOCAL_LOGO,
     CONF_USE_MUTE_CHECK,
     CONF_USE_ST_CHANNEL_INFO,
@@ -926,6 +928,8 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
     _local_app_replaced: str | None = None
     # The app whose icon the media image shows (see _media_icon_app).
     _last_icon_app: str | None = None
+    # The mapped tuner-channel name used for the current media image.
+    _last_channel_logo_name: str | None = None
     _ip_art_power_off_at: float | None = None
     _ip_input_source_supported: bool | None = None
     _ip_input_source_context: tuple | None = None
@@ -4207,6 +4211,8 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             self._attr_media_image_remotely_accessible = False
             return
 
+        channel_logo_name = self._channel_logo_name()
+
         new_logo_option = LogoOption(
             self._get_option(CONF_LOGO_OPTION, self._logo_option.value)
         )
@@ -4227,6 +4233,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                 and self._attr_media_title
                 and new_media_title == self._attr_media_title
                 and self._media_icon_app(new_media_title) == self._last_icon_app
+                and channel_logo_name == self._last_channel_logo_name
             ):
                 return
 
@@ -4235,6 +4242,18 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             # Use the currently displayed artwork as the media image, maintained
             # by the Frame Art coordinator to its private current.jpg (art_files).
             media_image_url = self._art_mode_media_image()
+        elif channel_logo_name:
+            media_image_url = await self._local_media_image(channel_logo_name)
+            if media_image_url is None:
+                media_image_url = await self._logo.async_find_match(channel_logo_name)
+                remote_access = media_image_url is not None
+            if media_image_url is None:
+                media_image_url = await self._local_media_image(new_media_title)
+                if media_image_url is None:
+                    media_image_url = await self._tv_app_icon_url(new_media_title)
+                if media_image_url is None:
+                    media_image_url = await self._logo.async_find_match(new_media_title)
+                    remote_access = media_image_url is not None
         elif (
             media_image_url := await self._local_media_image(new_media_title)
         ) is None and (
@@ -4260,6 +4279,22 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         self._attr_media_image_url = media_image_url
         self._attr_media_image_remotely_accessible = remote_access
         self._last_icon_app = self._media_icon_app(new_media_title)
+        self._last_channel_logo_name = channel_logo_name
+
+    def _channel_logo_name(self) -> str | None:
+        """Return the configured logo lookup name for the current tuner channel."""
+        if not self._get_option(CONF_USE_CHANNEL_LOGOS, False):
+            return None
+        channel = self.media_channel
+        if channel is None:
+            return None
+        channel_logo_map = self._get_option(CONF_CHANNEL_LOGO_MAP, {})
+        if not isinstance(channel_logo_map, dict):
+            return None
+        name = channel_logo_map.get(str(channel))
+        if isinstance(name, str) and name.strip():
+            return name.strip()
+        return None
 
     def _art_mode_media_image(self) -> str | None:
         """Return the local URL of the current artwork, if available.

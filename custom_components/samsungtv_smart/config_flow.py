@@ -95,6 +95,7 @@ from .const import (
     CONF_ART_PORT,
     CONF_ART_VISION_API_KEY,
     CONF_AUTH_METHOD,
+    CONF_CHANNEL_LOGO_MAP,
     CONF_CHANNEL_LIST,
     CONF_CONTENT_LIST_INTERVAL,
     CONF_DEVICE_MODEL,
@@ -130,6 +131,7 @@ from .const import (
     CONF_SYNC_TURN_OFF,
     CONF_SYNC_TURN_ON,
     CONF_TOGGLE_ART_MODE,
+    CONF_USE_CHANNEL_LOGOS,
     CONF_USE_LOCAL_LOGO,
     CONF_USE_MUTE_CHECK,
     CONF_USE_ST_CHANNEL_INFO,
@@ -222,6 +224,7 @@ ADVANCED_OPTIONS = [
     CONF_USE_MUTE_CHECK,
     CONF_REPORT_ART_MODE_AS_OFF,
     CONF_ART_ON_NON_FRAME,
+    CONF_CHANNEL_LOGO_MAP,
 ]
 
 ENUM_OPTIONS = [
@@ -1542,6 +1545,7 @@ class OptionsFlowHandler(OptionsFlow):
         }
         self._app_list = self._std_options.get(CONF_APP_LIST)
         self._channel_list = self._std_options.get(CONF_CHANNEL_LIST)
+        self._channel_logo_map = self._std_options.get(CONF_CHANNEL_LOGO_MAP, {})
         self._source_list = self._std_options.get(CONF_SOURCE_LIST)
         api_key = config_entry.data.get(CONF_API_KEY)
         st_dev = config_entry.data.get(CONF_DEVICE_ID)
@@ -1600,6 +1604,10 @@ class OptionsFlowHandler(OptionsFlow):
             vol.Required(
                 CONF_USE_LOCAL_LOGO,
                 default=options.get(CONF_USE_LOCAL_LOGO, True),
+            ): bool,
+            vol.Required(
+                CONF_USE_CHANNEL_LOGOS,
+                default=options.get(CONF_USE_CHANNEL_LOGOS, False),
             ): bool,
         }
 
@@ -1679,6 +1687,7 @@ class OptionsFlowHandler(OptionsFlow):
                 "source_list",
                 "app_list",
                 "channel_list",
+                "channel_logo_map",
                 "sync_ent",
                 "init",
                 "adv_opt",
@@ -1980,6 +1989,30 @@ class OptionsFlowHandler(OptionsFlow):
             step_id="channel_list", data_schema=data_schema, errors=errors
         )
 
+    async def async_step_channel_logo_map(self, user_input=None) -> ConfigFlowResult:
+        """Configure channel number to channel name mappings for logo lookup."""
+        errors: dict[str, str] | None = None
+        if user_input is not None:
+            channel_logo_map = _validate_channel_logo_map(
+                user_input.get(CONF_CHANNEL_LOGO_MAP, {})
+            )
+            if channel_logo_map is not None:
+                self._channel_logo_map = channel_logo_map
+                self._adv_options[CONF_CHANNEL_LOGO_MAP] = channel_logo_map
+                return await self.async_step_menu()
+            errors = {CONF_BASE: "invalid_channel_logo_map"}
+
+        data_schema = vol.Schema(
+            {
+                vol.Optional(
+                    CONF_CHANNEL_LOGO_MAP, default=self._channel_logo_map
+                ): ObjectSelector()
+            }
+        )
+        return self.async_show_form(
+            step_id="channel_logo_map", data_schema=data_schema, errors=errors
+        )
+
     async def async_step_sync_ent(self, user_input=None) -> ConfigFlowResult:
         """Handle syncronized entity flow."""
         if user_input is not None:
@@ -2265,6 +2298,23 @@ def _validate_tv_list(input_list: dict[str, Any]) -> dict[str, str] | None:
             return None
         valid_list[name_val] = id_val
     return valid_list
+
+
+def _validate_channel_logo_map(value: Any) -> dict[str, str] | None:
+    """Validate channel-number to channel-name logo mappings."""
+    if not isinstance(value, dict):
+        return None
+
+    channel_logo_map = {}
+    for channel, name in value.items():
+        if not isinstance(channel, str) or not isinstance(name, str):
+            return None
+        channel = channel.strip()
+        name = name.strip()
+        if not channel or not name or channel in channel_logo_map:
+            return None
+        channel_logo_map[channel] = name
+    return channel_logo_map
 
 
 def _dict_to_select(opt_dict: dict) -> SelectSelectorConfig:
