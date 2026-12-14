@@ -105,7 +105,7 @@
       },
       "reconfigure_ip_pair": {
         "title": "Associa IP Control",
-        "description": "Associa l'interfaccia IP Control del televisore.\n\nPrima di continuare:\n1. Il televisore deve essere ACCESO e in visione NORMALE, non in modalità Arte.\n2. Abilita il telecomando IP: Impostazioni → Tutte le impostazioni → Connessione → Rete → Impostazioni avanzate → Abilita telecomando IP.\n\nAccetta la richiesta di autorizzazione sul televisore quando compare. Stato attuale: {status}."
+        "description": "Associa l'interfaccia IP Control del televisore.\n\nPrima di continuare:\n1. Il televisore deve essere ACCESO e in visione NORMALE, non in modalità Arte.\n2. Abilita il telecomando IP: Impostazioni → Tutte le impostazioni → Connessione → Rete → Impostazioni avanzate → Abilita telecomando IP. Su un Frame del 2026 è disponibile solo dopo aver attivato «Accensione con dispositivo mobile» nello stesso menu.\n\nAccetta la richiesta di autorizzazione sul televisore quando compare. Stato attuale: {status}."
       },
       "local": {
         "title": "Connessione locale",
@@ -126,7 +126,7 @@
       "st_device_used": "SmartThings TV deviceID già utilizzato.",
       "not_successful": "Impossibile aprire la connessione WebSocket con questo dispositivo Samsung TV.",
       "ip_control_pair_failed": "Associazione IP Control non riuscita. Assicurati che il televisore sia ACCESO nella visione normale (non in modalità Arte) e che il telecomando IP sia abilitato nelle Impostazioni, poi riprova.",
-      "ip_control_unreachable": "Impossibile raggiungere il televisore sulla porta 1516. Nulla è in ascolto lì: né lo stato di accensione del televisore né l'impostazione del telecomando IP sono la causa. Molto probabilmente questo modello non ha un server IP Control: è una funzione Samsung assente in molti televisori, in particolare quelli più vecchi. Tutto il resto dell'integrazione funziona senza; solo le entità di retroilluminazione, tonalità del colore, calibrazione dell'immagine e riavvio ne hanno bisogno.",
+      "ip_control_unreachable": "Impossibile raggiungere il televisore sulla porta 1516: nulla è in ascolto lì. Controlla prima il telecomando IP: Impostazioni → Tutte le impostazioni → Connessione → Rete → Impostazioni avanzate → Telecomando IP. Su un Frame del 2026 la porta resta chiusa finché non è attivo, e l'opzione è disponibile solo dopo aver attivato «Accensione con dispositivo mobile» nello stesso menu. Se il telecomando IP è attivo e la porta resta chiusa, molto probabilmente questo modello non ha un server IP Control: è una funzione Samsung assente in molti televisori, in particolare quelli più vecchi. Tutto il resto dell'integrazione funziona senza; solo le entità di retroilluminazione, tonalità del colore, calibrazione dell'immagine e riavvio ne hanno bisogno.",
       "ip_control_no_host": "Nessun host del televisore è configurato per questa voce."
     },
     "abort": {
@@ -284,7 +284,7 @@
       "invalid_tv_list": "Formato not valido. Controlla la documentazione",
       "ip_control_no_host": "Nessun indirizzo host è configurato per questo televisore.",
       "ip_control_pair_failed": "Associazione non riuscita. Assicurati che il televisore sia acceso e in visualizzazione normale (non in modalità Arte) e che IP Remote sia abilitato, quindi riprova.",
-      "ip_control_unreachable": "Impossibile raggiungere il TV sulla porta 1516: nessun servizio è in ascolto. Lo stato del TV e l'impostazione IP Remote non sono quindi la causa. Con ogni probabilità questo modello non supporta IP Control. Solo le entità retroilluminazione, tonalità colore, calibrazione immagine e riavvio dipendono da esso.",
+      "ip_control_unreachable": "Impossibile raggiungere il televisore sulla porta 1516: nulla è in ascolto lì. Verifica che il telecomando IP sia attivo (Impostazioni → Tutte le impostazioni → Connessione → Rete → Impostazioni avanzate; su un Frame del 2026 è disponibile solo dopo aver attivato «Accensione con dispositivo mobile»). Se è attivo e la porta resta chiusa, con ogni probabilità questo modello non supporta IP Control. Solo le entità di retroilluminazione, tonalità del colore, calibrazione dell'immagine e riavvio dipendono da esso.",
       "invalid_rest_app_list": "Inserisci nomi visualizzati e ID app nativi univoci usando lettere, cifre, punti, trattini bassi o trattini.",
       "folder_required": "Inserisci la cartella da sincronizzare.",
       "folder_not_found": "Home Assistant non trova quella cartella."

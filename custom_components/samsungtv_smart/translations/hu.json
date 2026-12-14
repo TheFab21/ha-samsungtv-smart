@@ -105,7 +105,7 @@
       },
       "reconfigure_ip_pair": {
         "title": "IP Control párosítása",
-        "description": "Párosítja a tévé IP Control felületét.\n\nMielőtt folytatnád:\n1. A tévének BEKAPCSOLVA és NORMÁL nézetben kell lennie — nem Art módban.\n2. Engedélyezd az IP-távvezérlést: Beállítások → Összes beállítás → Kapcsolat → Hálózat → Speciális beállítások → IP-távvezérlés engedélyezése.\n\nFogadd el a tévén megjelenő engedélyezési kérést. Jelenlegi állapot: {status}."
+        "description": "Párosítja a tévé IP Control felületét.\n\nMielőtt folytatnád:\n1. A tévének BEKAPCSOLVA és NORMÁL nézetben kell lennie — nem Art módban.\n2. Engedélyezd az IP-távvezérlést: Beállítások → Összes beállítás → Kapcsolat → Hálózat → Speciális beállítások → IP-távvezérlés engedélyezése. 2026-os Frame tévén csak akkor érhető el, ha ugyanebben a menüben be van kapcsolva a „Bekapcsolás mobileszközzel” opció.\n\nFogadd el a tévén megjelenő engedélyezési kérést. Jelenlegi állapot: {status}."
       },
       "local": {
         "title": "Helyi kapcsolat",
@@ -126,7 +126,7 @@
       "st_device_used": "SmartThings TV eszközazonosító (deviceID) már használatban van.",
       "not_successful": "Nem sikerült létrehozni WebSocket kapcsolatot ezzel a Samsung TV készülékkel.",
       "ip_control_pair_failed": "Az IP Control párosítása nem sikerült. Győződj meg róla, hogy a tévé BE van kapcsolva normál nézetben (nem Art módban), és az IP-távvezérlés engedélyezve van a Beállításokban, majd próbáld újra.",
-      "ip_control_unreachable": "Nem sikerült elérni a tévét az 1516-os porton. Semmi sem figyel ott: nem a tévé bekapcsolási állapota és nem az IP-távvezérlés beállítása az ok. Valószínűleg ennek a modellnek nincs IP Control kiszolgálója — ez egy Samsung-funkció, amely sok tévéből hiányzik, különösen a régebbiekből. Az integráció minden más része működik nélküle; csak a háttérvilágítás, a színárnyalat, a képkalibrálás és az újraindítás entitásai igénylik.",
+      "ip_control_unreachable": "Nem sikerült elérni a tévét az 1516-os porton – ott semmi sem figyel. Először ellenőrizd az IP-távvezérlést: Beállítások → Összes beállítás → Kapcsolat → Hálózat → Speciális beállítások → IP-távvezérlés. 2026-os Frame tévén a port addig zárva marad, amíg be nem kapcsolod, és az opció csak akkor érhető el, ha ugyanebben a menüben be van kapcsolva a „Bekapcsolás mobileszközzel” opció. Ha az IP-távvezérlés be van kapcsolva, és a port mégis zárva van, valószínűleg ennek a modellnek nincs IP Control kiszolgálója — ez egy Samsung-funkció, amely sok tévéből hiányzik, különösen a régebbiekből. Az integráció minden más része működik nélküle; csak a háttérvilágítás, a színárnyalat, a képkalibrálás és az újraindítás entitásai igénylik.",
       "ip_control_no_host": "Nincs tévéhoszt beállítva ehhez a bejegyzéshez."
     },
     "abort": {
@@ -284,7 +284,7 @@
       "invalid_tv_list": "Érvénytelen formátum. Kérjük, ellenőrizze a dokumentációt.",
       "ip_control_no_host": "Nincs gazdacím beállítva ehhez a TV-hez.",
       "ip_control_pair_failed": "A párosítás sikertelen. Győződjön meg róla, hogy a TV be van kapcsolva és normál nézetben van (nem Art módban), és hogy az IP Remote engedélyezve van, majd próbálja újra.",
-      "ip_control_unreachable": "A tévé nem érhető el az 1516-os porton: semmi nem figyel rajta. Így sem a tévé állapota, sem az IP Remote beállítás nem az ok. Ez a modell nagy valószínűséggel nem támogatja az IP Controlt. Csak a háttérvilágítás, színtónus, képkalibráció és újraindítás entitások függenek tőle.",
+      "ip_control_unreachable": "Nem sikerült elérni a tévét az 1516-os porton – ott semmi sem figyel. Ellenőrizd, hogy be van-e kapcsolva az IP-távvezérlés (Beállítások → Összes beállítás → Kapcsolat → Hálózat → Speciális beállítások; 2026-os Frame tévén csak akkor érhető el, ha be van kapcsolva a „Bekapcsolás mobileszközzel” opció). Ha be van kapcsolva, és a port mégis zárva van, ez a modell nagy valószínűséggel nem támogatja az IP Controlt. Csak a háttérvilágítás, a színárnyalat, a képkalibrálás és az újraindítás entitásai függenek tőle.",
       "invalid_rest_app_list": "Adj meg egyedi megjelenített neveket és natív alkalmazásazonosítókat betűkkel, számjegyekkel, pontokkal, aláhúzásokkal vagy kötőjelekkel.",
       "folder_required": "Add meg a szinkronizálandó mappát.",
       "folder_not_found": "A Home Assistant nem találja ezt a mappát."

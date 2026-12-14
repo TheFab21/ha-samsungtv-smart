@@ -105,7 +105,7 @@
       },
       "reconfigure_ip_pair": {
         "title": "Emparejar IP Control",
-        "description": "Empareja la interfaz IP Control del televisor.\n\nAntes de continuar:\n1. El televisor debe estar ENCENDIDO y en visualización NORMAL, no en modo Arte.\n2. Habilita el mando IP: Ajustes → Todos los ajustes → Conexión → Red → Ajustes de experto → Habilitar mando IP.\n\nAcepta la solicitud de autorización en el televisor cuando aparezca. Estado actual: {status}."
+        "description": "Empareja la interfaz IP Control del televisor.\n\nAntes de continuar:\n1. El televisor debe estar ENCENDIDO y en visualización NORMAL, no en modo Arte.\n2. Habilita el mando IP: Ajustes → Todos los ajustes → Conexión → Red → Ajustes de experto → Habilitar mando IP. En un Frame de 2026 solo está disponible cuando «Encender con dispositivo móvil» está activado en el mismo menú.\n\nAcepta la solicitud de autorización en el televisor cuando aparezca. Estado actual: {status}."
       },
       "local": {
         "title": "Conexión local",
@@ -126,7 +126,7 @@
       "st_device_used": "Este dispositivo SmartThings ya está configurado.",
       "not_successful": "No se pudo conectar al televisor. Asegúrate de que está encendido y acepta la solicitud de conexión cuando se muestre.",
       "ip_control_pair_failed": "Falló el emparejamiento de IP Control. Asegúrate de que el televisor esté ENCENDIDO en visualización normal (no en modo Arte) y de que el mando IP esté habilitado en Ajustes, y vuelve a intentarlo.",
-      "ip_control_unreachable": "No se pudo contactar con el televisor en el puerto 1516. Nada escucha ahí: ni el estado de encendido del televisor ni el ajuste del mando IP son la causa. Lo más probable es que este modelo no tenga servidor IP Control: es una función de Samsung ausente en muchos televisores, sobre todo en los más antiguos. Todo lo demás de la integración funciona sin ello; solo las entidades de retroiluminación, tono de color, calibración de imagen y reinicio lo necesitan.",
+      "ip_control_unreachable": "No se pudo contactar con el televisor en el puerto 1516: nada escucha ahí. Comprueba primero el mando IP: Ajustes → Todos los ajustes → Conexión → Red → Ajustes de experto → Mando IP. En un Frame de 2026 el puerto permanece cerrado hasta que se activa, y la opción solo está disponible cuando «Encender con dispositivo móvil» está activado en el mismo menú. Si el mando IP está activado y el puerto sigue cerrado, lo más probable es que este modelo no tenga servidor IP Control: es una función de Samsung ausente en muchos televisores, sobre todo en los más antiguos. Todo lo demás de la integración funciona sin ello; solo las entidades de retroiluminación, tono de color, calibración de imagen y reinicio lo necesitan.",
       "ip_control_no_host": "No hay ningún host de televisor configurado para esta entrada."
     },
     "abort": {
@@ -284,7 +284,7 @@
       "invalid_tv_list": "Formato no válido. Por favor, usa el formato JSON correcto.",
       "ip_control_no_host": "No hay ninguna dirección de host configurada para este televisor.",
       "ip_control_pair_failed": "Error de emparejamiento. Asegúrate de que el televisor esté encendido y en visualización normal (no en modo Arte), y de que IP Remote esté activado, luego inténtalo de nuevo.",
-      "ip_control_unreachable": "No se puede conectar con el televisor en el puerto 1516: no hay nada escuchando ahí. Por tanto, ni el estado del televisor ni el ajuste IP Remote son la causa. Es probable que este modelo no admita IP Control. Solo dependen de él las entidades de retroiluminación, tono de color, calibración de imagen y reinicio.",
+      "ip_control_unreachable": "No se pudo contactar con el televisor en el puerto 1516: nada escucha ahí. Comprueba que el mando IP esté activado (Ajustes → Todos los ajustes → Conexión → Red → Ajustes de experto; en un Frame de 2026 solo está disponible cuando «Encender con dispositivo móvil» está activado). Si está activado y el puerto sigue cerrado, lo más probable es que este modelo no admita IP Control. Solo dependen de él las entidades de retroiluminación, tono de color, calibración de imagen y reinicio.",
       "invalid_rest_app_list": "Introduce nombres visibles e ID de aplicación nativos únicos usando letras, dígitos, puntos, guiones bajos o guiones.",
       "folder_required": "Indica la carpeta que quieres sincronizar.",
       "folder_not_found": "Home Assistant no encuentra esa carpeta."

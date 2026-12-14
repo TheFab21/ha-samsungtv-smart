@@ -105,7 +105,7 @@
       },
       "reconfigure_ip_pair": {
         "title": "Emparelhar IP Control",
-        "description": "Emparelha a interface IP Control da TV.\n\nAntes de continuar:\n1. A TV deve estar LIGADA e em visualização NORMAL — não no Modo Arte.\n2. Habilite o controle IP: Configurações → Todas as configurações → Conexão → Rede → Configurações de especialista → Habilitar controle IP.\n\nAceite a solicitação de autorização na TV quando ela aparecer. Status atual: {status}."
+        "description": "Emparelha a interface IP Control da TV.\n\nAntes de continuar:\n1. A TV deve estar LIGADA e em visualização NORMAL — não no Modo Arte.\n2. Habilite o controle IP: Configurações → Todas as configurações → Conexão → Rede → Configurações de especialista → Habilitar controle IP. Em uma Frame de 2026, ele só fica disponível depois que \"Ligar com dispositivo móvel\" é ativado no mesmo menu.\n\nAceite a solicitação de autorização na TV quando ela aparecer. Status atual: {status}."
       },
       "local": {
         "title": "Conexão local",
@@ -126,7 +126,7 @@
       "st_device_used": "ID de TV SmartThings já está em uso.",
       "not_successful": "Não é possível criar uma conexão WebSocket com essa TV Samsung.",
       "ip_control_pair_failed": "Falha no emparelhamento do IP Control. Verifique se a TV está LIGADA na visualização normal (não no Modo Arte) e se o controle IP está habilitado nas Configurações, depois tente novamente.",
-      "ip_control_unreachable": "Não foi possível acessar a TV na porta 1516. Nada está escutando ali: nem o estado de energia da TV nem a configuração do controle IP são a causa. Provavelmente este modelo não tem servidor IP Control — é um recurso da Samsung ausente em muitas TVs, especialmente nas mais antigas. Todo o resto da integração funciona sem ele; apenas as entidades de luz de fundo, tom de cor, calibração de imagem e reinicialização precisam dele.",
+      "ip_control_unreachable": "Não foi possível acessar a TV na porta 1516: nada está escutando ali. Verifique primeiro o controle IP: Configurações → Todas as configurações → Conexão → Rede → Configurações de especialista → Controle IP. Em uma Frame de 2026, a porta fica fechada até ele ser ativado, e a opção só fica disponível depois que \"Ligar com dispositivo móvel\" é ativado no mesmo menu. Se o controle IP estiver ativado e a porta continuar fechada, provavelmente este modelo não tem servidor IP Control — é um recurso da Samsung ausente em muitas TVs, especialmente nas mais antigas. Todo o resto da integração funciona sem ele; apenas as entidades de luz de fundo, tom de cor, calibração de imagem e reinicialização precisam dele.",
       "ip_control_no_host": "Nenhum host de TV está configurado para esta entrada."
     },
     "abort": {
@@ -284,7 +284,7 @@
       "invalid_tv_list": "Invalid list format. Please use valid JSON format.",
       "ip_control_no_host": "Nenhum endereço de host está configurado para esta TV.",
       "ip_control_pair_failed": "Falha no emparelhamento. Verifique se a TV está ligada e em visualização normal (não no modo Arte) e se o IP Remote está ativado, depois tente novamente.",
-      "ip_control_unreachable": "Não foi possível acessar a TV na porta 1516: nada está escutando nela. Portanto, nem o estado da TV nem a configuração IP Remote são a causa. É provável que este modelo não seja compatível com o IP Control. Apenas as entidades de luz de fundo, tom de cor, calibração de imagem e reinicialização dependem dele.",
+      "ip_control_unreachable": "Não foi possível acessar a TV na porta 1516: nada está escutando ali. Verifique se o controle IP está ativado (Configurações → Todas as configurações → Conexão → Rede → Configurações de especialista; em uma Frame de 2026, ele só fica disponível depois que \"Ligar com dispositivo móvel\" é ativado). Se estiver ativado e a porta continuar fechada, é provável que este modelo não seja compatível com o IP Control. Apenas as entidades de luz de fundo, tom de cor, calibração de imagem e reinicialização dependem dele.",
       "invalid_rest_app_list": "Insira nomes de exibição e IDs de aplicativo nativos únicos usando letras, dígitos, pontos, sublinhados ou hifens.",
       "folder_required": "Informe a pasta a sincronizar.",
       "folder_not_found": "O Home Assistant não encontra essa pasta."

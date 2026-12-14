@@ -378,7 +378,7 @@
       },
       "reconfigure_ip_pair": {
         "title": "IP Control koppelen",
-        "description": "Koppelt de IP Control-interface van de tv.\n\nVoordat je doorgaat:\n1. De tv moet AAN staan en in de NORMALE weergave zijn — niet in de kunstmodus.\n2. Schakel de IP-afstandsbediening in: Instellingen → Alle instellingen → Verbinding → Netwerk → Expertinstellingen → IP-afstandsbediening inschakelen.\n\nAccepteer het autorisatieverzoek op de tv wanneer het verschijnt. Huidige status: {status}."
+        "description": "Koppelt de IP Control-interface van de tv.\n\nVoordat je doorgaat:\n1. De tv moet AAN staan en in de NORMALE weergave zijn — niet in de kunstmodus.\n2. Schakel de IP-afstandsbediening in: Instellingen → Alle instellingen → Verbinding → Netwerk → Expertinstellingen → IP-afstandsbediening inschakelen. Op een Frame uit 2026 is deze optie pas beschikbaar als 'Inschakelen met mobiel apparaat' in hetzelfde menu aan staat.\n\nAccepteer het autorisatieverzoek op de tv wanneer het verschijnt. Huidige status: {status}."
       },
       "reconfigure_st_device": {
         "title": "SmartThings-apparaat",
@@ -407,7 +407,7 @@
       "st_device_used": "Dit SmartThings-apparaat is al geconfigureerd.",
       "not_successful": "Kan geen verbinding maken met de tv. Zorg dat deze aanstaat en sta de verbinding toe wanneer daarom wordt gevraagd.",
       "ip_control_pair_failed": "Koppelen van IP Control is mislukt. Zorg dat de tv AAN staat in de normale weergave (niet in de kunstmodus) en dat de IP-afstandsbediening is ingeschakeld in Instellingen, en probeer het opnieuw.",
-      "ip_control_unreachable": "Kan de tv niet bereiken op poort 1516. Daar luistert niets: noch de aan-/uitstatus van de tv noch de instelling van de IP-afstandsbediening is de oorzaak. Hoogstwaarschijnlijk heeft dit model geen IP Control-server — het is een Samsung-functie die bij veel tv's ontbreekt, vooral bij oudere. Al het andere in de integratie werkt zonder; alleen de entiteiten voor achtergrondverlichting, kleurtoon, beeldkalibratie en opnieuw opstarten hebben het nodig.",
+      "ip_control_unreachable": "Kan de tv niet bereiken op poort 1516 — daar luistert niets. Controleer eerst de IP-afstandsbediening: Instellingen → Alle instellingen → Verbinding → Netwerk → Expertinstellingen → IP-afstandsbediening. Op een Frame uit 2026 blijft de poort dicht tot die aan staat, en de optie is pas beschikbaar als 'Inschakelen met mobiel apparaat' in hetzelfde menu aan staat. Staat de IP-afstandsbediening aan en blijft de poort dicht, dan heeft dit model hoogstwaarschijnlijk geen IP Control-server — het is een Samsung-functie die bij veel tv's ontbreekt, vooral bij oudere. Al het andere in de integratie werkt zonder; alleen de entiteiten voor achtergrondverlichting, kleurtoon, beeldkalibratie en opnieuw opstarten hebben het nodig.",
       "ip_control_no_host": "Er is geen tv-host geconfigureerd voor deze vermelding."
     },
     "abort": {
@@ -564,7 +564,7 @@
     "error": {
       "invalid_tv_list": "Ongeldig lijstformaat. Gebruik een geldig JSON-formaat.",
       "ip_control_pair_failed": "Koppelen mislukt. Zorg dat de tv aanstaat en in de normale weergave is (niet in de kunstmodus) en dat de IP-afstandsbediening is ingeschakeld, en probeer het opnieuw.",
-      "ip_control_unreachable": "Kan de tv niet bereiken op poort 1516 — daar luistert niets. Dit model ondersteunt hoogstwaarschijnlijk geen IP Control; de status van de tv en de instelling van de IP-afstandsbediening zijn niet de oorzaak. Alleen de entiteiten voor achtergrondverlichting, kleurtoon, beeldkalibratie en opnieuw opstarten zijn ervan afhankelijk.",
+      "ip_control_unreachable": "Kan de tv niet bereiken op poort 1516 — daar luistert niets. Controleer of de IP-afstandsbediening aan staat (Instellingen → Alle instellingen → Verbinding → Netwerk → Expertinstellingen; op een Frame uit 2026 is die pas beschikbaar als 'Inschakelen met mobiel apparaat' aan staat). Staat die aan en blijft de poort dicht, dan ondersteunt dit model hoogstwaarschijnlijk geen IP Control. Alleen de entiteiten voor achtergrondverlichting, kleurtoon, beeldkalibratie en opnieuw opstarten zijn ervan afhankelijk.",
       "ip_control_no_host": "Er is geen hostadres geconfigureerd voor deze tv.",
       "invalid_rest_app_list": "Voer unieke weergavenamen en native app-id's in met letters, cijfers, punten, underscores of koppeltekens.",
       "folder_required": "Voer de map in die gesynchroniseerd moet worden.",
