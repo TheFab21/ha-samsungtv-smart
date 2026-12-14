@@ -4,6 +4,7 @@ from datetime import timedelta
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.samsungtv_smart.const import (
     DATA_IP_CONTROL_STATE_COORDINATOR,
@@ -15,7 +16,6 @@ from custom_components.samsungtv_smart.media_player import (
 )
 from homeassistant.components.media_player import MediaPlayerState
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 ENTRY_ID = "entry-readback"
 
@@ -128,3 +128,66 @@ async def test_state_coordinator_allows_requested_refreshes_one_second_apart(has
     assert coordinator._debounced_refresh.cooldown == 1.0
     assert coordinator._debounced_refresh.immediate is True
     await coordinator.async_shutdown()
+
+
+class _QuickSettings:
+    """Minimal stand-in for the quick-settings channel's listener API."""
+
+    def __init__(self):
+        self.listeners = []
+
+    def add_listener(self, listener):
+        self.listeners.append(listener)
+
+        def remove():
+            if listener in self.listeners:
+                self.listeners.remove(listener)
+
+        return remove
+
+    def push(self):
+        for listener in list(self.listeners):
+            listener()
+
+
+async def test_quick_settings_push_reads_ip_control_back(hass, device, coordinator):
+    from custom_components.samsungtv_smart.const import DATA_MOBILEBFF
+
+    channel = _QuickSettings()
+    hass.data[DOMAIN][ENTRY_ID][DATA_MOBILEBFF] = channel
+
+    device._attach_quick_settings_readback()
+    device._attach_quick_settings_readback()
+    assert len(channel.listeners) == 1
+
+    channel.push()
+    await _advance(hass, 1.1)
+    assert coordinator.async_request_refresh.await_count == 1
+    device.async_write_ha_state.assert_called_once()
+
+
+async def test_quick_settings_push_while_off_reads_nothing(hass, device, coordinator):
+    from custom_components.samsungtv_smart.const import DATA_MOBILEBFF
+
+    channel = _QuickSettings()
+    hass.data[DOMAIN][ENTRY_ID][DATA_MOBILEBFF] = channel
+    device._attach_quick_settings_readback()
+    device._state = MediaPlayerState.OFF
+
+    channel.push()
+    await _advance(hass, 3.1)
+    coordinator.async_request_refresh.assert_not_awaited()
+
+
+async def test_new_quick_settings_client_replaces_the_old_listener(hass, device):
+    from custom_components.samsungtv_smart.const import DATA_MOBILEBFF
+
+    old, new = _QuickSettings(), _QuickSettings()
+    hass.data[DOMAIN][ENTRY_ID][DATA_MOBILEBFF] = old
+    device._attach_quick_settings_readback()
+    hass.data[DOMAIN][ENTRY_ID][DATA_MOBILEBFF] = new
+    device._attach_quick_settings_readback()
+
+    assert old.listeners == []
+    assert len(new.listeners) == 1
+    device._qs_readback_unsub()

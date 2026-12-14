@@ -1127,6 +1127,8 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         self._ip_art_mode_initial_task: asyncio.Task | None = None
         self._ip_device_info_refresh_unsub: Callable[[], None] | None = None
         self._ip_readback_unsubs: list[Callable[[], None]] = []
+        self._qs_readback_client = None
+        self._qs_readback_unsub: Callable[[], None] | None = None
         self._ip_device_info_initial_task: asyncio.Task | None = None
 
         # upnp initialization
@@ -2248,6 +2250,10 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             self._ip_device_info_refresh_unsub()
             self._ip_device_info_refresh_unsub = None
         self._cancel_ip_state_readback()
+        if (unsub := getattr(self, "_qs_readback_unsub", None)) is not None:
+            unsub()
+        self._qs_readback_unsub = None
+        self._qs_readback_client = None
         forget_smartthings_access(self.hass, self._entry_id)
         self._ws.unregister_status_callback()
         await self.hass.async_add_executor_job(self._ws.stop_poll)
@@ -3132,6 +3138,32 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                 async_call_later(self.hass, delay, self._async_ip_state_readback)
             )
 
+    def _attach_quick_settings_readback(self) -> None:
+        """Follow the quick-settings channel's pushes with an IP Control read.
+
+        The TV pushes a quick-settings update within a second when a setting
+        changes, an input switch included (the picture modes it offers
+        change), but the push does not say which input is now active. Reading
+        IP Control back after it shows a change made with the remote in 1 to
+        3 s instead of at the next poll. The channel is created by the select
+        platform, possibly after this entity, so this runs at each update and
+        re-attaches when the client changes (reload, reconfigure).
+        """
+        client = self._quick_settings_client()
+        if client is getattr(self, "_qs_readback_client", None):
+            return
+        if (unsub := getattr(self, "_qs_readback_unsub", None)) is not None:
+            unsub()
+        self._qs_readback_unsub = None
+        self._qs_readback_client = client
+        if client is not None:
+            self._qs_readback_unsub = client.add_listener(self._quick_settings_pushed)
+
+    @callback
+    def _quick_settings_pushed(self) -> None:
+        """The quick-settings channel reported a change: read IP Control."""
+        self._schedule_ip_state_readback()
+
     async def _async_ip_state_readback(self, _now=None) -> None:
         """Refresh the IP Control state and show the result right away."""
         coordinator = self._get_ip_control_state_coordinator()
@@ -3897,6 +3929,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
     async def async_update(self):
         """Update state of device."""
         start_time = time.monotonic()
+        self._attach_quick_settings_readback()
         try:
             await self._async_update()
         finally:
