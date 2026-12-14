@@ -1234,7 +1234,11 @@ class SamsungTVAsyncArt:
         if "artmode_status" in sub_event and sub_event != "set_artmode_status":
             self._apply_artmode_read(data.get("value"), log=True)
         elif sub_event == "art_mode_changed":
-            self.art_mode = data.get("status") == "on"
+            # The broadcast carries 'status'. A 2019 Frame (0.97) answers our
+            # set_artmode_status with an art_mode_changed carrying the new
+            # state in 'value' instead (and our request id); reading 'status'
+            # alone forced art_mode False ~5 s after art was turned on (#507).
+            self.art_mode = data.get("status", data.get("value")) == "on"
             self.art_mode_broadcast_count += 1
             self.art_mode_broadcast_at[self.art_mode] = self.art_mode_broadcast_count
             self.art_mode_last_broadcast = (self.art_mode, time.monotonic())
