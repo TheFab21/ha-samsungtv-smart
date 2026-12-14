@@ -378,7 +378,7 @@
       },
       "reconfigure_ip_pair": {
         "title": "IP Control koppeln",
-        "description": "Koppelt die IP-Control-Schnittstelle des Fernsehers.\n\nVor dem Fortfahren:\n1. Der Fernseher muss EINGESCHALTET und im NORMALEN Betrieb sein – nicht im Art-Modus.\n2. Aktiviere die IP-Fernbedienung: Einstellungen → Alle Einstellungen → Verbindung → Netzwerk → Experteneinstellungen → IP-Fernbedienung aktivieren.\n\nBestätige die Autorisierungsaufforderung auf dem Fernseher, wenn sie erscheint. Aktueller Status: {status}."
+        "description": "Koppelt die IP-Control-Schnittstelle des Fernsehers.\n\nVor dem Fortfahren:\n1. Der Fernseher muss EINGESCHALTET und im NORMALEN Betrieb sein – nicht im Art-Modus.\n2. Aktiviere die IP-Fernbedienung: Einstellungen → Alle Einstellungen → Verbindung → Netzwerk → Experteneinstellungen → IP-Fernbedienung aktivieren. Auf einem Frame von 2026 heißt der Punkt „IP-Fernzugriff“ und ist erst verfügbar, wenn „Mit dem Mobilgerät einschalten“ im selben Menü an ist.\n\nBestätige die Autorisierungsaufforderung auf dem Fernseher, wenn sie erscheint. Aktueller Status: {status}."
       },
       "reconfigure_st_device": {
         "title": "SmartThings-Gerät",
@@ -407,7 +407,7 @@
       "st_device_used": "Dieses SmartThings-Gerät ist bereits konfiguriert.",
       "not_successful": "Verbindung zum Fernseher nicht möglich. Stelle sicher, dass er eingeschaltet ist, und erlaube die Verbindung, wenn du dazu aufgefordert wirst.",
       "ip_control_pair_failed": "Die IP-Control-Kopplung ist fehlgeschlagen. Stelle sicher, dass der Fernseher EINGESCHALTET im normalen Betrieb (nicht im Art-Modus) ist und die IP-Fernbedienung in den Einstellungen aktiviert ist, und versuche es erneut.",
-      "ip_control_unreachable": "Der Fernseher konnte am Port 1516 nicht erreicht werden. Dort lauscht nichts: Weder der Einschaltzustand des Fernsehers noch die Einstellung der IP-Fernbedienung sind die Ursache. Höchstwahrscheinlich hat dieses Modell keinen IP-Control-Server – es ist eine Samsung-Funktion, die bei vielen Fernsehern fehlt, besonders bei älteren. Alles andere in der Integration funktioniert ohne sie; nur die Entitäten für Hintergrundbeleuchtung, Farbton, Bildkalibrierung und Neustart benötigen sie.",
+      "ip_control_unreachable": "Der Fernseher konnte am Port 1516 nicht erreicht werden – dort lauscht nichts. Prüfe zuerst die IP-Fernbedienung: Einstellungen → Alle Einstellungen → Verbindung → Netzwerk → Experteneinstellungen → IP-Fernbedienung (auf einem Frame von 2026 heißt der Punkt „IP-Fernzugriff“). Dort bleibt der Port zu, bis sie an ist, und der Punkt ist erst verfügbar, wenn „Mit dem Mobilgerät einschalten“ im selben Menü an ist. Ist sie an und der Port trotzdem zu, hat dieses Modell höchstwahrscheinlich keinen IP-Control-Server – es ist eine Samsung-Funktion, die bei vielen Fernsehern fehlt, besonders bei älteren. Alles andere in der Integration funktioniert ohne sie; nur die Entitäten für Hintergrundbeleuchtung, Farbton, Bildkalibrierung und Neustart benötigen sie.",
       "ip_control_no_host": "Für diesen Eintrag ist kein Fernseher-Host konfiguriert."
     },
     "abort": {
@@ -564,7 +564,7 @@
     "error": {
       "invalid_tv_list": "Ungültiges Listenformat. Bitte verwende ein gültiges JSON-Format.",
       "ip_control_pair_failed": "Kopplung fehlgeschlagen. Stelle sicher, dass der Fernseher eingeschaltet und im normalen Betrieb (nicht im Art-Modus) ist und die IP-Fernbedienung aktiviert ist, und versuche es erneut.",
-      "ip_control_unreachable": "Der Fernseher konnte am Port 1516 nicht erreicht werden – dort lauscht nichts. Dieses Modell unterstützt höchstwahrscheinlich kein IP Control; der Zustand des Fernsehers und die Einstellung der IP-Fernbedienung sind nicht die Ursache. Nur die Entitäten für Hintergrundbeleuchtung, Farbton, Bildkalibrierung und Neustart hängen davon ab.",
+      "ip_control_unreachable": "Der Fernseher konnte am Port 1516 nicht erreicht werden – dort lauscht nichts. Prüfe, ob die IP-Fernbedienung an ist (Einstellungen → Alle Einstellungen → Verbindung → Netzwerk → Experteneinstellungen; auf einem Frame von 2026 heißt sie „IP-Fernzugriff“ und ist erst verfügbar, wenn „Mit dem Mobilgerät einschalten“ an ist). Ist sie an und der Port trotzdem zu, unterstützt dieses Modell höchstwahrscheinlich kein IP Control. Nur die Entitäten für Hintergrundbeleuchtung, Farbton, Bildkalibrierung und Neustart hängen davon ab.",
       "ip_control_no_host": "Für diesen Fernseher ist keine Host-Adresse konfiguriert.",
       "invalid_rest_app_list": "Gib eindeutige Anzeigenamen und native App-IDs mit Buchstaben, Ziffern, Punkten, Unterstrichen oder Bindestrichen ein.",
       "folder_required": "Gib den zu synchronisierenden Ordner ein.",

@@ -97,7 +97,7 @@
       },
       "reconfigure_ip_pair": {
         "title": "Pair IP Control",
-        "description": "Pairs the TV's IP Control interface.\n\nBefore continuing:\n1. The TV must be ON and in NORMAL viewing — not Art Mode.\n2. Enable IP Remote: Settings → All Settings → Connections → Network → Expert Settings → Enable IP Remote.\n\nAccept the authorization prompt on the TV when it appears. Current status: {status}."
+        "description": "Pairs the TV's IP Control interface.\n\nBefore continuing:\n1. The TV must be ON and in NORMAL viewing — not Art Mode.\n2. Enable IP Remote: Settings → All Settings → Connections → Network → Expert Settings → Enable IP Remote. On a 2026 Frame it is only available once Power On with Mobile is on in the same menu.\n\nAccept the authorization prompt on the TV when it appears. Current status: {status}."
       },
       "reconfigure_st_device": {
         "title": "SmartThings device",
@@ -126,7 +126,7 @@
       "st_device_used": "This SmartThings device is already configured.",
       "not_successful": "Could not connect to the TV. Ensure it's on and allow the connection when prompted.",
       "ip_control_pair_failed": "IP Control pairing failed. Make sure the TV is ON in normal viewing (not Art Mode) and IP Remote is enabled in Settings, then try again.",
-      "ip_control_unreachable": "Could not reach the TV on port 1516. Nothing is listening there: the TV's power state and the IP Remote setting are not the cause. Most likely this model has no IP Control server -- it is a Samsung feature absent from many TVs, and older ones in particular. Everything else in the integration works without it; only the backlight, colour tone, picture calibration and reboot entities need it.",
+      "ip_control_unreachable": "Could not reach the TV on port 1516 -- nothing is listening there. Check IP Remote first: Settings → All Settings → Connection → Network → Expert Settings → IP Remote. On a 2026 Frame the port stays closed until it is on, and the option is only available once Power On with Mobile is on in the same menu. If IP Remote is on and the port is still closed, this model most likely has no IP Control server -- it is a Samsung feature absent from many TVs, and older ones in particular. Everything else in the integration works without it; only the backlight, colour tone, picture calibration and reboot entities need it.",
       "ip_control_no_host": "No TV host is configured for this entry."
     },
     "abort": {
@@ -283,7 +283,7 @@
     "error": {
       "invalid_tv_list": "Invalid list format. Please use valid JSON format.",
       "ip_control_pair_failed": "Pairing failed. Make sure the TV is on and in normal viewing (not Art Mode), and that IP Remote is enabled, then try again.",
-      "ip_control_unreachable": "Could not reach the TV on port 1516 -- nothing is listening there. This model most likely does not support IP Control; the TV's state and the IP Remote setting are not the cause. Only the backlight, colour tone, picture calibration and reboot entities depend on it.",
+      "ip_control_unreachable": "Could not reach the TV on port 1516 -- nothing is listening there. Check that IP Remote is on (Settings → All Settings → Connection → Network → Expert Settings; on a 2026 Frame it is only available once Power On with Mobile is on). If it is on and the port is still closed, this model most likely does not support IP Control. Only the backlight, colour tone, picture calibration and reboot entities depend on it.",
       "ip_control_no_host": "No host address is configured for this TV.",
       "invalid_rest_app_list": "Enter unique display names and native app IDs using letters, digits, dots, underscores or hyphens.",
       "folder_required": "Enter the folder to sync.",

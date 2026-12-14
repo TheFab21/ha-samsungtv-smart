@@ -1080,14 +1080,18 @@ class SamsungTVSmartOAuth2FlowHandler(
                         port = candidate_port
                         break
                     if token is None:
-                        # No port answered: the TV state and the IP Remote
-                        # setting are irrelevant, so telling the user to check
-                        # them sends them chasing the wrong thing. Pairing waits
-                        # 30s for the on-screen prompt, so an instant failure
-                        # never reached it -- the model has no IP Control server.
+                        # No port answered. Pairing waits 30s for the on-screen
+                        # prompt, so an instant failure never reached it: no
+                        # server is listening. The TV state is irrelevant, but
+                        # IP Remote is not on every model: a 2026 Frame
+                        # (GQ55LS03HAUXZG, T-PTMHDEUC-0100-1245.5) refused 1516
+                        # until IP Remote was on, and that option is only
+                        # available once Power On with Mobile is on. With it on and the
+                        # port still closed, the model has no IP Control server.
                         _LOGGER.warning(
                             "IP Control pairing could not reach %s on any known "
-                            "port (%s): %s (the TV may not support IP Control)",
+                            "port (%s): %s (check that IP Remote is on; "
+                            "otherwise the TV may not support IP Control)",
                             host,
                             ", ".join(str(p) for p in IP_CONTROL_PORTS),
                             transport_error,
