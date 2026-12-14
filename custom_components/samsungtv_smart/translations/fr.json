@@ -175,6 +175,7 @@
           "source_list": "Configurer les sources",
           "app_list": "Configurer les applications",
           "channel_list": "Configurer les chaînes",
+          "channel_logo_map": "Configurer les noms de chaînes",
           "sync_ent": "Entités synchronisées",
           "init": "Options de base",
           "adv_opt": "Options avancées",
@@ -202,6 +203,13 @@
         "description": "Définir les chaînes favorites (paires nom : numéro).",
         "data": {
           "channel_list": "Liste des chaînes"
+        }
+      },
+      "channel_logo_map": {
+        "title": "Configurer les noms de chaînes",
+        "description": "Associez les numéros de chaîne du tuner aux noms à afficher. Ces noms sont utilisés quand SmartThings ne fournit pas de nom de chaîne utile, et pour rechercher le logo.",
+        "data": {
+          "channel_logo_map": "Numéro de chaîne et nom"
         }
       },
       "sync_ent": {
@@ -281,6 +289,7 @@
       }
     },
     "error": {
+      "invalid_channel_logo_map": "Saisissez des numéros et des noms de chaîne non vides.",
       "invalid_tv_list": "Format invalide. Veuillez utiliser le format JSON valide.",
       "ip_control_pair_failed": "Échec de l'appairage. Vérifiez que le téléviseur est allumé en visionnage normal (pas en mode Art) et que IP Remote est activé, puis réessayez.",
       "ip_control_unreachable": "Impossible de joindre le téléviseur sur le port 1516 : rien n'écoute à cette adresse. Vérifiez qu'IP Remote est activé (Paramètres → Tous les paramètres → Connexions → Réseau → Paramètres experts ; sur une Frame 2026, il n'est disponible qu'une fois « Allumer avec le mobile » activé). S'il est activé et que le port reste fermé, ce modèle ne prend très probablement pas en charge IP Control. Seules les entités rétroéclairage, tonalité des couleurs, calibration de l'image et redémarrage en dépendent.",

@@ -175,6 +175,7 @@
           "source_list": "Források listájának konfigurálása",
           "app_list": "Alkalmazások listájának konfigurálása",
           "channel_list": "Csatornák listájának konfigurálása",
+          "channel_logo_map": "Csatornanevek hozzárendelése",
           "sync_ent": "Szinkronizált entitások konfigurálása",
           "init": "Alapbeállítások",
           "adv_opt": "Haladó opciók",
@@ -202,6 +203,13 @@
         "description": "Define favorite channels (name: channel_number pairs).",
         "data": {
           "channel_list": "Csatornák listája:"
+        }
+      },
+      "channel_logo_map": {
+        "title": "Csatornanevek hozzárendelése",
+        "description": "Rendeljen megjelenítendő neveket a tuner csatornaszámaihoz. Ezeket a neveket akkor használja, ha a SmartThings nem ad használható csatornanevet, valamint a logó kereséséhez.",
+        "data": {
+          "channel_logo_map": "Csatornaszám és név"
         }
       },
       "sync_ent": {
@@ -281,6 +289,7 @@
       }
     },
     "error": {
+      "invalid_channel_logo_map": "Adjon meg nem üres csatornaszámokat és csatornaneveket.",
       "invalid_tv_list": "Érvénytelen formátum. Kérjük, ellenőrizze a dokumentációt.",
       "ip_control_no_host": "Nincs gazdacím beállítva ehhez a TV-hez.",
       "ip_control_pair_failed": "A párosítás sikertelen. Győződjön meg róla, hogy a TV be van kapcsolva és normál nézetben van (nem Art módban), és hogy az IP Remote engedélyezve van, majd próbálja újra.",

@@ -175,6 +175,7 @@
           "source_list": "Configure Sources",
           "app_list": "Configure Applications",
           "channel_list": "Configure Channels",
+          "channel_logo_map": "Configurar nomes dos canais",
           "sync_ent": "Synchronized Entities",
           "init": "Basic Options",
           "adv_opt": "Advanced Options",
@@ -202,6 +203,13 @@
         "description": "Define favorite channels (name: channel_number pairs).",
         "data": {
           "channel_list": "Channel List"
+        }
+      },
+      "channel_logo_map": {
+        "title": "Configurar nomes dos canais",
+        "description": "Associe os números de canal do sintonizador aos nomes a exibir. Esses nomes são usados quando o SmartThings não fornece um nome de canal útil e para buscar o logotipo.",
+        "data": {
+          "channel_logo_map": "Número do canal e nome"
         }
       },
       "sync_ent": {
@@ -281,6 +289,7 @@
       }
     },
     "error": {
+      "invalid_channel_logo_map": "Informe números e nomes de canal que não estejam vazios.",
       "invalid_tv_list": "Invalid list format. Please use valid JSON format.",
       "ip_control_no_host": "Nenhum endereço de host está configurado para esta TV.",
       "ip_control_pair_failed": "Falha no emparelhamento. Verifique se a TV está ligada e em visualização normal (não no modo Arte) e se o IP Remote está ativado, depois tente novamente.",
