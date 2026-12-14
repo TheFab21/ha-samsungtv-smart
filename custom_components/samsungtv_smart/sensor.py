@@ -32,6 +32,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
@@ -3109,6 +3110,10 @@ class SmartThingsPowerConsumptionSensor(ChangedCoordinatorEntity, SensorEntity):
 IP_CONTROL_READ_TRANSIENT_TOLERANCE = 5
 
 
+# Shortest gap between two refreshes requested outside the poll schedule.
+IP_CONTROL_REQUEST_REFRESH_COOLDOWN = 1.0
+
+
 class IPControlStateCoordinator(DataUpdateCoordinator):
     """Polls getTVStates over IP Control for the read-only state sensors.
 
@@ -3135,6 +3140,16 @@ class IPControlStateCoordinator(DataUpdateCoordinator):
             self._log,
             name=f"IP Control state {entry.title}",
             update_interval=timedelta(seconds=_ip_control_poll_interval(entry)),
+            # The media player asks for a read-back 1 s and 3 s after a
+            # command. HA's default 10 s cooldown would push the second one,
+            # and the read after a second command, back to the end of that
+            # window.
+            request_refresh_debouncer=Debouncer(
+                hass,
+                self._log,
+                cooldown=IP_CONTROL_REQUEST_REFRESH_COOLDOWN,
+                immediate=True,
+            ),
         )
         self._entry = entry
         self._host = host

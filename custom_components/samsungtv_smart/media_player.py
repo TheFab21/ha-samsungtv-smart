@@ -60,6 +60,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import (
+    async_call_later,
     async_track_state_change_event,
     async_track_time_interval,
 )
@@ -421,6 +422,11 @@ SUPPORT_SAMSUNGTV_SMART = (
 ST_API_KEY_UPDATE_INTERVAL = timedelta(minutes=30)
 OAUTH_TOKEN_REFRESH_BUFFER = 300  # Refresh OAuth token 5 minutes before expiration
 SCAN_INTERVAL = timedelta(seconds=5)
+
+# Seconds after a command (source, volume, mute, sound mode) at which the IP
+# Control state is read back, so the result shows without waiting for the
+# next poll. The second read catches a TV that is slower to switch input.
+IP_CONTROL_READBACK_DELAYS = (1.0, 3.0)
 # Phase 2: background poll period for the authoritative Art Mode state via
 # IP Control. Cheap LAN call (~50–100 ms over HTTPS:1516); matches the
 # SmartThings polling cadence so the art mode switch feels just as
@@ -1120,6 +1126,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         self._ip_art_mode_refresh_unsub: Callable[[], None] | None = None
         self._ip_art_mode_initial_task: asyncio.Task | None = None
         self._ip_device_info_refresh_unsub: Callable[[], None] | None = None
+        self._ip_readback_unsubs: list[Callable[[], None]] = []
         self._ip_device_info_initial_task: asyncio.Task | None = None
 
         # upnp initialization
@@ -2240,6 +2247,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         if self._ip_device_info_refresh_unsub is not None:
             self._ip_device_info_refresh_unsub()
             self._ip_device_info_refresh_unsub = None
+        self._cancel_ip_state_readback()
         forget_smartthings_access(self.hass, self._entry_id)
         self._ws.unregister_status_callback()
         await self.hass.async_add_executor_job(self._ws.stop_poll)
@@ -3091,6 +3099,47 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             .get(self._entry_id, {})
             .get(DATA_IP_CONTROL_STATE_COORDINATOR)
         )
+
+    def _cancel_ip_state_readback(self) -> None:
+        """Drop the read-backs still pending from an earlier command."""
+        unsubs = getattr(self, "_ip_readback_unsubs", None)
+        while unsubs:
+            unsubs.pop()()
+
+    @callback
+    def _schedule_ip_state_readback(self) -> None:
+        """Read the IP Control state back shortly after a command.
+
+        The command's effect (input, volume, mute, sound mode) otherwise shows
+        only at the next poll, up to a full IP Control interval later, and the
+        media player recomputes its source at its own next update after that.
+        A burst of commands keeps only the read-backs of the last one. Nothing
+        is scheduled while the TV is off or IP Control is not active.
+        """
+        if getattr(self, "_state", None) != MediaPlayerState.ON:
+            return
+        if getattr(self, "hass", None) is None or not getattr(self, "_entry_id", None):
+            return
+        if self._get_ip_control_client() is None:
+            return
+        if self._get_ip_control_state_coordinator() is None:
+            return
+        self._cancel_ip_state_readback()
+        if not hasattr(self, "_ip_readback_unsubs"):
+            self._ip_readback_unsubs = []
+        for delay in IP_CONTROL_READBACK_DELAYS:
+            self._ip_readback_unsubs.append(
+                async_call_later(self.hass, delay, self._async_ip_state_readback)
+            )
+
+    async def _async_ip_state_readback(self, _now=None) -> None:
+        """Refresh the IP Control state and show the result right away."""
+        coordinator = self._get_ip_control_state_coordinator()
+        if coordinator is None:
+            return
+        await coordinator.async_request_refresh()
+        if self.hass is not None and self.entity_id:
+            self.async_write_ha_state()
 
     def _ip_control_panel_art_cached(self) -> bool | None:
         """Tri-state art state from the cached getTVStates snapshot.
@@ -5156,6 +5205,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             return
         if not await self._async_ip_control_volume_step(up=True):
             await self.async_send_command("KEY_VOLUP")
+        self._schedule_ip_state_readback()
         if self._apply_external_audio_feedback():
             return
         if self.volume_level is not None:
@@ -5167,6 +5217,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             return
         if not await self._async_ip_control_volume_step(up=False):
             await self.async_send_command("KEY_VOLDOWN")
+        self._schedule_ip_state_readback()
         if self._apply_external_audio_feedback():
             return
         if self.volume_level is not None:
@@ -5198,6 +5249,11 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
 
     async def async_mute_volume(self, mute):
         """Set mute state."""
+        await self._async_mute_volume(mute)
+        self._schedule_ip_state_readback()
+
+    async def _async_mute_volume(self, mute):
+        """Set mute state, without the read-back."""
         if self._state != MediaPlayerState.ON:
             return
 
@@ -5244,6 +5300,11 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
 
     async def async_set_volume_level(self, volume):
         """Set the volume level."""
+        await self._async_set_volume_level(volume)
+        self._schedule_ip_state_readback()
+
+    async def _async_set_volume_level(self, volume):
+        """Set the volume level, without the read-back."""
         if self._state != MediaPlayerState.ON:
             return
 
@@ -6040,6 +6101,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
     async def async_select_source(self, source):
         """Select input source."""
         await self._async_select_source(source)
+        self._schedule_ip_state_readback()
 
     async def _async_select_source(self, source, *, assume_on: bool = False):
         """Select input source; ``assume_on`` skips the power-on handling."""
@@ -6262,6 +6324,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         """Select sound mode: the TV's own quick setting first, then SmartThings."""
         if await self._async_local_sound_mode(sound_mode):
             self.async_write_ha_state()
+            self._schedule_ip_state_readback()
             return
         if not self._st:
             raise HomeAssistantError(
@@ -6269,6 +6332,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                 "offer it right now (with a receiver on, only Standard)."
             )
         await self._st.async_set_sound_mode(sound_mode)
+        self._schedule_ip_state_readback()
 
     async def async_select_picture_mode(self, picture_mode):
         """Select picture mode: SmartThings first, WS key when it is needed.
