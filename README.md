@@ -474,6 +474,7 @@ After initial setup, click **Configure** on the integration card to access these
 | **Source list** | Define custom input sources (JSON: `{"HDMI 1": "KEY_HDMI1", ...}`); on supported IP Control TVs, local sources can use values such as `IP_HDMI1`. A list left empty is auto-discovered from SmartThings and then holds `ST_` keys only — see [Which channel a source key uses](#which-channel-a-source-key-uses) |
 | **App list** | Define custom app shortcuts (JSON `{"name": "id"}`). Usually unnecessary — most TVs auto-list their home-screen apps as sources; see [Where the app list comes from](#where-the-app-list-comes-from-and-why-older-tvs-may-show-none) |
 | **Channel list** | Favourite channels (JSON `{"name": "number@source"}`, e.g. `{"Rai 1": "1@TV"}`, or a stream URL). They appear in the source list, and `media_player.play_media` with `media_content_type: channel` accepts either a **number** or one of these **names** (matched ignoring case and spaces, so "RAI1" finds "Rai 1") — which is what voice assistants such as Alexa send. A channel asked for while an app is running switches to the TV tuner first. A channel that cannot be set (unknown name, no tuner source) now fails the action with an error instead of being dropped silently |
+| **Channel name map** | Map TV-reported tuner numbers to display names, e.g. `{"2": "Rai 2"}`. Used for `media_title` and logo lookup only when SmartThings does not provide a useful channel name; does not add selectable favourite channels. |
 | **App load method** | How to load the app list: All, Default, or Disabled |
 | **App launch method** | Standard, Remote, or REST |
 | **Power on method** | How the TV is woken when it is off: **Wake-on-LAN** (default), **SmartThings**, or **IP Control**. This is an explicit choice, not "whatever is available" — pairing IP Control does not make it the wake method. Note that IP Control cannot wake a set that has left the network (port 1516 stops answering when it is off, and the integration then falls back to WOL), so on a Frame that drops off Wi-Fi in standby, **SmartThings** is the reliable option, with WOL next if the magic packet reaches it |
@@ -493,6 +494,27 @@ After initial setup, click **Configure** on the integration card to access these
 | **IP Control poll interval** | How often the local IP Control state is read (5–600 s, default 10). This snapshot carries the input source, picture/sound modes and — on the tuner — the channel number, so it decides how fast those follow a change made with the remote. A change made from Home Assistant (source, volume, mute, sound mode) is read back 1 s and 3 s after the command instead, whatever this interval, and so is a change the TV reports on its quick-settings channel (an input switched with the remote, for instance). Without IP Control (or when its input does not map to the source list), the active input is read from the TV's local quick-settings channel instead, at this same interval. Local LAN calls, no cloud quota: lower is fine on modern panels, raise it if an older TV is slow to answer |
 | **Ping port** | Port used to detect TV presence |
 | **WS name** | Name shown on the TV when pairing (default: `[Home Assistant]`) |
+
+### Channel names and logos without SmartThings
+
+Add mappings under **Configure → Show advanced options → Configure Channel Name
+Map**:
+
+```json
+{
+  "7": "La7",
+  "2": "Rai 2"
+}
+```
+
+When live TV is playing, the integration matches the TV-reported
+`media_channel` number. A mapped name supplies `media_title` and the existing
+Jaruba logo lookup when SmartThings does not provide a useful channel name;
+otherwise SmartThings' name remains preferred. Without SmartThings, this
+requires **IP Control to be paired and enabled**, since it supplies the local
+`media_channel`. Unmapped channels and apps use their normal title/logo
+behavior. This map does not add selectable channel favourites; those remain in
+the separate **Channel list**.
 
 > **IP Control moved.** Pairing and the *Enable IP Control* / *Switch Art Mode over IP Control* toggles are no longer in this Options screen — they now live under **Reconfigure → IP Control** (see [Reconfigure](#reconfigure) below).
 

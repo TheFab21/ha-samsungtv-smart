@@ -148,6 +148,7 @@ from .const import (
     CONF_ART_PORT,
     CONF_AUTH_METHOD,
     CONF_CHANNEL_LIST,
+    CONF_CHANNEL_LOGO_MAP,
     CONF_DUMP_APPS,
     CONF_ENABLE_IP_CONTROL,
     CONF_EXT_POWER_ENTITY,
@@ -4287,6 +4288,19 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         self._attr_media_image_remotely_accessible = remote_access
         self._last_icon_app = self._media_icon_app(new_media_title)
 
+    def _mapped_channel_name(self) -> str | None:
+        """Return the configured name for the current tuner channel."""
+        if not self._is_on_tuner():
+            return None
+        channel = self.media_channel
+        if channel is None:
+            return None
+        channel_logo_map = self._get_option(CONF_CHANNEL_LOGO_MAP, {})
+        if not isinstance(channel_logo_map, dict):
+            return None
+        name = channel_logo_map.get(str(channel).strip())
+        return name.strip() if isinstance(name, str) and name.strip() else None
+
     def _art_mode_media_image(self) -> str | None:
         """Return the local URL of the current artwork, if available.
 
@@ -4322,16 +4336,29 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         if self._running_app == DEFAULT_APP:
             if self._st and self._st.state != STStatus.STATE_OFF:
                 if self._st.source in ["digitalTv", "TV"]:
-                    if self._st.channel_name and self._st.channel_name != "":
-                        if (
-                            self._show_channel_number
-                            and self._st.channel
-                            and self._st.channel != ""
-                        ):
-                            return self._st.channel_name + " (" + self._st.channel + ")"
-                        return self._st.channel_name
-                    if self._st.channel and self._st.channel != "":
-                        return self._st.channel
+                    channel_name = (self._st.channel_name or "").strip()
+                    channel_number = str(self._st.channel or "").strip()
+                    if (
+                        channel_name
+                        and channel_name.casefold()
+                        not in {
+                            "tv",
+                            "digitaltv",
+                        }
+                        and channel_name != channel_number
+                    ):
+                        if self._show_channel_number and channel_number:
+                            return f"{channel_name} ({channel_number})"
+                        return channel_name
+                    if mapped_channel_name := self._mapped_channel_name():
+                        channel_number = str(
+                            self.media_channel or channel_number
+                        ).strip()
+                        if self._show_channel_number and channel_number:
+                            return f"{mapped_channel_name} ({channel_number})"
+                        return mapped_channel_name
+                    if channel_number:
+                        return channel_number
                     return None
 
                 if (run_app := self._st.channel_name) and run_app != "":
@@ -4359,6 +4386,23 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                             # Resolve app ID to human-readable name
                             app_name = self._resolve_app_name(run_app)
                             return app_name or run_app
+
+            source = self._get_source()
+            tuner_source = (
+                self._tuner_source_name()
+                if getattr(self, "_source_list", None)
+                else None
+            )
+            if (
+                isinstance(source, str)
+                and (source.casefold() in TUNER_INPUT_SOURCES or source == tuner_source)
+                and self._is_on_tuner()
+                and (mapped_channel_name := self._mapped_channel_name())
+            ):
+                channel_number = str(self.media_channel or "").strip()
+                if self._show_channel_number and channel_number:
+                    return f"{mapped_channel_name} ({channel_number})"
+                return mapped_channel_name
 
         media_title = self._get_source()
         if media_title and media_title != DEFAULT_APP:
