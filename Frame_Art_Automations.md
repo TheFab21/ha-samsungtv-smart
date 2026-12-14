@@ -104,6 +104,10 @@ useful to compare against the external one.
 A slideshow that picks a random artwork from the **favourites** folder
 (`SAM-*`), the **personal** folder (`MY_*`), both, or a curated selection.
 
+Home Assistant runs it, not the TV, so the interval can be anything: the TV's
+own slideshow accepts only its presets on recent models (3 min, 15 min, 1 h,
+12 h, 1 day, 7 days). Turn the TV's slideshow off while this one runs.
+
 ### Helpers
 
 | Type | Name | Options |
@@ -477,7 +481,10 @@ long-press it in the selection gallery to remove it.
 > (see [RELEASE_NOTES_9.6.0.md](RELEASE_NOTES_9.6.0.md)). That folder is moved
 > on the first start of 9.6.0 and its links then point nowhere. Remove the old
 > `shell_command`, `folder` sensor and `allowlist_external_dirs` entries, and
-> use the version below. Nothing on disk, no shell, no allowlist.
+> use the version below. Nothing on disk, no shell, no allowlist. A slideshow
+> whose **Selection** source still reads that folder sensor's `file_list` keeps
+> showing only what was left in the folder: point it at the new sensor's
+> `content_ids`, as in [Slideshow with a selectable source](#slideshow-with-a-selectable-source).
 
 The selection is a list of content ids, kept in a trigger-based template
 sensor. Home Assistant restores its state and attributes at startup, so the
