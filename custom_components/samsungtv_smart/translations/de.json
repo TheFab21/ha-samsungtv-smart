@@ -456,6 +456,7 @@
           "source_list": "Quellen konfigurieren",
           "app_list": "Anwendungen konfigurieren",
           "channel_list": "Sender konfigurieren",
+          "channel_logo_map": "Sendernamen zuordnen",
           "sync_ent": "Synchronisierte Entitäten",
           "init": "Grundlegende Optionen",
           "adv_opt": "Erweiterte Optionen",
@@ -483,6 +484,13 @@
         "description": "Definiere Lieblingssender (Name-Sendernummer-Paare).",
         "data": {
           "channel_list": "Senderliste"
+        }
+      },
+      "channel_logo_map": {
+        "title": "Sendernamen zuordnen",
+        "description": "Ordnen Sie den Sendernummern des Tuners Anzeigenamen zu. Diese Namen werden verwendet, wenn SmartThings keinen brauchbaren Sendernamen liefert, sowie für die Logosuche.",
+        "data": {
+          "channel_logo_map": "Sendernummer und Name"
         }
       },
       "sync_ent": {
@@ -562,6 +570,7 @@
       }
     },
     "error": {
+      "invalid_channel_logo_map": "Geben Sie nicht leere Sendernummern und Sendernamen ein.",
       "invalid_tv_list": "Ungültiges Listenformat. Bitte verwende ein gültiges JSON-Format.",
       "ip_control_pair_failed": "Kopplung fehlgeschlagen. Stelle sicher, dass der Fernseher eingeschaltet und im normalen Betrieb (nicht im Art-Modus) ist und die IP-Fernbedienung aktiviert ist, und versuche es erneut.",
       "ip_control_unreachable": "Der Fernseher konnte am Port 1516 nicht erreicht werden – dort lauscht nichts. Prüfe, ob die IP-Fernbedienung an ist (Einstellungen → Alle Einstellungen → Verbindung → Netzwerk → Experteneinstellungen; auf einem Frame von 2026 heißt sie „IP-Fernzugriff“ und ist erst verfügbar, wenn „Mit dem Mobilgerät einschalten“ an ist). Ist sie an und der Port trotzdem zu, unterstützt dieses Modell höchstwahrscheinlich kein IP Control. Nur die Entitäten für Hintergrundbeleuchtung, Farbton, Bildkalibrierung und Neustart hängen davon ab.",

@@ -456,6 +456,7 @@
           "source_list": "Bronnen configureren",
           "app_list": "Applicaties configureren",
           "channel_list": "Zenders configureren",
+          "channel_logo_map": "Zendernamen koppelen",
           "sync_ent": "Gesynchroniseerde entiteiten",
           "init": "Basisopties",
           "adv_opt": "Geavanceerde opties",
@@ -483,6 +484,13 @@
         "description": "Definieer favoriete zenders (naam-zendernummer-paren).",
         "data": {
           "channel_list": "Zenderlijst"
+        }
+      },
+      "channel_logo_map": {
+        "title": "Zendernamen koppelen",
+        "description": "Koppel zendernummers van de tuner aan weergavenamen. Deze namen worden gebruikt als SmartThings geen bruikbare zendernaam levert, en om het logo op te zoeken.",
+        "data": {
+          "channel_logo_map": "Zendernummer en naam"
         }
       },
       "sync_ent": {
@@ -562,6 +570,7 @@
       }
     },
     "error": {
+      "invalid_channel_logo_map": "Vul zendernummers en zendernamen in die niet leeg zijn.",
       "invalid_tv_list": "Ongeldig lijstformaat. Gebruik een geldig JSON-formaat.",
       "ip_control_pair_failed": "Koppelen mislukt. Zorg dat de tv aanstaat en in de normale weergave is (niet in de kunstmodus) en dat de IP-afstandsbediening is ingeschakeld, en probeer het opnieuw.",
       "ip_control_unreachable": "Kan de tv niet bereiken op poort 1516 — daar luistert niets. Controleer of de IP-afstandsbediening aan staat (Instellingen → Alle instellingen → Verbinding → Netwerk → Expertinstellingen; op een Frame uit 2026 is die pas beschikbaar als 'Inschakelen met mobiel apparaat' aan staat). Staat die aan en blijft de poort dicht, dan ondersteunt dit model hoogstwaarschijnlijk geen IP Control. Alleen de entiteiten voor achtergrondverlichting, kleurtoon, beeldkalibratie en opnieuw opstarten zijn ervan afhankelijk.",
