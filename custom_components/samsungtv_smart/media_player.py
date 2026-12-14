@@ -8652,9 +8652,9 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             }
             kept = _slideshow_duration_kept(duration_minutes, status.get("value"))
             if kept is not None:
-                # Measured on a Frame 2024: any duration outside 3, 15, 60,
-                # 720, 1440 and 10080 min is answered without an error and
-                # the TV keeps its previous interval.
+                # Measured on a 2023 Frame (QE32LS03C): any duration outside
+                # 3, 15, 60, 720, 1440 and 10080 min is answered without an
+                # error and the TV keeps its previous interval.
                 self._log.warning(
                     "Frame Art: the TV kept its slideshow interval at %s min "
                     "instead of %s min; this Frame only accepts some durations "

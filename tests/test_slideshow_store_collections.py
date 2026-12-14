@@ -196,9 +196,9 @@ if __name__ == "__main__":
 
 
 class RefusedDurationTest(unittest.TestCase):
-    """A Frame 2024 answers a duration it refuses without an error.
+    """A 2023 Frame answers a duration it refuses without an error.
 
-    Measured on a QE32LS03D: 5, 10, 30, 180 and 300 were all answered and
+    Measured on a QE32LS03C: 5, 10, 30, 180 and 300 were all answered and
     the read-back still showed the previous interval; only 3, 15, 60, 720,
     1440 and 10080 were applied. The service said ``success: true``.
     """
