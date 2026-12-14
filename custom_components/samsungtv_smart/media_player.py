@@ -2973,16 +2973,19 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         if not self._source_list:
             return None
         # source_list is {display_name: source_key}, e.g.
-        # {"Home cinéma": "ST_HDMI3"} or {"PlayStation": "IP_HDMI2"}
-        # Check if source_id matches a SmartThings or IP Control source key.
-        source_keys = (f"ST_{source_id}", f"IP_{source_id}")
+        # {"Home cinéma": "ST_HDMI3"}, {"PlayStation": "IP_HDMI2"} or
+        # {"CINEMA 60": "KEY_HDMI3"}: a source switched by remote key (the
+        # cloud-free choice on a Frame) must map back to its name too, or
+        # media_player.source shows the quick-settings reading instead, which
+        # only refreshes at the IP Control interval.
+        source_keys = tuple(f"{prefix}{source_id}" for prefix in ("ST_", "IP_", "KEY_"))
         for display_name, source_key in self._source_list.items():
             if source_key in source_keys:
                 return (display_name, source_key)
-        # Also check for TV variant (dtv, digitalTv -> ST_TV)
+        # Also check for TV variant (dtv, digitalTv -> ST_TV / KEY_TV)
         if source_id.upper() in ["DTV", "DIGITALTV", "TV"]:
             for display_name, source_key in self._source_list.items():
-                if source_key == "ST_TV":
+                if source_key in ("ST_TV", "KEY_TV"):
                     return (display_name, source_key)
         return None
 
