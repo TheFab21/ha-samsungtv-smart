@@ -69,6 +69,12 @@ MAX_REFUSALS = 3
 _OCF_BY_SETTING_ID = {"FilmMaker": "FilmmakerMode"}
 
 
+# Outcomes of SamsungMobileBFF.async_apply_setting.
+SETTING_APPLIED = "applied"
+SETTING_REFUSED = "refused"
+SETTING_UNREPORTED = "unreported"
+
+
 @dataclass(frozen=True)
 class PictureModeLayer:
     """The picture modes the current input offers, as the TV lists them."""
@@ -780,28 +786,42 @@ class SamsungMobileBFF:
         self, layer_id: str, index: int, confirm_timeout: float = 4
     ) -> bool:
         """Select option ``index`` of a quick setting; True once the TV shows it."""
+        result = await self.async_apply_setting(layer_id, index, confirm_timeout)
+        return result == SETTING_APPLIED
+
+    async def async_apply_setting(
+        self, layer_id: str, index: int, confirm_timeout: float = 4
+    ) -> str:
+        """Select option ``index`` of a quick setting and say how it went.
+
+        SETTING_APPLIED once the TV reports the new option, SETTING_REFUSED
+        when it rejects the request (or there is no such option), and
+        SETTING_UNREPORTED when it answers "ok" but reports nothing: a change
+        that raises power use then waits for OK on the TV's screen (2026 Frame
+        Pro AI Mode #404, S95D Game Mode #510).
+        """
         layer = self.layers.get(layer_id)
         if layer is None or not 0 <= index < len(layer.elements):
-            return False
+            return SETTING_REFUSED
         if layer.current == index:
-            return True
+            return SETTING_APPLIED
         answer = await self._request("set.settings.data", layer.elements[index].params)
         if not self._ok(answer):
             _LOGGER.debug("Quick setting %s[%d] refused: %s", layer_id, index, answer)
-            return False
+            return SETTING_REFUSED
         loop = asyncio.get_running_loop()
         deadline = loop.time() + confirm_timeout
         while loop.time() < deadline:
             current = self.layers.get(layer_id)
             if current is not None and current.current == index:
-                return True
+                return SETTING_APPLIED
             await asyncio.sleep(0.1)
         _LOGGER.debug(
             "Quick setting %s[%d] answered ok but the TV did not report it",
             layer_id,
             index,
         )
-        return False
+        return SETTING_UNREPORTED
 
     async def async_launch_source(self, source_id: str) -> bool:
         """Switch to an input; True when the TV accepted it."""
