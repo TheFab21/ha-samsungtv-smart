@@ -2859,6 +2859,25 @@ class SamsungTVAsyncArt:
         """Get auto rotation settings."""
         return await self._send_art_request({"request": "get_auto_rotation_status"})
 
+    def _slideshow_write_accepted(self, request: str, data: Any) -> bool:
+        """Whether the TV accepted a slideshow write.
+
+        A refusal comes back as ``{"event": "error", "error_code": N}``. It
+        was counted as success because it is an answer, so a duration or
+        category the TV rejects (``INVALID_PARAMETER (-7)``) reported success
+        and left the old setting in place without a word above DEBUG.
+        """
+        if data is None:
+            return False
+        if isinstance(data, dict) and data.get("event") == "error":
+            self._log.warning(
+                "Art API: the TV refused %s: %s",
+                request,
+                _describe_art_error(data.get("error_code")),
+            )
+            return False
+        return True
+
     async def set_auto_rotation_status(
         self,
         duration: int = 0,
@@ -2872,7 +2891,7 @@ class SamsungTVAsyncArt:
                 "set_auto_rotation_status", duration, shuffle, category, sub_category
             )
         )
-        return data is not None
+        return self._slideshow_write_accepted("set_auto_rotation_status", data)
 
     async def get_slideshow_status(self) -> dict | None:
         """Get slideshow settings."""
@@ -2891,7 +2910,7 @@ class SamsungTVAsyncArt:
                 "set_slideshow_status", duration, shuffle, category, sub_category
             )
         )
-        return data is not None
+        return self._slideshow_write_accepted("set_slideshow_status", data)
 
     async def detect_slideshow_api(self, timeout: float = 3.0) -> str | None:
         """Detect which slideshow API the TV speaks.
