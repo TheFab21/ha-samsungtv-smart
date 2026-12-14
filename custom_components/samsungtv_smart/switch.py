@@ -710,6 +710,18 @@ class FrameArtModeSwitch(SwitchEntity):
         state = self._hass.states.get(entity_id) if entity_id else None
         return state.attributes.get("art_mode_status") if state else None
 
+    def _art_was_on(self) -> bool:
+        """Return False only when Art Mode is known to be off.
+
+        Either reading saying "on" counts: the switch can lag the media player
+        and the other way round. With neither known (startup), keep applying
+        the exit source as before.
+        """
+        published = self._published_art_mode_status()
+        if self._attr_is_on is True or published == "on":
+            return True
+        return self._attr_is_on is None and published is None
+
     async def _is_tv_on(self) -> bool:
         """Check if TV is currently on OR already in Art Mode.
 
@@ -1087,6 +1099,13 @@ class FrameArtModeSwitch(SwitchEntity):
             self.async_write_ha_state()
             return
 
+        # Only leaving Art Mode applies the art exit source. Measured on a
+        # QE55LS03D, 13 December: an automation turned off every switch of the
+        # TV's device while it was showing HDMI3, Art Mode included. The TV
+        # accepted that redundant OFF, the exit source fired 3 s later and
+        # logged an error against a TV that was already powering off.
+        art_was_on = self._art_was_on()
+
         max_retries = 3
         retry_delay = 2
 
@@ -1117,10 +1136,17 @@ class FrameArtModeSwitch(SwitchEntity):
                         self.async_write_ha_state()
                         self._log.info("Art Mode turned OFF for %s", self._device_name)
                         # Lets the media player switch to the configured art
-                        # exit source, if any.
-                        async_dispatcher_send(
-                            self._hass, f"{SIGNAL_ART_EXITED}_{self._entry.entry_id}"
-                        )
+                        # exit source, if any — only when Art Mode was left.
+                        if art_was_on:
+                            async_dispatcher_send(
+                                self._hass,
+                                f"{SIGNAL_ART_EXITED}_{self._entry.entry_id}",
+                            )
+                        else:
+                            self._log.debug(
+                                "Art Mode was already off: art exit source "
+                                "not applied"
+                            )
 
                         # Keep the optimistic state and let the media_player
                         # state-change listener correct it authoritatively once

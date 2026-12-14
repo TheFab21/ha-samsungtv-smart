@@ -159,6 +159,7 @@ def _switch_methods():
         "_panel_lags_broadcast",
         "_settle_panel_conflict",
         "_broadcast_confirms",
+        "_art_was_on",
     }
     namespace = {
         "asyncio": _Asyncio(),
@@ -343,6 +344,12 @@ class _Switch:
 
     def _get_media_player_entity_id(self):
         return None
+
+    # The media player's published art_mode_status ("on"/"off"/None).
+    published = None
+
+    def _published_art_mode_status(self):
+        return self.published
 
     async def _is_tv_on(self):
         return True
@@ -694,3 +701,46 @@ class PanelLagsBroadcastTest(_Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ArtExitSourceOnlyWhenLeavingArtTest(_Base):
+    """An OFF sent while Art Mode is already off must not apply the exit source.
+
+    13 December, QE55LS03D showing HDMI3: an automation turned off every switch
+    of the TV's device, Art Mode included. The TV accepted the redundant OFF,
+    the exit source fired and logged an error against a TV powering off.
+    """
+
+    async def _off(self, sw):
+        DISPATCHED.clear()
+        await self.toggles(sw, [(0, False, [[("reply", "off", 0.1)]])])
+        return list(DISPATCHED)
+
+    async def test_known_off_does_not_apply_the_exit_source(self):
+        sw = _Switch(_ArtChannel(art_mode=False))
+        sw._attr_is_on = False
+        sw.published = "off"
+        self.assertEqual(await self._off(sw), [])
+        self.assertIn(
+            ("DEBUG", "Art Mode was already off: art exit source not applied"),
+            sw._log.lines,
+        )
+
+    async def test_switch_on_applies_it(self):
+        sw = _Switch(_ArtChannel(art_mode=True))
+        sw._attr_is_on = True
+        sw.published = "off"
+        await self.toggles(sw, [(0, False, [OFF])])
+        self.assertEqual(DISPATCHED[-1:], ["samsungtv_smart_art_exited_e"])
+
+    async def test_media_player_on_applies_it_despite_a_lagging_switch(self):
+        sw = _Switch(_ArtChannel(art_mode=True))
+        sw._attr_is_on = False
+        sw.published = "on"
+        DISPATCHED.clear()
+        await self.toggles(sw, [(0, False, [OFF])])
+        self.assertEqual(DISPATCHED, ["samsungtv_smart_art_exited_e"])
+
+    async def test_unknown_state_keeps_applying_it(self):
+        sw = _Switch(_ArtChannel(art_mode=False))
+        self.assertEqual(await self._off(sw), ["samsungtv_smart_art_exited_e"])
