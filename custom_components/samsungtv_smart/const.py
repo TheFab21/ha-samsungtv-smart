@@ -241,7 +241,6 @@ DEFAULT_REST_APP_LIST: dict[str, str] = {}
 CONF_REST_APP_POLL_INTERVAL = "rest_app_poll_interval"
 DEFAULT_REST_APP_POLL_INTERVAL = 30
 CONF_CHANNEL_LIST = "channel_list"
-# Legacy preview option, migrated into CONF_CHANNEL_LIST by OptionsFlowHandler.
 CONF_CHANNEL_LOGO_MAP = "channel_logo_map"
 CONF_DEVICE_MODEL = "device_model"
 CONF_DEVICE_NAME = "device_name"

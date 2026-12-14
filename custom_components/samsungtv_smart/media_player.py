@@ -3,23 +3,20 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
-from datetime import timedelta
-from enum import Enum
 import logging
 import math
 import os
 import re
-from socket import error as socketError
 import time
+from collections.abc import Callable
+from datetime import timedelta
+from enum import Enum
+from socket import error as socketError
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlparse
 
-from aiohttp import ClientConnectionError, ClientResponseError, ClientSession
 import voluptuous as vol
-from wakeonlan import send_magic_packet
-from websocket import WebSocketTimeoutException
-
+from aiohttp import ClientConnectionError, ClientResponseError, ClientSession
 from homeassistant.components import media_source
 from homeassistant.components.media_player import (
     ATTR_MEDIA_ENQUEUE,
@@ -52,9 +49,8 @@ from homeassistant.const import (
 from homeassistant.core import DOMAIN as HA_DOMAIN
 from homeassistant.core import HomeAssistant, SupportsResponse, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import config_entry_oauth2_flow
+from homeassistant.helpers import config_entry_oauth2_flow, entity_platform
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers import entity_platform
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -69,6 +65,8 @@ from homeassistant.helpers.storage import STORAGE_DIR
 from homeassistant.util import Throttle
 from homeassistant.util import dt as dt_util
 from homeassistant.util.async_ import run_callback_threadsafe
+from wakeonlan import send_magic_packet
+from websocket import WebSocketTimeoutException
 
 from . import (
     async_get_smartthings_api_key,
@@ -148,6 +146,7 @@ from .const import (
     CONF_ART_PORT,
     CONF_AUTH_METHOD,
     CONF_CHANNEL_LIST,
+    CONF_CHANNEL_LOGO_MAP,
     CONF_DUMP_APPS,
     CONF_ENABLE_IP_CONTROL,
     CONF_EXT_POWER_ENTITY,
@@ -933,8 +932,6 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
     _local_app_replaced: str | None = None
     # The app whose icon the media image shows (see _media_icon_app).
     _last_icon_app: str | None = None
-    # The title used for the current media-image lookup.
-    _last_logo_lookup_title: str | None = None
     _ip_art_power_off_at: float | None = None
     _ip_input_source_supported: bool | None = None
     _ip_input_source_context: tuple | None = None
@@ -4235,8 +4232,6 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             self._attr_media_image_remotely_accessible = False
             return
 
-        logo_lookup_title = self._channel_logo_name() or new_media_title
-
         new_logo_option = LogoOption(
             self._get_option(CONF_LOGO_OPTION, self._logo_option.value)
         )
@@ -4257,7 +4252,6 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                 and self._attr_media_title
                 and new_media_title == self._attr_media_title
                 and self._media_icon_app(new_media_title) == self._last_icon_app
-                and logo_lookup_title == self._last_logo_lookup_title
             ):
                 return
 
@@ -4267,11 +4261,11 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             # by the Frame Art coordinator to its private current.jpg (art_files).
             media_image_url = self._art_mode_media_image()
         elif (
-            media_image_url := await self._local_media_image(logo_lookup_title)
+            media_image_url := await self._local_media_image(new_media_title)
         ) is None and (
             media_image_url := await self._tv_app_icon_url(new_media_title)
         ) is None:
-            media_image_url = await self._logo.async_find_match(logo_lookup_title)
+            media_image_url = await self._logo.async_find_match(new_media_title)
             remote_access = media_image_url is not None
 
         # In Art Mode this runs every update to catch a new artwork; log only
@@ -4291,26 +4285,19 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         self._attr_media_image_url = media_image_url
         self._attr_media_image_remotely_accessible = remote_access
         self._last_icon_app = self._media_icon_app(new_media_title)
-        self._last_logo_lookup_title = logo_lookup_title
 
-    def _channel_logo_name(self) -> str | None:
-        """Find the channel-list name matching the current tuner channel."""
+    def _mapped_channel_name(self) -> str | None:
+        """Return the configured name for the current tuner channel."""
         if not self._is_on_tuner():
             return None
         channel = self.media_channel
         if channel is None:
             return None
-        channel_list = self._channel_list
-        if not isinstance(channel_list, dict):
+        channel_logo_map = self._get_option(CONF_CHANNEL_LOGO_MAP, {})
+        if not isinstance(channel_logo_map, dict):
             return None
-        channel_number = str(channel).strip()
-        for name, channel_source in channel_list.items():
-            if not isinstance(channel_source, str):
-                continue
-            configured_number = channel_source.split("@", 1)[0].strip()
-            if configured_number and configured_number == channel_number:
-                return str(name).strip() or None
-        return None
+        name = channel_logo_map.get(str(channel).strip())
+        return name.strip() if isinstance(name, str) and name.strip() else None
 
     def _art_mode_media_image(self) -> str | None:
         """Return the local URL of the current artwork, if available.
@@ -4345,18 +4332,30 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             return self._rest_app_name
 
         if self._running_app == DEFAULT_APP:
+            mapped_channel_name = self._mapped_channel_name()
+            mapped_channel_number = str(self.media_channel or "").strip()
             if self._st and self._st.state != STStatus.STATE_OFF:
                 if self._st.source in ["digitalTv", "TV"]:
-                    if self._st.channel_name and self._st.channel_name != "":
+                    channel_name = (self._st.channel_name or "").strip()
+                    channel_number = str(
+                        self._st.channel or mapped_channel_number
+                    ).strip()
+                    if channel_name and channel_name.casefold() not in {
+                        "tv",
+                        "digitaltv",
+                    } and channel_name != channel_number:
                         if (
                             self._show_channel_number
-                            and self._st.channel
-                            and self._st.channel != ""
+                            and channel_number
                         ):
-                            return self._st.channel_name + " (" + self._st.channel + ")"
-                        return self._st.channel_name
-                    if self._st.channel and self._st.channel != "":
-                        return self._st.channel
+                            return f"{channel_name} ({channel_number})"
+                        return channel_name
+                    if mapped_channel_name:
+                        if self._show_channel_number and channel_number:
+                            return f"{mapped_channel_name} ({channel_number})"
+                        return mapped_channel_name
+                    if channel_number:
+                        return channel_number
                     return None
 
                 if (run_app := self._st.channel_name) and run_app != "":
@@ -4384,6 +4383,13 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                             # Resolve app ID to human-readable name
                             app_name = self._resolve_app_name(run_app)
                             return app_name or run_app
+
+            if mapped_channel_name:
+                if self._show_channel_number and mapped_channel_number:
+                    return f"{mapped_channel_name} ({mapped_channel_number})"
+                return mapped_channel_name
+            if self._is_on_tuner() and (channel := self.media_channel):
+                return str(channel)
 
         media_title = self._get_source()
         if media_title and media_title != DEFAULT_APP:

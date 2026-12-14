@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import logging
-from numbers import Number
 import os
 import re
 import socket
-from typing import Any, Dict
 import uuid
+from numbers import Number
+from typing import Any, Dict
 
 import voluptuous as vol
-
 from homeassistant.components.binary_sensor import DOMAIN as BS_DOMAIN
 from homeassistant.components.media_player import DOMAIN as MP_DOMAIN
 from homeassistant.config_entries import (
@@ -1543,19 +1542,7 @@ class OptionsFlowHandler(OptionsFlow):
         }
         self._app_list = self._std_options.get(CONF_APP_LIST)
         self._channel_list = self._std_options.get(CONF_CHANNEL_LIST)
-        if not isinstance(self._channel_list, dict):
-            self._channel_list = {}
-        legacy_logo_map = self._std_options.pop(CONF_CHANNEL_LOGO_MAP, {})
-        if isinstance(legacy_logo_map, dict):
-            for channel, name in legacy_logo_map.items():
-                if (
-                    isinstance(channel, str)
-                    and channel.strip()
-                    and isinstance(name, str)
-                    and name.strip()
-                    and name.strip() not in self._channel_list
-                ):
-                    self._channel_list[name.strip()] = f"{channel.strip()}@TV"
+        self._channel_logo_map = self._std_options.get(CONF_CHANNEL_LOGO_MAP, {})
         self._source_list = self._std_options.get(CONF_SOURCE_LIST)
         api_key = config_entry.data.get(CONF_API_KEY)
         st_dev = config_entry.data.get(CONF_DEVICE_ID)
@@ -1573,6 +1560,7 @@ class OptionsFlowHandler(OptionsFlow):
                 entry_data[key] = int(value)
         entry_data[CONF_APP_LIST] = self._app_list or {}
         entry_data[CONF_CHANNEL_LIST] = self._channel_list or {}
+        entry_data[CONF_CHANNEL_LOGO_MAP] = self._channel_logo_map or {}
         entry_data[CONF_SOURCE_LIST] = self._source_list or {}
 
         return self.async_create_entry(title="", data=entry_data)
@@ -1693,6 +1681,7 @@ class OptionsFlowHandler(OptionsFlow):
                 "source_list",
                 "app_list",
                 "channel_list",
+                "channel_logo_map",
                 "sync_ent",
                 "init",
                 "adv_opt",
@@ -1994,6 +1983,29 @@ class OptionsFlowHandler(OptionsFlow):
             step_id="channel_list", data_schema=data_schema, errors=errors
         )
 
+    async def async_step_channel_logo_map(self, user_input=None) -> ConfigFlowResult:
+        """Configure channel numbers to names for media titles and logos."""
+        errors: dict[str, str] | None = None
+        if user_input is not None:
+            channel_logo_map = _validate_channel_logo_map(
+                user_input.get(CONF_CHANNEL_LOGO_MAP, {})
+            )
+            if channel_logo_map is not None:
+                self._channel_logo_map = channel_logo_map
+                return await self.async_step_menu()
+            errors = {CONF_BASE: "invalid_channel_logo_map"}
+
+        data_schema = vol.Schema(
+            {
+                vol.Optional(
+                    CONF_CHANNEL_LOGO_MAP, default=self._channel_logo_map
+                ): ObjectSelector()
+            }
+        )
+        return self.async_show_form(
+            step_id="channel_logo_map", data_schema=data_schema, errors=errors
+        )
+
     async def async_step_sync_ent(self, user_input=None) -> ConfigFlowResult:
         """Handle syncronized entity flow."""
         if user_input is not None:
@@ -2279,6 +2291,23 @@ def _validate_tv_list(input_list: dict[str, Any]) -> dict[str, str] | None:
             return None
         valid_list[name_val] = id_val
     return valid_list
+
+
+def _validate_channel_logo_map(value: Any) -> dict[str, str] | None:
+    """Validate channel-number to channel-name mappings."""
+    if not isinstance(value, dict):
+        return None
+
+    channel_logo_map = {}
+    for channel, name in value.items():
+        if not isinstance(channel, str) or not isinstance(name, str):
+            return None
+        channel = channel.strip()
+        name = name.strip()
+        if not channel or not name or channel in channel_logo_map:
+            return None
+        channel_logo_map[channel] = name
+    return channel_logo_map
 
 
 def _dict_to_select(opt_dict: dict) -> SelectSelectorConfig:

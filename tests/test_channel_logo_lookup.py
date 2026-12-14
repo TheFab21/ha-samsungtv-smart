@@ -1,4 +1,4 @@
-"""Tests for tuner-channel logo lookup through the channel list."""
+"""Tests for mapped tuner channel names and logo lookup."""
 
 import sys
 from types import ModuleType, SimpleNamespace
@@ -13,6 +13,7 @@ if "pysmartthings" not in sys.modules:
 
 from homeassistant.components.media_player import MediaPlayerState  # noqa: E402
 
+from custom_components.samsungtv_smart.api.smartthings import STStatus  # noqa: E402
 from custom_components.samsungtv_smart.config_flow import OptionsFlowHandler  # noqa: E402
 from custom_components.samsungtv_smart.const import (  # noqa: E402
     CONF_CHANNEL_LOGO_MAP,
@@ -24,18 +25,24 @@ from custom_components.samsungtv_smart.media_player import (  # noqa: E402
 )
 
 
-def _device(channel, logo_results, channel_list=None):
+def _device(channel, logo_results, channel_map=None):
     """Create a media player with only the state used by its logo update."""
     device = object.__new__(SamsungTVDevice)
-    device._get_option = lambda key, default=None: default
-    device._get_new_media_title = lambda: "TV"
+    device._get_option = lambda key, default=None: (
+        channel_map if key == CONF_CHANNEL_LOGO_MAP else default
+    )
     device._get_ip_control_channel = lambda: channel
     device._state = MediaPlayerState.ON
     device._st = None
     device._running_app = DEFAULT_APP
     device._rest_app_id = None
+    device._source = "TV"
+    device._source_list = {}
     device._app_list = {}
-    device._channel_list = channel_list or {}
+    device._app_list_st = {}
+    device._show_channel_number = False
+    device._art_mode_is_on = lambda: False
+    device._get_source = lambda: "TV"
     device._logo_option = LOGO_OPTION_DEFAULT
     device._logo = SimpleNamespace(
         check_requested=lambda: False,
@@ -46,7 +53,6 @@ def _device(channel, logo_results, channel_list=None):
     device._attr_media_image_url = None
     device._attr_media_image_remotely_accessible = False
     device._last_icon_app = None
-    device._last_logo_lookup_title = None
     device._media_icon_app = lambda _: None
     device._local_media_image = AsyncMock(return_value=None)
     device._tv_app_icon_url = AsyncMock(return_value=None)
@@ -54,8 +60,8 @@ def _device(channel, logo_results, channel_list=None):
     return device
 
 
-def test_legacy_logo_map_is_migrated_to_the_channel_list():
-    """Convert mappings from the preview feature into standard channel entries."""
+def test_channel_map_remains_separate_from_favourite_channels():
+    """Keep the map independent of the selectable favourite channel list."""
     flow = OptionsFlowHandler(
         SimpleNamespace(
             entry_id="test",
@@ -67,31 +73,27 @@ def test_legacy_logo_map_is_migrated_to_the_channel_list():
         )
     )
 
-    assert flow._channel_list == {
-        "Existing Name": "3@TV",
-        "Rai 2": "2@TV",
-        "La7": "7@TV",
-    }
-    assert CONF_CHANNEL_LOGO_MAP not in flow._std_options
+    assert flow._channel_list == {"Existing Name": "3@TV", "Rai 2": "2@TV"}
+    assert flow._channel_logo_map == {"7": "La7", "2": "Existing Name"}
 
 
 async def test_mapped_channel_name_uses_existing_logo_lookup():
-    """Reverse the existing number@source channel-list values for lookup."""
-    device = _device("7", ["jaruba-la7.png"], {"La7": "7@TV"})
+    """Use a mapped tuner name for both media title and logo lookup."""
+    device = _device("7", ["jaruba-la7.png"], {"7": "La7"})
 
     await device._update_media()
 
     device._logo.async_find_match.assert_awaited_once_with("La7")
     assert device._attr_media_image_url == "jaruba-la7.png"
-    assert device._attr_media_title == "TV"
+    assert device._attr_media_title == "La7"
 
 
-async def test_channel_change_refreshes_logo_while_title_stays_the_same():
-    """Refresh the image when the channel changes but the title remains TV."""
+async def test_channel_change_updates_media_title_and_logo():
+    """A channel change updates the map-derived title and logo."""
     device = _device(
         "7",
         ["jaruba-la7.png", "jaruba-rai2.png"],
-        {"La7": "7@TV", "Rai 2": "2@TV"},
+        {"7": "La7", "2": "Rai 2"},
     )
 
     await device._update_media()
@@ -100,22 +102,24 @@ async def test_channel_change_refreshes_logo_while_title_stays_the_same():
 
     assert device._logo.async_find_match.await_args_list[0].args == ("La7",)
     assert device._logo.async_find_match.await_args_list[1].args == ("Rai 2",)
+    assert device._attr_media_title == "Rai 2"
     assert device._attr_media_image_url == "jaruba-rai2.png"
 
 
 async def test_unmapped_channel_uses_media_title_lookup():
-    """Use the normal title lookup if the channel is not in the channel list."""
-    device = _device("7", ["title-logo.png"], {"La7": "8@TV"})
+    """Use the channel number for normal lookup when the map has no match."""
+    device = _device("7", ["title-logo.png"], {"8": "La8"})
 
     await device._update_media()
 
-    device._logo.async_find_match.assert_awaited_once_with("TV")
+    device._logo.async_find_match.assert_awaited_once_with("7")
+    assert device._attr_media_title == "7"
     assert device._attr_media_image_url == "title-logo.png"
 
 
 async def test_running_app_logo_takes_precedence_over_stale_tuner_channel():
     """Do not show a mapped tuner logo while an app is running."""
-    device = _device("7", ["prime-video-logo.png"], {"La7": "7@TV"})
+    device = _device("7", ["prime-video-logo.png"], {"7": "La7"})
     device._running_app = "Prime Video"
     device._get_new_media_title = lambda: "Prime Video"
 
@@ -123,3 +127,50 @@ async def test_running_app_logo_takes_precedence_over_stale_tuner_channel():
 
     device._logo.async_find_match.assert_awaited_once_with("Prime Video")
     assert device._attr_media_image_url == "prime-video-logo.png"
+
+
+def test_use_smartthings_channel_name_before_mapping():
+    """Prefer a useful SmartThings channel name over the configured map."""
+    device = _device("7", [], {"7": "La7"})
+    device._st = SimpleNamespace(
+        state=STStatus.STATE_ON,
+        source="TV",
+        channel="7",
+        channel_name="Telequattro",
+    )
+
+    assert device._get_new_media_title() == "Telequattro"
+
+
+def test_map_replaces_generic_smartthings_channel_name():
+    """Use the map when SmartThings only reports the generic TV title."""
+    device = _device("7", [], {"7": "La7"})
+    device._st = SimpleNamespace(
+        state=STStatus.STATE_ON,
+        source="digitalTv",
+        channel="7",
+        channel_name="TV",
+    )
+
+    assert device._get_new_media_title() == "La7"
+
+
+def test_show_channel_number_with_mapped_name_without_smartthings():
+    """Keep the channel-number display option working for mapped titles."""
+    device = _device("7", [], {"7": "La7"})
+    device._show_channel_number = True
+
+    assert device._get_new_media_title() == "La7 (7)"
+
+
+def test_unmapped_generic_smartthings_channel_keeps_channel_number():
+    """Retain the reported channel number when there is no mapping."""
+    device = _device("7", [], {})
+    device._st = SimpleNamespace(
+        state=STStatus.STATE_ON,
+        source="TV",
+        channel="7",
+        channel_name="TV",
+    )
+
+    assert device._get_new_media_title() == "7"
