@@ -302,17 +302,6 @@
           "use_ha_name_for_ws": "Home-Assistant-Standortnamen für WebSocket verwenden"
         }
       },
-      "manual": {
-        "title": "Manuelle Konfiguration",
-        "description": "Gib die IP-Adresse deines Fernsehers und deine SmartThings-Zugangsdaten ein.\n\nUm ein persönliches Zugriffstoken zu erstellen, besuche [SmartThings-Tokens]({st_tokens_url})",
-        "data": {
-          "host": "IP-Adresse des Fernsehers",
-          "name": "Gerätename",
-          "use_ha_name_for_ws": "Home-Assistant-Standortnamen für WebSocket verwenden",
-          "api_key": "Persönliches SmartThings-Zugriffstoken (PAT)",
-          "st_entry_unique_id": "Oder SmartThings-Integrationstoken verwenden"
-        }
-      },
       "st_integration": {
         "title": "SmartThings-Integration verwenden",
         "description": "Verwende die Authentifizierung deiner vorhandenen SmartThings-Integration erneut.",
@@ -341,7 +330,7 @@
         "description": "Wähle aus, was für diesen Fernseher geändert werden soll.",
         "menu_options": {
           "reconfigure_connection": "Verbindung (IP-Adresse und Port)",
-          "reconfigure_auth": "Authentifizierung (OAuth2 / PAT / SmartThings)",
+          "reconfigure_auth": "Authentifizierung (OAuth2 / SmartThings / nur lokal)",
           "reconfigure_ip_control": "IP Control (zuverlässiges Ein-/Ausschalten und Kopplung)",
           "reconfigure_st_device": "SmartThings-Gerät (nach einer Reparatur neu verknüpfen)"
         }
@@ -360,10 +349,9 @@
       },
       "reconfigure_auth": {
         "title": "Authentifizierung",
-        "description": "Wähle, wie sich Home Assistant bei diesem Fernseher authentifiziert. Für OAuth2 einfach auswählen und absenden – der Anmeldevorgang startet automatisch (die Felder unten werden ignoriert). Für PAT füge ein persönliches SmartThings-Zugriffstoken ein. Für die SmartThings-Integration wähle einen vorhandenen Eintrag.",
+        "description": "Wähle, wie sich Home Assistant bei diesem Fernseher authentifiziert. Für OAuth2 einfach auswählen und absenden – der Anmeldevorgang startet automatisch. Für die SmartThings-Integration wähle unten zusätzlich einen vorhandenen Eintrag. Beide SmartThings-Methoden erfordern ein kostenpflichtiges SmartThings-API-Abo für dein Samsung-Konto; ohne Abo wähle No SmartThings (local only).",
         "data": {
           "auth_method": "Authentifizierungsmethode",
-          "api_key": "Persönliches SmartThings-Zugriffstoken (PAT)",
           "st_entry_unique_id": "SmartThings-Integration"
         }
       },
@@ -400,8 +388,8 @@
     },
     "error": {
       "invalid_host": "Verbindung zum Fernseher nicht möglich. Überprüfe die IP-Adresse und stelle sicher, dass der Fernseher eingeschaltet ist.",
-      "only_key_or_st": "Bitte gib entweder ein persönliches Zugriffstoken an ODER wähle eine SmartThings-Integration, nicht beides.",
       "st_api_key_fail": "Der API-Schlüssel konnte nicht aus der SmartThings-Integration abgerufen werden.",
+      "st_entry_required": "Wähle die zu verwendende SmartThings-Integration.",
       "wrong_api_key": "Das SmartThings-Token ist ungültig. Bitte überprüfe es und versuche es erneut.",
       "st_device_not_found": "Kein Samsung-Fernseher mit dieser SmartThings-Geräte-ID gefunden.",
       "st_device_used": "Dieses SmartThings-Gerät ist bereits konfiguriert.",
@@ -600,6 +588,10 @@
     "legacy_art_folder_watcher": {
       "title": "Folder Watcher auf dem alten Frame-Art-Ordner",
       "description": "Diese Folder-Watcher-Einträge überwachen noch den alten Frame-Art-Ordner in `www`, der nicht mehr verwendet wird: **{watchers}**.\n\nSeit 9.6.0 liegen die Frame-Art-Bilder nicht mehr in `www`, wo Home Assistant sie jedem ohne Anmeldung ausgeliefert hat. Der Ordner eines Folder Watchers lässt sich nach dem Anlegen nicht ändern, daher:\n\n- hat er nur eine Galerie beim Eintreffen von Miniaturen aktualisiert, **lösche ihn**: Die Ordnersensoren der Integration (`…_personal`, `…_store`, `…_other`) folgen dem neuen Ordner von selbst;\n- braucht eine Automatisierung ihn, lösche ihn und lege ihn auf dem neuen Ordner unter `{new_root}` neu an. Füge zuerst `{new_root}` zu `allowlist_external_dirs` in `configuration.yaml` hinzu, sonst lehnt Folder Watcher den Ordner ab.\n\nLege den alten Ordner `www/frame_art` nicht neu an und verlinke ihn nicht mit dem neuen: Deine Fotos wären wieder ohne Anmeldung herunterladbar.\n\nDiese Reparatur verschwindet, sobald kein Folder Watcher mehr den alten Ordner überwacht (geprüft beim Start der Integration)."
+    },
+    "pat_no_longer_supported": {
+      "title": "Persönliches SmartThings-Zugriffstoken für {device_name} nicht mehr unterstützt",
+      "description": "**{device_name}** ist mit einem persönlichen SmartThings-Zugriffstoken (PAT) eingerichtet. Samsung akzeptiert diese Tokens ohne kostenpflichtiges SmartThings-API-Abo nicht mehr, daher verwendet die Integration es nicht mehr: Der Fernseher läuft jetzt nur über seine lokalen Kanäle (WebSocket, IP Control, Schnelleinstellungen).\n\nJede SmartThings-Methode (OAuth2 oder eine Verknüpfung mit der SmartThings-Integration) erfordert jetzt ein kostenpflichtiges SmartThings-API-Abo für dein Samsung-Konto. Ohne Abo:\n\n1. Öffne **Einstellungen → Geräte & Dienste → Samsung TV Smart**, öffne diesen Eintrag, wähle **Neu konfigurieren → Authentifizierung** und dann **No SmartThings (local only)**.\n2. Setze in den Optionen des Eintrags **Einschaltmethode** auf **Wake-on-LAN** oder **IP Control**.\n\nDiese Reparatur verschwindet, sobald der Eintrag kein persönliches Zugriffstoken mehr verwendet."
     }
   },
   "services": {

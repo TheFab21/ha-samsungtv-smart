@@ -302,17 +302,6 @@
           "use_ha_name_for_ws": "Home Assistant-locatienaam gebruiken voor WebSocket"
         }
       },
-      "manual": {
-        "title": "Handmatige configuratie",
-        "description": "Voer het IP-adres van je tv en je SmartThings-inloggegevens in.\n\nGa naar [SmartThings-tokens]({st_tokens_url}) om een persoonlijk toegangstoken te maken",
-        "data": {
-          "host": "IP-adres van tv",
-          "name": "Apparaatnaam",
-          "use_ha_name_for_ws": "Home Assistant-locatienaam gebruiken voor WebSocket",
-          "api_key": "Persoonlijk SmartThings-toegangstoken (PAT)",
-          "st_entry_unique_id": "Of SmartThings-integratietoken gebruiken"
-        }
-      },
       "st_integration": {
         "title": "SmartThings-integratie gebruiken",
         "description": "Hergebruik de authenticatie van je bestaande SmartThings-integratie.",
@@ -341,7 +330,7 @@
         "description": "Kies wat je voor deze tv wilt wijzigen.",
         "menu_options": {
           "reconfigure_connection": "Verbinding (IP-adres en poort)",
-          "reconfigure_auth": "Authenticatie (OAuth2 / PAT / SmartThings)",
+          "reconfigure_auth": "Authenticatie (OAuth2 / SmartThings / alleen lokaal)",
           "reconfigure_ip_control": "IP Control (betrouwbaar aan/uit en koppelen)",
           "reconfigure_st_device": "SmartThings-apparaat (opnieuw koppelen na een reparatie)"
         }
@@ -360,10 +349,9 @@
       },
       "reconfigure_auth": {
         "title": "Authenticatie",
-        "description": "Kies hoe Home Assistant zich bij deze tv authenticeert. Selecteer voor OAuth2 gewoon de optie en verzend — de aanmeldstroom start automatisch (de onderstaande velden worden genegeerd). Plak voor PAT een persoonlijk SmartThings-toegangstoken. Kies voor de SmartThings-integratie een bestaande vermelding.",
+        "description": "Kies hoe Home Assistant zich bij deze tv aanmeldt. Voor OAuth2: selecteer het en verstuur, het aanmelden start automatisch. Voor de SmartThings-integratie kies je hieronder ook een bestaande vermelding. Beide SmartThings-methoden vereisen een betaald SmartThings API-abonnement op je Samsung-account; zonder abonnement kies je No SmartThings (local only).",
         "data": {
           "auth_method": "Authenticatiemethode",
-          "api_key": "Persoonlijk SmartThings-toegangstoken (PAT)",
           "st_entry_unique_id": "SmartThings-integratie"
         }
       },
@@ -400,8 +388,8 @@
     },
     "error": {
       "invalid_host": "Kan geen verbinding maken met de tv. Controleer het IP-adres en zorg dat de tv aanstaat.",
-      "only_key_or_st": "Geef een persoonlijk toegangstoken op OF selecteer een SmartThings-integratie, niet beide.",
       "st_api_key_fail": "Kan de API-sleutel niet ophalen uit de SmartThings-integratie.",
+      "st_entry_required": "Kies de SmartThings-integratie die je wilt gebruiken.",
       "wrong_api_key": "Het SmartThings-token is ongeldig. Controleer het en probeer het opnieuw.",
       "st_device_not_found": "Geen Samsung-tv gevonden met deze SmartThings-apparaat-id.",
       "st_device_used": "Dit SmartThings-apparaat is al geconfigureerd.",
@@ -600,6 +588,10 @@
     "legacy_art_folder_watcher": {
       "title": "Folder Watcher op de oude Frame Art-map",
       "description": "Deze Folder Watcher-items bewaken nog de oude Frame Art-map in `www`, die niet meer wordt gebruikt: **{watchers}**.\n\nSinds 9.6.0 staan de Frame Art-afbeeldingen niet meer in `www`, waar Home Assistant ze zonder inloggen aan iedereen aanbood. De map van een Folder Watcher kan na het aanmaken niet worden gewijzigd, dus:\n\n- als hij alleen een galerij vernieuwde bij nieuwe miniaturen, **verwijder hem**: de mapsensoren van de integratie (`…_personal`, `…_store`, `…_other`) volgen de nieuwe map vanzelf;\n- als een automatisering hem nodig heeft, verwijder hem en voeg hem opnieuw toe op de nieuwe map, onder `{new_root}`. Voeg eerst `{new_root}` toe aan `allowlist_external_dirs` in `configuration.yaml`, anders weigert Folder Watcher de map.\n\nMaak de oude map `www/frame_art` niet opnieuw aan en koppel hem niet aan de nieuwe: je foto's zouden weer zonder inloggen te downloaden zijn.\n\nDeze melding verdwijnt zodra geen Folder Watcher de oude map nog bewaakt (gecontroleerd bij het starten van de integratie)."
+    },
+    "pat_no_longer_supported": {
+      "title": "Persoonlijk SmartThings-toegangstoken niet langer ondersteund voor {device_name}",
+      "description": "**{device_name}** is ingesteld met een persoonlijk SmartThings-toegangstoken (PAT). Samsung accepteert deze tokens niet meer zonder betaald SmartThings API-abonnement, dus de integratie gebruikt het niet meer: de tv werkt nu alleen via zijn lokale kanalen (WebSocket, IP Control, snelinstellingen).\n\nElke SmartThings-methode (OAuth2, of een koppeling met de SmartThings-integratie) vereist nu een betaald SmartThings API-abonnement op je Samsung-account. Zonder abonnement:\n\n1. Ga naar **Instellingen → Apparaten & diensten → Samsung TV Smart**, open deze vermelding, kies **Opnieuw configureren → Authenticatie** en dan **No SmartThings (local only)**.\n2. Zet in de opties van de vermelding **Inschakelmethode** op **Wake-on-LAN** of **IP Control**.\n\nDeze reparatie verdwijnt zodra de vermelding geen persoonlijk toegangstoken meer gebruikt."
     }
   },
   "services": {

@@ -5,7 +5,7 @@ integration), so a new user believed a SmartThings token was required, though
 the PAT field was optional and the integration runs on its local channels.
 SmartThings' API now needs a paid plan. "Local only" existed on reconfigure
 alone (#258); it is now the first choice, and the default unless OAuth is set
-up. A blank PAT form is stored as local only too.
+up. The Personal Access Token is no longer offered at all (December 2026).
 """
 
 from types import SimpleNamespace
@@ -69,7 +69,7 @@ async def test_the_first_screen_offers_local_only_first_and_by_default(hass, tv)
     values, default = _choices(result)
     assert values[0] == AUTH_METHOD_NONE
     assert default == AUTH_METHOD_NONE
-    assert AUTH_METHOD_PAT in values  # still available
+    assert AUTH_METHOD_PAT not in values  # no longer offered
 
 
 async def test_oauth_stays_the_default_when_it_is_set_up(hass, tv):
@@ -122,34 +122,14 @@ async def test_a_failed_connection_shows_the_local_form_again(hass, tv):
     assert result["errors"] == {"base": "not_successful"}
 
 
-async def test_a_blank_pat_form_is_stored_as_local_only(hass, tv):
+async def test_a_pat_can_no_longer_be_picked(hass, tv):
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"auth_method": AUTH_METHOD_PAT}
-    )
-    assert result["step_id"] == "manual"
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_HOST: "tv.local", CONF_NAME: "Chambre"}
-    )
-    assert result["type"] is data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"][CONF_AUTH_METHOD] == AUTH_METHOD_NONE
-    assert CONF_API_KEY not in result["data"]
-
-
-async def test_a_failed_pat_form_shows_the_pat_form_again(hass, tv):
-    tv["result"] = "not_successful"
-    result = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": config_entries.SOURCE_USER}
-    )
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"auth_method": AUTH_METHOD_PAT}
-    )
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_HOST: "tv.local", CONF_NAME: "Chambre"}
-    )
-    assert result["step_id"] == "manual"
+    with pytest.raises(data_entry_flow.InvalidData):
+        await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"auth_method": AUTH_METHOD_PAT}
+        )
 
 
 def test_every_translation_with_the_user_step_has_the_local_step():

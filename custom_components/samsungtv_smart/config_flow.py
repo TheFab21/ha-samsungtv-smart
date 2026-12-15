@@ -57,6 +57,8 @@ from . import (
     get_device_info,
     get_smartthings_api_key,
     get_smartthings_entries,
+    has_refreshable_oauth_token,
+    is_pat_entry,
     is_valid_ha_version,
     update_shared_oauth_token,
 )
@@ -72,7 +74,6 @@ from .const import (
     ATTR_DEVICE_OS,
     AUTH_METHOD_NONE,
     AUTH_METHOD_OAUTH,
-    AUTH_METHOD_PAT,
     AUTH_METHOD_ST_ENTRY,
     CONF_APP_LAUNCH_METHOD,
     CONF_APP_LIST,
@@ -270,7 +271,9 @@ class SamsungTVSmartOAuth2FlowHandler(
         self._token = None
         self._ping_port = None
         self._error: str | None = None
-        self._auth_method = AUTH_METHOD_PAT
+        self._auth_method = AUTH_METHOD_NONE
+        # Reconfigure → Connection keeps the stored authentication untouched.
+        self._keep_auth = False
         # True while on the local-only form, so an error shows it again.
         self._local_form = False
         self._oauth_data: dict | None = None
@@ -388,15 +391,6 @@ class SamsungTVSmartOAuth2FlowHandler(
             _LOGGER.warning("SmartThings token validation error: %s", ex)
             return False
 
-    @callback
-    def _get_api_key(self) -> str | None:
-        """Get api key in configured entries if available."""
-        for entry in self._async_current_entries():
-            if CONF_API_KEY in entry.data:
-                if not entry.data.get(CONF_ST_ENTRY_UNIQUE_ID):
-                    return entry.data[CONF_API_KEY]
-        return None
-
     async def _async_oauth_available(self) -> bool:
         """Check if OAuth credentials are configured."""
         try:
@@ -428,7 +422,9 @@ class SamsungTVSmartOAuth2FlowHandler(
         st_entries = get_smartthings_entries(self.hass)
 
         if user_input is not None:
-            self._auth_method = user_input.get(CONF_AUTH_METHOD_SELECT, AUTH_METHOD_PAT)
+            self._auth_method = user_input.get(
+                CONF_AUTH_METHOD_SELECT, AUTH_METHOD_NONE
+            )
 
             if self._auth_method == AUTH_METHOD_OAUTH:
                 if not oauth_available:
@@ -441,21 +437,19 @@ class SamsungTVSmartOAuth2FlowHandler(
                     return self.async_abort(reason="no_smartthings_integration")
                 return await self.async_step_st_integration()
 
-            elif self._auth_method == AUTH_METHOD_NONE:
+            else:
                 return await self.async_step_local()
-
-            else:  # PAT
-                return await self.async_step_manual()
 
         # Build auth method options. Local only comes first: SmartThings is
         # optional (WebSocket, IP Control and the quick-settings channel work
         # without it) and its API now needs a paid plan, yet the first screen
         # only offered SmartThings methods, so a new user believed a PAT was
         # required. Local only was offered on reconfigure alone (#258).
+        # Personal Access Tokens are no longer offered: Samsung deactivated API
+        # keys of accounts without a paid SmartThings API plan (December 2026).
         auth_options = {AUTH_METHOD_NONE: "🏠 Local only (no SmartThings)"}
         if oauth_available:
             auth_options[AUTH_METHOD_OAUTH] = "🔐 SmartThings OAuth2"
-        auth_options[AUTH_METHOD_PAT] = "🔑 SmartThings Personal Access Token (PAT)"
         if st_entries:
             auth_options[AUTH_METHOD_ST_ENTRY] = "🔗 Use SmartThings Integration"
 
@@ -587,68 +581,6 @@ class SamsungTVSmartOAuth2FlowHandler(
         result = await self._try_connect()
         return await self._manage_result(result, True)
 
-    async def async_step_manual(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Handle manual configuration with PAT."""
-        if not self._user_data:
-            if api_key := self._get_api_key():
-                self._user_data = {CONF_API_KEY: api_key}
-
-        if user_input is None:
-            return self._show_manual_form()
-
-        self._user_data = user_input
-        ip_address = await self.hass.async_add_executor_job(
-            _get_ip, user_input[CONF_HOST]
-        )
-        if not ip_address:
-            return self._show_manual_form(errors="invalid_host")
-
-        self._async_abort_entries_match({CONF_HOST: ip_address})
-
-        self._host = ip_address
-        self._name = user_input[CONF_NAME]
-        api_key = user_input.get(CONF_API_KEY)
-        st_entry_unique_id = user_input.get(CONF_ST_ENTRY_UNIQUE_ID)
-
-        if api_key and st_entry_unique_id:
-            return self._show_manual_form(errors="only_key_or_st")
-
-        self._st_entry_unique_id = None
-        if st_entry_unique_id:
-            if not (api_key := get_smartthings_api_key(self.hass, st_entry_unique_id)):
-                return self._show_manual_form(errors="st_api_key_fail")
-            self._st_entry_unique_id = st_entry_unique_id
-
-        self._api_key = api_key
-        if st_entry_unique_id:
-            self._auth_method = AUTH_METHOD_ST_ENTRY
-        else:
-            # A PAT form left blank is a local-only entry, and is stored as one.
-            self._auth_method = AUTH_METHOD_PAT if api_key else AUTH_METHOD_NONE
-
-        use_ha_name = user_input.get(CONF_USE_HA_NAME, False)
-        if use_ha_name:
-            ha_conf = self.hass.config
-            if hasattr(ha_conf, "location_name"):
-                self._ws_name = ha_conf.location_name
-        if not self._ws_name:
-            self._ws_name = self._name
-
-        result = RESULT_SUCCESS
-        if self._api_key:
-            result = await self._get_st_deviceid()
-            if result == RESULT_SUCCESS and not self._device_id:
-                if self._st_devices_schema:
-                    return await self.async_step_stdevice()
-                return await self.async_step_stdeviceid()
-
-        if result == RESULT_SUCCESS:
-            result = await self._try_connect()
-
-        return await self._manage_result(result, True)
-
     async def async_step_st_integration(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -706,6 +638,19 @@ class SamsungTVSmartOAuth2FlowHandler(
         return self.async_show_form(
             step_id="st_integration",
             data_schema=self._get_st_integration_schema(st_entries),
+        )
+
+    @callback
+    def _show_st_integration_form(self) -> ConfigFlowResult:
+        """Show the SmartThings integration form again, with the last error."""
+        base_err = self._error
+        self._error = None
+        return self.async_show_form(
+            step_id="st_integration",
+            data_schema=self._get_st_integration_schema(
+                get_smartthings_entries(self.hass) or {}
+            ),
+            errors={CONF_BASE: base_err} if base_err else None,
         )
 
     def _get_st_integration_schema(self, st_entries: dict) -> vol.Schema:
@@ -820,8 +765,12 @@ class SamsungTVSmartOAuth2FlowHandler(
         # touches the connection, so _apply_reconfigure_and_reload must not
         # wipe the stored credentials.
         self._host = ip_address
-        self._api_key = entry.data.get(CONF_API_KEY)
-        self._auth_method = entry.data.get(CONF_AUTH_METHOD, AUTH_METHOD_PAT)
+        self._keep_auth = True
+        # A Personal Access Token is dead (see is_pat_entry): test the
+        # connection locally rather than against SmartThings.
+        self._api_key = (
+            None if is_pat_entry(entry.data) else entry.data.get(CONF_API_KEY)
+        )
         self._st_entry_unique_id = entry.data.get(CONF_ST_ENTRY_UNIQUE_ID)
 
         result = await self._try_connect(
@@ -844,15 +793,15 @@ class SamsungTVSmartOAuth2FlowHandler(
     async def async_step_reconfigure_auth(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Reconfigure authentication (OAuth2, PAT, or SmartThings)."""
+        """Reconfigure authentication (OAuth2, SmartThings integration, or local)."""
         entry = self._get_reconfigure_entry()
 
         if user_input is None:
             return await self._async_show_auth_form()
 
-        method = user_input.get(CONF_AUTH_METHOD_SELECT, AUTH_METHOD_PAT)
+        method = user_input.get(CONF_AUTH_METHOD_SELECT, AUTH_METHOD_NONE)
 
-        if method == AUTH_METHOD_NONE:
+        if method not in (AUTH_METHOD_OAUTH, AUTH_METHOD_ST_ENTRY):
             return self._apply_local_only_and_reload()
 
         if method == AUTH_METHOD_OAUTH:
@@ -863,24 +812,17 @@ class SamsungTVSmartOAuth2FlowHandler(
             self._reauth_entry = entry
             return await self.async_step_pick_implementation()
 
-        api_key = user_input.get(CONF_API_KEY)
+        # SmartThings integration link
         st_entry_unique_id = user_input.get(CONF_ST_ENTRY_UNIQUE_ID)
-        if api_key and st_entry_unique_id:
-            return await self._async_show_auth_form(errors="only_key_or_st")
+        if not st_entry_unique_id:
+            return await self._async_show_auth_form(errors="st_entry_required")
+        if not (api_key := get_smartthings_api_key(self.hass, st_entry_unique_id)):
+            return await self._async_show_auth_form(errors="st_api_key_fail")
 
-        self._st_entry_unique_id = None
-        if method == AUTH_METHOD_ST_ENTRY and st_entry_unique_id:
-            if not (api_key := get_smartthings_api_key(self.hass, st_entry_unique_id)):
-                return await self._async_show_auth_form(errors="st_api_key_fail")
-            self._st_entry_unique_id = st_entry_unique_id
-        else:
-            api_key = api_key or entry.data.get(CONF_API_KEY)
-
+        self._st_entry_unique_id = st_entry_unique_id
         self._host = entry.data[CONF_HOST]
         self._api_key = api_key
-        self._auth_method = (
-            AUTH_METHOD_ST_ENTRY if self._st_entry_unique_id else AUTH_METHOD_PAT
-        )
+        self._auth_method = AUTH_METHOD_ST_ENTRY
 
         if self._api_key and not await self._validate_smartthings_token(self._api_key):
             return await self._async_show_auth_form(errors=RESULT_WRONG_APIKEY)
@@ -903,7 +845,9 @@ class SamsungTVSmartOAuth2FlowHandler(
         and history with it.
         """
         entry = self._get_reconfigure_entry()
-        self._api_key = entry.data.get(CONF_API_KEY)
+        self._api_key = (
+            None if is_pat_entry(entry.data) else entry.data.get(CONF_API_KEY)
+        )
         if not self._api_key and entry.data.get(CONF_AUTH_METHOD) == AUTH_METHOD_OAUTH:
             oauth_token = entry.data.get(CONF_OAUTH_TOKEN)
             if isinstance(oauth_token, dict):
@@ -1158,11 +1102,11 @@ class SamsungTVSmartOAuth2FlowHandler(
     ) -> ConfigFlowResult:
         """Confirm re-authentication."""
         if user_input is not None:
-            auth_method = self._reauth_entry.data.get(CONF_AUTH_METHOD, AUTH_METHOD_PAT)
-            if auth_method == AUTH_METHOD_OAUTH:
+            # Only OAuth entries start a reauth; anything else changes its
+            # authentication through Reconfigure → Authentication.
+            if self._reauth_entry.data.get(CONF_AUTH_METHOD) == AUTH_METHOD_OAUTH:
                 return await self.async_step_pick_implementation()
-            else:
-                return await self.async_step_manual()
+            return self.async_abort(reason="reauth_failed")
 
         return self.async_show_form(step_id="reauth_confirm")
 
@@ -1201,7 +1145,8 @@ class SamsungTVSmartOAuth2FlowHandler(
                     return await self.async_step_host()
                 if self._local_form:
                     return self._show_local_form()
-                return self._show_manual_form()
+                if self._auth_method == AUTH_METHOD_ST_ENTRY:
+                    return self._show_st_integration_form()
             return await self.async_step_user()
 
         if ATTR_DEVICE_ID in self._device_info:
@@ -1235,7 +1180,7 @@ class SamsungTVSmartOAuth2FlowHandler(
         if self._token:
             updates[CONF_TOKEN] = self._token
 
-        if self._api_key:
+        if self._api_key and not self._keep_auth:
             updates[CONF_API_KEY] = self._api_key
             updates[CONF_AUTH_METHOD] = self._auth_method
             if CONF_ST_ENTRY_UNIQUE_ID in entry.data or self._st_entry_unique_id:
@@ -1376,48 +1321,6 @@ class SamsungTVSmartOAuth2FlowHandler(
         )
 
     @callback
-    def _show_manual_form(self, errors: str | None = None) -> ConfigFlowResult:
-        """Show the manual configuration form."""
-        base_err = errors or self._error
-        self._error = None
-
-        data = self._user_data or {}
-        st_entries = get_smartthings_entries(self.hass)
-
-        init_schema = {
-            vol.Required(CONF_HOST, default=data.get(CONF_HOST, "")): str,
-            vol.Required(CONF_NAME, default=data.get(CONF_NAME, "")): str,
-            vol.Optional(
-                CONF_USE_HA_NAME, default=data.get(CONF_USE_HA_NAME, False)
-            ): bool,
-            vol.Optional(
-                CONF_API_KEY,
-                description={"suggested_value": data.get(CONF_API_KEY, "")},
-            ): str,
-        }
-
-        if st_entries:
-            st_unique_id = data.get(CONF_ST_ENTRY_UNIQUE_ID)
-            sugg_val = st_unique_id if st_unique_id in st_entries else None
-            init_schema.update(
-                {
-                    vol.Optional(
-                        CONF_ST_ENTRY_UNIQUE_ID,
-                        description={"suggested_value": sugg_val},
-                    ): SelectSelector(_dict_to_select(st_entries)),
-                }
-            )
-
-        return self.async_show_form(
-            step_id="manual",
-            data_schema=vol.Schema(init_schema),
-            errors={CONF_BASE: base_err} if base_err else None,
-            description_placeholders={
-                "st_tokens_url": "https://account.smartthings.com/tokens",
-            },
-        )
-
-    @callback
     def _show_connection_form(self, errors: str | None = None) -> ConfigFlowResult:
         """Show the connection (IP + port) reconfigure form."""
         base_err = errors or self._error
@@ -1451,22 +1354,23 @@ class SamsungTVSmartOAuth2FlowHandler(
         st_entries = get_smartthings_entries(self.hass)
         oauth_available = await self._async_oauth_available()
 
-        current_auth = data.get(CONF_AUTH_METHOD, AUTH_METHOD_PAT)
+        current_auth = data.get(CONF_AUTH_METHOD)
+        if has_refreshable_oauth_token(entry):
+            current_auth = AUTH_METHOD_OAUTH
 
-        auth_options = {}
-        if oauth_available:
-            auth_options[AUTH_METHOD_OAUTH] = "🔐 OAuth2 (Recommended)"
-        auth_options[AUTH_METHOD_PAT] = "🔑 Personal Access Token (PAT)"
-        if st_entries:
-            auth_options[AUTH_METHOD_ST_ENTRY] = "🔗 Use SmartThings Integration"
         # Let a user who no longer wants the cloud drop SmartThings entirely and
         # run local WebSocket / IP Control only (#258). Picking this strips every
-        # stored credential; the PAT / ST fields below are ignored for it.
-        auth_options[AUTH_METHOD_NONE] = "🚫 No SmartThings (local only)"
+        # stored credential. A Personal Access Token is no longer offered: an
+        # entry still on one defaults to local only.
+        auth_options = {AUTH_METHOD_NONE: "🚫 No SmartThings (local only)"}
+        if oauth_available:
+            auth_options[AUTH_METHOD_OAUTH] = "🔐 SmartThings OAuth2"
+        if st_entries:
+            auth_options[AUTH_METHOD_ST_ENTRY] = "🔗 Use SmartThings Integration"
 
         default_method = current_auth
         if default_method not in auth_options:
-            default_method = AUTH_METHOD_OAUTH if oauth_available else AUTH_METHOD_PAT
+            default_method = AUTH_METHOD_NONE
 
         schema = {
             vol.Required(
@@ -1483,15 +1387,8 @@ class SamsungTVSmartOAuth2FlowHandler(
         }
 
         st_unique_id = data.get(CONF_ST_ENTRY_UNIQUE_ID)
-        use_st_key = st_entries is not None and st_unique_id in st_entries
-
-        sugg_val = data.get(CONF_API_KEY, "") if not use_st_key else ""
-        schema[
-            vol.Optional(CONF_API_KEY, description={"suggested_value": sugg_val})
-        ] = str
-
         if st_entries:
-            sugg_val = st_unique_id if use_st_key else None
+            sugg_val = st_unique_id if st_unique_id in st_entries else None
             schema[
                 vol.Optional(
                     CONF_ST_ENTRY_UNIQUE_ID,
@@ -1545,7 +1442,11 @@ class OptionsFlowHandler(OptionsFlow):
         self._channel_list = self._std_options.get(CONF_CHANNEL_LIST)
         self._channel_logo_map = self._std_options.get(CONF_CHANNEL_LOGO_MAP, {})
         self._source_list = self._std_options.get(CONF_SOURCE_LIST)
-        api_key = config_entry.data.get(CONF_API_KEY)
+        api_key = (
+            None
+            if is_pat_entry(config_entry.data)
+            else config_entry.data.get(CONF_API_KEY)
+        )
         st_dev = config_entry.data.get(CONF_DEVICE_ID)
         self._use_st = api_key and st_dev
 

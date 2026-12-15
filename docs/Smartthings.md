@@ -4,36 +4,23 @@
 
 ### SmartThings authentication
 
-To use SmartThings feature in integration you must provide authentication information. There are 2 way to do this.
+SmartThings is optional: the integration runs on its local channels without it.
+Since 15 December 2026 every SmartThings method needs a **paid SmartThings API
+plan** on your Samsung account. See
+[SmartThings Authentication](../README.md#smartthings-authentication) in the
+main guide for the two supported methods (OAuth2, or a link to the
+[native HA SmartThings integration](https://www.home-assistant.io/integrations/smartthings/)).
 
-#### Method 1: Use native SmartThings integration (suggested)
+**Personal Access Tokens are no longer supported** (since 9.13.0). An entry
+still configured with one runs local only and raises an alert in
+**Settings → Repairs** with the steps to follow: without a plan, choose
+**Reconfigure → Authentication → No SmartThings (local only)** and set *Power On
+Method* to Wake-on-LAN or IP Control.
 
-Configure on your HA instance the [native HA SmartThings integration](https://www.home-assistant.io/integrations/smartthings/). In this way the API key to access to SmartThings will be automatically provided to `Samsung TV Smart` integration and you don't have to do any other steps. Just remenber to select the `SmartThings entry used to provide SmartThings credential` in Samsung TV Smart configuration flow.
-
-
-#### Method 2: Create personal access token (deprecated)
-
-1. Log into the [personal access tokens page](https://account.smartthings.com/tokens) and click '[Generate new token](https://account.smartthings.com/tokens/new)'
-2. Enter a token name (can be whatever you want), for example, 'Home Assistant' and select the following authorized scopes:
-    - Devices (all)
-    - Installed Applications (all)
-    - Scenes (all)
-    - Applications (all)
-    - Locations (all)
-    - Schedules (all)
-
-3. Click 'Generate token'. When the token is displayed, copy and save it somewhere safe (such as your keystore) as you will not be able to retrieve it again.
-
-**Note:** starting from 30 December 2024 generated `personal access token (PAT)` have a duration of 24 hours as explained [here](https://developer.smartthings.com/docs/getting-started/authorization-and-permissions). For this reason use of `PAT` is not recommended because you should manually update your token every 24 hours. In case you can use the integration reconfigure option to update it.<br/>
-
-**Note (v7):** if the integration can no longer refresh its SmartThings token (revoked, expired, or rotated server-side), it raises an alert in **Settings → Repairs** ("SmartThings authentication failed for …") with the steps to re-authenticate. The alert clears automatically once authentication is restored.<br/>
-
-### Configure Home Assistant
-
-Once the SmartThings token has been generated, you need to configure the integration with it in order to make it work as explained in the main guide. If you previously
-configured the [native HA SmartThings integration](https://www.home-assistant.io/integrations/smartthings/), remenber to select the `SmartThings entry used to provide SmartThings credential` during configuration flow.
-
-**Note:** if the integration has been already configured for your TV, you must delete it from the HA web interface and then re-configure it to enable SmartThings integration.<br/>
+If the integration can no longer refresh its OAuth2 token (revoked, expired, or
+rotated server-side), it raises an alert in **Settings → Repairs**
+("SmartThings authentication failed for …") with the steps to re-authenticate.
+The alert clears automatically once authentication is restored.
 
 #### SmartThings Device ID
 
