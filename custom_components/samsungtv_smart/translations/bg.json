@@ -21,17 +21,6 @@
           "use_ha_name_for_ws": "Използване на името на местоположението в Home Assistant за WebSocket"
         }
       },
-      "manual": {
-        "title": "Ръчна настройка",
-        "description": "Въведете IP адреса на телевизора и данните за SmartThings.\n\nЗа да създадете личен токен за достъп (PAT), отворете {st_tokens_url}",
-        "data": {
-          "host": "IP адрес на телевизора",
-          "name": "Име на устройството",
-          "use_ha_name_for_ws": "Използване на името на местоположението в Home Assistant за WebSocket",
-          "api_key": "Личен токен за достъп до SmartThings (PAT)",
-          "st_entry_unique_id": "Или използвайте токена на интеграцията SmartThings"
-        }
-      },
       "st_integration": {
         "title": "Използване на интеграцията SmartThings",
         "description": "Използване на удостоверяването от вече настроената интеграция SmartThings.",
@@ -60,7 +49,7 @@
         "description": "Изберете какво да промените за този телевизор.",
         "menu_options": {
           "reconfigure_connection": "Връзка (IP адрес и порт)",
-          "reconfigure_auth": "Удостоверяване (OAuth2 / PAT / SmartThings)",
+          "reconfigure_auth": "Удостоверяване (OAuth2 / SmartThings / само локално)",
           "reconfigure_ip_control": "IP Control (надеждно включване и сдвояване)",
           "reconfigure_st_device": "Устройство в SmartThings (повторно свързване след ремонт)"
         }
@@ -79,10 +68,9 @@
       },
       "reconfigure_auth": {
         "title": "Удостоверяване",
-        "description": "Изберете как Home Assistant да се удостоверява пред този телевизор. За OAuth2 само го изберете и изпратете – входът започва автоматично (полетата по-долу се пренебрегват). За PAT поставете личен токен за достъп до SmartThings. За интеграцията SmartThings изберете съществуващ запис.",
+        "description": "Изберете как Home Assistant да се удостоверява пред този телевизор. За OAuth2 просто го изберете и потвърдете – влизането започва автоматично. За интеграцията SmartThings изберете и съществуващ запис по-долу. И двата метода на SmartThings изискват платен абонамент за SmartThings API във вашия акаунт в Samsung; без такъв изберете No SmartThings (local only).",
         "data": {
           "auth_method": "Начин на удостоверяване",
-          "api_key": "Личен токен за достъп до SmartThings (PAT)",
           "st_entry_unique_id": "Интеграция SmartThings"
         }
       },
@@ -119,8 +107,8 @@
     },
     "error": {
       "invalid_host": "Няма връзка с телевизора. Проверете IP адреса и дали телевизорът е включен.",
-      "only_key_or_st": "Въведете ИЛИ личен токен за достъп, ИЛИ изберете интеграция SmartThings, но не и двете.",
       "st_api_key_fail": "Не може да бъде получен API ключът от интеграцията SmartThings.",
+      "st_entry_required": "Изберете интеграцията SmartThings, която да се използва.",
       "wrong_api_key": "Токенът за SmartThings е невалиден. Проверете го и опитайте отново.",
       "st_device_not_found": "Не е открит телевизор Samsung с това ID на устройство в SmartThings.",
       "st_device_used": "Това устройство в SmartThings вече е настроено.",
@@ -319,6 +307,10 @@
     "legacy_art_folder_watcher": {
       "title": "Folder Watcher към старата папка Frame Art",
       "description": "Тези записи на Folder Watcher все още следят старата папка Frame Art в `www`, която вече не се използва: **{watchers}**.\n\nОт 9.6.0 изображенията Frame Art вече не са в `www`, откъдето Home Assistant ги предоставяше на всеки без вход. Папката на Folder Watcher не може да се промени след създаването му, затова:\n\n- ако само е опреснявал галерия при нови миниатюри, **изтрийте го**: сензорите за папки на интеграцията (`…_personal`, `…_store`, `…_other`) сами следват новата папка;\n- ако автоматизация се нуждае от него, изтрийте го и го добавете отново за новата папка, под `{new_root}`. Първо добавете `{new_root}` към `allowlist_external_dirs` в `configuration.yaml`, иначе Folder Watcher ще откаже папката.\n\nНе създавайте отново старата папка `www/frame_art` и не я свързвайте с новата: снимките ви отново биха могли да се изтеглят без вход.\n\nТози проблем изчезва, щом никой Folder Watcher вече не следи старата папка (проверява се при стартиране на интеграцията)."
+    },
+    "pat_no_longer_supported": {
+      "title": "Личният токен за достъп до SmartThings вече не се поддържа за {device_name}",
+      "description": "**{device_name}** е настроен с личен токен за достъп до SmartThings (PAT). Samsung вече не приема тези токени без платен абонамент за SmartThings API, затова интеграцията спря да го използва: телевизорът вече работи само чрез локалните си канали (WebSocket, IP Control, бързи настройки).\n\nВсеки метод на SmartThings (OAuth2 или връзка с интеграцията SmartThings) вече изисква платен абонамент за SmartThings API във вашия акаунт в Samsung. Без такъв:\n\n1. Отидете в **Настройки → Устройства и услуги → Samsung TV Smart**, отворете този запис, изберете **Преконфигуриране → Удостоверяване** и след това **No SmartThings (local only)**.\n2. В опциите на записа задайте **Начин на включване** на **Wake-on-LAN** или **IP Control**.\n\nТози проблем изчезва, щом записът вече не използва личен токен за достъп."
     }
   },
   "entity": {

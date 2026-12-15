@@ -99,7 +99,7 @@ you can tune.
 - **IP Control (local JSON-RPC)** — power, input, channel number, absolute volume, picture calibration, speaker output, reboot and expert picture settings without SmartThings; 2019-and-earlier sets on their older port are tried automatically
 - SmartThings integration for enhanced status polling (channel info, picture mode, sound mode…)
 - Background Philips Hue Sync start/stop control on supported Samsung TVs
-- **Three SmartThings authentication methods**: OAuth2, Personal Access Token, or existing ST integration
+- **Two SmartThings authentication methods** (both need a paid SmartThings API plan): OAuth2, or a link to the existing SmartThings integration
 - **Samsung Frame TV Art Mode** — full artwork management via a dedicated async API
 - **Self-healing Art WebSocket** — auto-reconnect + a zombie-channel circuit breaker fix the long-standing "Art Mode turns off randomly, needs a reload" problem
 - **Artwork identification (opt-in)** — reverse image search (Google Vision) confirmed by an LLM (Claude / OpenAI / Gemini) shows the title, artist, date and bio of the art on your Frame, in 5 languages
@@ -169,7 +169,7 @@ This fork is a drop-in replacement for ollo69's integration. Migration is straig
 
 6. **Add each TV** using the badge below or via Settings → Devices & Services → + Add Integration → search **SamsungTV Smart**. Use the **exact same device name** as before — this preserves your entity IDs (e.g. `media_player.living_room_tv`).
 
-7. **Re-enter your SmartThings credentials** when prompted. OAuth2 is recommended for a maintenance-free setup (see [SmartThings Authentication](#smartthings-authentication)).
+7. **Choose how to connect**: **Local only (no SmartThings)** needs no account. SmartThings (OAuth2, or a link to the SmartThings integration) needs a paid SmartThings API plan, and ollo69's Personal Access Token is no longer accepted (see [SmartThings Authentication](#smartthings-authentication)).
 
 8. **Restore your source, app, and channel lists** via Settings → Integrations → SamsungTV Smart → Configure for each TV. The format is identical to ollo69.
 
@@ -179,7 +179,7 @@ This fork is a drop-in replacement for ollo69's integration. Migration is straig
 
 - **Art Mode**: use the dedicated `switch.<tv_name>_art_mode` entity to toggle Art Mode instead of the `set_art_mode` service. The switch is more reliable and works consistently across all Frame TV models, including multi-TV setups.
 - **Picture mode**: a new `select.<tv_name>_picture_mode` entity is available. If you had automations calling `samsungtv_smart.select_picture_mode`, they continue to work.
-- **SmartThings authentication**: OAuth2 is now available and strongly recommended over Personal Access Tokens (PATs expire after 24 hours).
+- **SmartThings authentication**: OAuth2 or a link to the SmartThings integration. Personal Access Tokens are no longer supported (since 9.13.0).
 - **Frame 2024 TVs**: source list and picture mode detection are fixed via REST fallbacks — no manual workarounds needed.
 
 ---
@@ -241,8 +241,9 @@ Or by hand:
 > | **15 December 2026** | Access "may be limited, paused, or discontinued": **active API keys are deactivated** and calls are paused at Samsung's gateway, for the app owner and for anyone the app is shared with. |
 >
 > These dates apply in every country, including where the Developer Plan is not
-> offered yet. A **Personal Access Token is no way around it**: it expires after
-> 24 hours (see [Option 2](#option-2--personal-access-token-pat)). Prices,
+> offered yet. A **Personal Access Token is no way around it**: it expired after
+> 24 hours, and since 9.13.0 the integration no longer accepts one (an entry
+> still on a PAT runs local only and shows a repair, see below). Prices,
 > quotas and availability are Samsung's to change, so check
 > [Samsung's announcement](https://blog.smartthings.com/smartthings-updates/a-new-enhanced-smartthings-api-experience/)
 > and the SmartThings Developer Center rather than trusting this paragraph.
@@ -366,9 +367,7 @@ https://your-ha.example.com/auth/external/callback
 `/auth/external/callback` is the route Home Assistant genuinely serves. Set the
 same URL as your external URL under **Settings → System → Network**. This keeps
 the callback on your own domain, with no third-party hop — it does require your
-instance to be reachable over HTTPS at that address. Failing that, the
-[Personal Access Token](#option-2--personal-access-token-pat) method involves no
-redirect at all.
+instance to be reachable over HTTPS at that address.
 
 **Step 1 — Create a SmartThings OAuth App (one time)**
 
@@ -412,23 +411,14 @@ When adding the integration, select **OAuth2 (Sign in with Samsung)** and follow
 
 ---
 
-#### Option 2 — Personal Access Token (PAT)
-
-> ⚠️ **Not recommended.** SmartThings Personal Access Tokens have a limited lifetime (24 hours). When the token expires, SmartThings features will stop working silently and you will need to manually generate a new token and reconfigure the integration. Consider using **OAuth2** or **SmartThings Integration Link** for a maintenance-free setup.
-
-1. Go to [https://account.smartthings.com/tokens](https://account.smartthings.com/tokens).
-2. Create a new token with at least **Devices** permissions.
-3. Copy the token.
-4. When adding the integration, select **Personal Access Token** and paste it.
-
----
-
-#### Option 3 — SmartThings Integration Link
+#### Option 2 — SmartThings Integration Link
 
 If you already have the native SmartThings integration configured in Home Assistant:
 
-1. When adding the integration, select **Personal Access Token**.
-2. In the dropdown, select your existing SmartThings integration instead of entering a token manually.
+1. When adding the integration, select **Use SmartThings Integration** (offered
+   only when a SmartThings integration is set up).
+2. Pick your SmartThings integration in the dropdown, then enter the TV's IP
+   address and a name.
 
 > 💡 **From Home Assistant 2026.12 this is the easiest way to SmartThings.** The
 > native SmartThings integration now creates your own SmartThings app for you:
@@ -453,9 +443,7 @@ Click the badge above to open the config flow directly, or follow these steps ma
    power, volume, inputs, apps, picture and sound settings and Art Mode. Pick a
    SmartThings method (see above) only if you have a SmartThings API plan and
    want power metering or the ambient light sensor; you can also add it later
-   with **Reconfigure → Authentication**. (Before 9.7.0 this screen listed
-   SmartThings methods only, so it looked as if a PAT were required; leaving
-   the PAT field blank already gave a local-only entry.)
+   with **Reconfigure → Authentication**.
 4. Enter your **TV's IP address** (a static IP or DHCP reservation is strongly recommended).
 5. Follow the on-screen steps. Your TV may prompt you to accept the pairing request — accept it.
 
@@ -484,7 +472,7 @@ After initial setup, click **Configure** on the integration card to access these
 | **Use ST channel info** | Use the channel name and number from SmartThings. Decides whether the polled data is used, not whether SmartThings is called — see the two intervals above |
 | **Use ST status info** | Use the power state from SmartThings alongside local detection. Decides whether the polled data is used, not whether SmartThings is called — see the two intervals above |
 | **Show channel number** | Display channel number alongside channel name |
-| **Use mute check** | Detect mute state via SmartThings |
+| **Use mute state for power detection** | For TVs that reopen their network connection for a while after standby, so the media player flips back on although the screen is black (often 2018 and older models, which report no power state). When an off TV seems to come back on, the integration reads its mute state over UPnP (local) and keeps it off while the TV does not answer or reports muted; the first unmuted answer counts as on. If you power the TV on while it is muted, it shows on once it is unmuted |
 | **Logo option** | Show logos for apps/channels (local or remote) |
 | **Sync turn on/off** | Optional entity to mirror TV power state |
 | **External power entity** | Use an external sensor to determine power state |
@@ -668,7 +656,7 @@ each with its own job:
 | Layer | Transport | Role |
 |---|---|---|
 | **WebSocket** | Local, ports 8001/8002 | Primary control: power, keys, volume, sources, app launching, and Frame Art Mode. |
-| **SmartThings** | Cloud (OAuth2 / PAT) | Status polling (power, input, channel, picture/sound mode) and optional power-on. Read-mostly — not a local command channel. |
+| **SmartThings** | Cloud (OAuth2 / SmartThings integration link) | Status polling (power, input, channel, picture/sound mode) and optional power-on. Read-mostly — not a local command channel. |
 | **IP Control** | Local JSON-RPC, port 1516 | Optional. Reliable power on/off without SmartThings, local source selection on supported TVs, plus optional Art Mode control. Paired and toggled under [Reconfigure](#reconfigure). |
 
 > The three layers are complementary, not alternatives. *App launch method* sits **on top of**
@@ -684,7 +672,7 @@ To change connection or credentials after setup, open **Settings → Devices & S
 | Section | What it changes |
 |---|---|
 | **Connection** | TV IP address and WebSocket port (8001, or 8002 for SSL-only TVs). Use **8001** unless your TV only answers on **8002**. The integration also falls back between the two ports automatically at runtime if a firmware update filters the configured one. |
-| **Authentication** | The auth method (OAuth2 / Personal Access Token / SmartThings link). For OAuth2, selecting it starts the login flow immediately. |
+| **Authentication** | The auth method (OAuth2 / SmartThings link / No SmartThings). For OAuth2, selecting it starts the login flow immediately. An entry still on a Personal Access Token defaults to No SmartThings. |
 | **SmartThings device** | Which SmartThings device this TV points at. Re-select it after the TV gets a **new device id** — see below. |
 | **IP Control** | Pair the local JSON-RPC channel (port 1516 on 2020+ models, 1515 on 2019 and earlier — both are tried) and, once paired, toggle **Enable IP Control** (reliable power on/off without SmartThings) and **Switch Art Mode over IP Control** (art-mode *writes* over JSON-RPC, ⚠️ off by default — see the warning below; Art Mode *detection* reads the TV over IP Control either way). To pair, check *Pair now* with the TV **ON and in normal viewing (not Art Mode)** and accept the on-screen prompt. |
 
@@ -1580,7 +1568,7 @@ pairing / permission popup**, and the log repeats:
 SmartThings authentication succeeds (the TV is discovered and controllable via
 SmartThings), and a manual `curl`/`nc` to ports **8001/8002** returns an
 HTTP 101 handshake — so the ports *look* reachable. Yet the local pairing is
-refused on every authentication method (OAuth2, Integration Link, PAT) and on
+refused on every authentication method (OAuth2, Integration Link, local only) and on
 every TV model/firmware.
 
 **Cause: Home Assistant and the TV are on different subnets / VLANs.** Samsung's

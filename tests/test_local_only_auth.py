@@ -45,7 +45,7 @@ class AuthMethodNoneTest(unittest.TestCase):
 
     def test_the_form_offers_local_only(self):
         self.assertIn(
-            'auth_options[AUTH_METHOD_NONE] = "🚫 No SmartThings (local only)"',
+            'auth_options = {AUTH_METHOD_NONE: "🚫 No SmartThings (local only)"}',
             CONFIG_FLOW,
         )
 
@@ -55,9 +55,11 @@ class AuthMethodNoneTest(unittest.TestCase):
         handler = _block(
             CONFIG_FLOW,
             "        method = user_input.get(CONF_AUTH_METHOD_SELECT",
-            "        api_key = user_input.get(CONF_API_KEY)",
+            "        st_entry_unique_id = user_input.get(CONF_ST_ENTRY_UNIQUE_ID)",
         )
-        none_branch = handler.index("if method == AUTH_METHOD_NONE:")
+        none_branch = handler.index(
+            "if method not in (AUTH_METHOD_OAUTH, AUTH_METHOD_ST_ENTRY):"
+        )
         oauth_branch = handler.index("if method == AUTH_METHOD_OAUTH:")
         self.assertIn(
             "return self._apply_local_only_and_reload()",

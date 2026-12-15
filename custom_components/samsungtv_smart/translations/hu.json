@@ -21,17 +21,6 @@
           "use_ha_name_for_ws": "Use Home Assistant location name for WebSocket"
         }
       },
-      "manual": {
-        "title": "Manual Configuration",
-        "description": "Enter your TV's IP address and SmartThings credentials.\n\nTo create a Personal Access Token, visit {st_tokens_url}",
-        "data": {
-          "host": "TV IP Address",
-          "name": "Device Name",
-          "use_ha_name_for_ws": "Use Home Assistant location name for WebSocket",
-          "api_key": "SmartThings Personal Access Token (PAT)",
-          "st_entry_unique_id": "Or use SmartThings Integration Token"
-        }
-      },
       "st_integration": {
         "title": "Use SmartThings Integration",
         "description": "Reuse the authentication from your existing SmartThings integration.",
@@ -72,7 +61,7 @@
         "description": "Válaszd ki, mit szeretnél módosítani ennél a tévénél.",
         "menu_options": {
           "reconfigure_connection": "Kapcsolat (IP-cím és port)",
-          "reconfigure_auth": "Hitelesítés (OAuth2 / PAT / SmartThings)",
+          "reconfigure_auth": "Hitelesítés (OAuth2 / SmartThings / csak helyi)",
           "reconfigure_ip_control": "IP Control (megbízható ki-/bekapcsolás és párosítás)",
           "reconfigure_st_device": "SmartThings eszköz (újraösszekapcsolás javítás után)"
         }
@@ -87,10 +76,9 @@
       },
       "reconfigure_auth": {
         "title": "Hitelesítés",
-        "description": "Válaszd ki, hogyan hitelesíti magát a Home Assistant ennél a tévénél. OAuth2 esetén csak jelöld ki és küldd be — a bejelentkezési folyamat automatikusan elindul (az alábbi mezőket a rendszer figyelmen kívül hagyja). PAT esetén illeszd be a SmartThings személyes hozzáférési tokent. SmartThings-integráció esetén válassz egy meglévő bejegyzést.",
+        "description": "Válaszd ki, hogyan hitelesítsen a Home Assistant ennél a TV-nél. OAuth2 esetén válaszd ki és küldd el, a bejelentkezés automatikusan elindul. A SmartThings-integrációhoz válassz ki lent egy meglévő bejegyzést is. Mindkét SmartThings-módszerhez fizetős SmartThings API-előfizetés kell a Samsung-fiókodon; enélkül válaszd a No SmartThings (local only) lehetőséget.",
         "data": {
           "auth_method": "Hitelesítési módszer",
-          "api_key": "SmartThings személyes hozzáférési token (PAT)",
           "st_entry_unique_id": "SmartThings-integráció"
         }
       },
@@ -119,8 +107,8 @@
     },
     "error": {
       "invalid_host": "Érvénytelen hoszt.",
-      "only_key_or_st": "Please provide either a Personal Access Token OR select a SmartThings integration, not both.",
       "st_api_key_fail": "Could not retrieve the API key from the SmartThings integration.",
+      "st_entry_required": "Válaszd ki a használni kívánt SmartThings-integrációt.",
       "wrong_api_key": "Hibás SmartThings token.",
       "st_device_not_found": "SmartThings TV eszközazonosító (deviceID) nem található.",
       "st_device_used": "SmartThings TV eszközazonosító (deviceID) már használatban van.",
@@ -319,6 +307,10 @@
     "legacy_art_folder_watcher": {
       "title": "Folder Watcher a régi Frame Art mappán",
       "description": "Ezek a Folder Watcher bejegyzések még a régi, `www` alatti Frame Art mappát figyelik, amely már nincs használatban: **{watchers}**.\n\nA 9.6.0 óta a Frame Art képek nincsenek a `www` mappában, ahonnan a Home Assistant bárkinek bejelentkezés nélkül kiszolgálta őket. Egy Folder Watcher mappája létrehozás után nem módosítható, ezért:\n\n- ha csak egy galériát frissített új bélyegképek érkezésekor, **töröld**: az integráció mappa szenzorai (`…_personal`, `…_store`, `…_other`) maguktól követik az új mappát;\n- ha egy automatizálásnak szüksége van rá, töröld, majd add hozzá újra az új mappára, a `{new_root}` alatt. Előbb add hozzá a `{new_root}` útvonalat az `allowlist_external_dirs` listához a `configuration.yaml`-ban, különben a Folder Watcher elutasítja a mappát.\n\nNe hozd létre újra a régi `www/frame_art` mappát, és ne kösd össze az újjal: a fotóid ismét letölthetők lennének bejelentkezés nélkül.\n\nEz a javítás eltűnik, amint egyetlen Folder Watcher sem figyeli a régi mappát (az integráció indulásakor ellenőrizve)."
+    },
+    "pat_no_longer_supported": {
+      "title": "A SmartThings személyes hozzáférési token már nem támogatott: {device_name}",
+      "description": "A(z) **{device_name}** SmartThings személyes hozzáférési tokennel (PAT) van beállítva. A Samsung fizetős SmartThings API-előfizetés nélkül már nem fogadja el ezeket a tokeneket, ezért az integráció nem használja tovább: a TV most csak a helyi csatornáin működik (WebSocket, IP Control, gyorsbeállítások).\n\nMinden SmartThings-módszerhez (OAuth2 vagy a SmartThings-integrációhoz kapcsolás) fizetős SmartThings API-előfizetés kell a Samsung-fiókodon. Enélkül:\n\n1. Nyisd meg a **Beállítások → Eszközök és szolgáltatások → Samsung TV Smart** oldalt, nyisd meg ezt a bejegyzést, válaszd az **Újrakonfigurálás → Hitelesítés** pontot, majd a **No SmartThings (local only)** lehetőséget.\n2. A bejegyzés beállításaiban állítsd a(z) **A TV bekapcsolásához használt módszer** értékét **Wake-on-LAN** vagy **IP Control** lehetőségre.\n\nEz a javítási tétel eltűnik, amint a bejegyzés már nem használ személyes hozzáférési tokent."
     }
   },
   "entity": {

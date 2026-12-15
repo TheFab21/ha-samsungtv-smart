@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Mapping
 import hashlib
 import json
 import logging
@@ -10,6 +11,7 @@ import os
 from pathlib import Path
 import socket
 import time
+from typing import Any
 from weakref import WeakValueDictionary
 
 from aiohttp import ClientConnectionError, ClientResponseError, ClientSession
@@ -60,6 +62,7 @@ from .const import (
     ATTR_DEVICE_NAME,
     ATTR_DEVICE_OS,
     AUTH_METHOD_OAUTH,
+    AUTH_METHOD_PAT,
     AUTH_METHOD_ST_ENTRY,
     CONF_APP_LIST,
     CONF_ART_IDENTIFY_PERSONAL,
@@ -676,6 +679,54 @@ def has_refreshable_oauth_token(entry: ConfigEntry) -> bool:
     return isinstance(oauth_token, dict) and bool(oauth_token.get("refresh_token"))
 
 
+def is_pat_entry(data: Mapping[str, Any]) -> bool:
+    """Return True if this entry's SmartThings access is a Personal Access Token.
+
+    PATs are no longer supported: Samsung deactivated API keys of accounts
+    without a paid SmartThings API plan on 15 December 2026, and a PAT expired
+    after 24 hours anyway. Such an entry is labeled "pat", or is a legacy entry
+    with an api_key and no auth_method. Entries created through OAuth can also
+    be labeled "pat" (the access token doubles as the API key): they hold an
+    oauth_token and are not PAT entries. An entry linked to the SmartThings
+    integration is not one either.
+    """
+    if not data.get(CONF_API_KEY):
+        return False
+    if data.get(CONF_AUTH_METHOD) not in (None, AUTH_METHOD_PAT):
+        return False
+    if isinstance(data.get(CONF_OAUTH_TOKEN), dict):
+        return False
+    return not data.get(CONF_ST_ENTRY_UNIQUE_ID)
+
+
+@callback
+def _async_check_pat_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Raise (or clear) the Repairs issue for an entry still on a PAT.
+
+    Returns True when the entry is a PAT entry: it then runs local only, its
+    token is not used.
+    """
+    issue_id = f"pat_no_longer_supported_{entry.entry_id}"
+    if not is_pat_entry(entry.data):
+        ir.async_delete_issue(hass, DOMAIN, issue_id)
+        return False
+    _LOGGER.warning(
+        "[%s] The SmartThings Personal Access Token is no longer supported; "
+        "running local only. See Settings > Repairs",
+        entry.title,
+    )
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        issue_id,
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="pat_no_longer_supported",
+        translation_placeholders={"device_name": entry.title},
+    )
+    return True
+
+
 async def async_get_samsungtv_api_key(  # noqa: C901
     hass: HomeAssistant, entry: ConfigEntry
 ) -> str | None:
@@ -852,7 +903,12 @@ async def async_get_samsungtv_api_key(  # noqa: C901
             )
         return entry.data.get(CONF_API_KEY)
 
-    # Method 3: PAT (default/legacy) - also handles old configs without auth_method
+    # A Personal Access Token is no longer used (see is_pat_entry): the
+    # entry runs local only until the user reconfigures its authentication.
+    if is_pat_entry(entry.data):
+        return None
+
+    # Legacy configs without auth_method
     api_key = entry.data.get(CONF_API_KEY)
 
     # Fallback for old configs using ST entry without CONF_AUTH_METHOD set
@@ -868,8 +924,6 @@ async def async_get_samsungtv_api_key(  # noqa: C901
             )
         return entry.data.get(CONF_API_KEY)
 
-    if api_key:
-        _LOGGER.debug("Using PAT token")
     return api_key
 
 
@@ -1371,6 +1425,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     add_conf = None
     config = entry.data.copy()
+    if _async_check_pat_entry(hass, entry):
+        # Run local only: no platform sees the token. The stored entry keeps
+        # it until the user picks another authentication method.
+        config.pop(CONF_API_KEY, None)
     if entry.entry_id in hass.data[DOMAIN]:
         add_conf = hass.data[DOMAIN][entry.entry_id].get(DATA_CFG_YAML, {})
         for attr, value in add_conf.items():
@@ -1454,6 +1512,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     # issue in the UI only hides it; the registry entry itself outlives the
     # entry it refers to and clutters diagnostics indefinitely.
     ir.async_delete_issue(hass, DOMAIN, f"oauth_auth_failed_{entry.entry_id}")
+    ir.async_delete_issue(hass, DOMAIN, f"pat_no_longer_supported_{entry.entry_id}")
 
 
 # Options whose change adds/removes platforms or clients and therefore needs a
