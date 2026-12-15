@@ -1245,6 +1245,13 @@ While the TV is in Art Mode, the folder is checked every *N* minutes (default
 - art whose file has left the folder is deleted from the TV;
 - art someone deleted on the TV is uploaded again.
 
+Each image is sent with **the date the photo was taken** (EXIF), or the file's
+modification time when it has none, so the Frame shows and sorts it by that
+rather than by the day it was synced. Art synced before 9.14.0 keeps the sync
+date: run the service with `redate_existing: true` to re-send it with its photo
+date. That gives each re-sent image a new content id, so selections,
+favourites and automations that refer to the old id lose it.
+
 What was uploaded is remembered in Home Assistant's own storage, not in the
 folder, so a **read-only folder** works (an NFS/SMB share mounted read-only,
 for example). The folder is polled rather than watched, because file-change

@@ -631,7 +631,7 @@ async def async_setup_entry(
     )
     platform.async_register_entity_service(
         SERVICE_ART_FOLDER_SYNC,
-        {},
+        {vol.Optional("redate_existing", default=False): cv.boolean},
         "async_art_folder_sync",
         supports_response=SupportsResponse.OPTIONAL,
     )
@@ -7487,15 +7487,19 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             self._art_folder_sync = wanted
             wanted.async_start()
 
-    async def async_art_folder_sync(self) -> dict:
-        """Run a folder sync pass now (the service); needs folder sync enabled."""
+    async def async_art_folder_sync(self, redate_existing: bool = False) -> dict:
+        """Run a folder sync pass now (the service); needs folder sync enabled.
+
+        ``redate_existing``: also re-send art synced before photo dates were
+        sent, so the TV shows when each photo was taken (new content ids).
+        """
         if self._art_folder_sync is None:
             return {"error": "Folder sync is not enabled in the options"}
         if not await self._ensure_frame_tv_check():
             return {"error": "Frame TV not supported"}
         if not await self._ensure_tv_awake_for_art():
             return {"error": "TV unreachable or could not be turned on"}
-        return await self._art_folder_sync.async_sync()
+        return await self._art_folder_sync.async_sync(redate=redate_existing)
 
     async def async_art_upload_batch(
         self,

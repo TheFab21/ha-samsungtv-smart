@@ -122,7 +122,8 @@ def test_same_portrait_fill_does_nothing():
     assert plan.upload == [] and plan.delete == []
 
 
-def test_undated_art_showing_another_date_is_uploaded_again():
+def test_undated_art_keeps_its_date_by_default():
+    # A re-send gives a new content id: never without being asked.
     plan = plan_sync(
         {"a.jpg": [1.0, 10]},
         {"a.jpg": _rec("MY_F1")},
@@ -130,6 +131,19 @@ def test_undated_art_showing_another_date_is_uploaded_again():
         False,
         tv_dates={"MY_F1": "2026:12:09 19:27:05"},
         dates={"a.jpg": "2025:12:01 19:17:16"},
+    )
+    assert plan.upload == [] and plan.delete == []
+
+
+def test_undated_art_showing_another_date_is_resent_when_asked():
+    plan = plan_sync(
+        {"a.jpg": [1.0, 10]},
+        {"a.jpg": _rec("MY_F1")},
+        {"MY_F1"},
+        False,
+        tv_dates={"MY_F1": "2026:12:09 19:27:05"},
+        dates={"a.jpg": "2025:12:01 19:17:16"},
+        redate=True,
     )
     assert plan.upload == ["a.jpg"] and plan.delete == ["MY_F1"]
 
@@ -142,6 +156,7 @@ def test_undated_art_showing_its_date_is_left_alone():
         False,
         tv_dates={"MY_F1": "2025:12:01 19:17:16"},
         dates={"a.jpg": "2025:12:01 19:17:16"},
+        redate=True,
     )
     assert plan.upload == [] and plan.delete == []
 
@@ -157,6 +172,7 @@ def test_art_sent_with_a_date_is_never_resent_for_it():
         False,
         tv_dates={"MY_F1": "2026:12:09 19:27:05"},
         dates={"a.jpg": "2025:12:01 19:17:16"},
+        redate=True,
     )
     assert plan.upload == []
 
@@ -471,7 +487,7 @@ async def test_pass_sends_and_records_the_photo_date(hass, tmp_path):
     assert sync._synced["a.jpg"]["date"] == "2025:12:01 19:17:16"
 
 
-async def test_pass_resends_undated_art_once(hass, tmp_path):
+async def test_pass_resends_undated_art_only_when_asked(hass, tmp_path):
     _photo(tmp_path / "a.jpg", "2025:12:01 19:17:16")
     _photo(tmp_path / "b.jpg", "2025:12:02 08:00:00")
     api = FakeArtApi()
@@ -483,10 +499,14 @@ async def test_pass_resends_undated_art_once(hass, tmp_path):
         record.pop("date")
     api.dates[sync._synced["a.jpg"]["content_id"]] = "2026:12:09 19:27:05"
 
-    again = await sync.async_sync()
-    assert api.uploaded[-1].endswith("a.jpg") and len(again["uploaded"]) == 1
-    assert sync._synced["a.jpg"]["date"] == "2025:12:01 19:17:16"
+    plain = await sync.async_sync()
+    assert plain["uploaded"] == [] and plain["deleted"] == []
+    assert "date" not in sync._synced["a.jpg"]  # keeps the TV's date
     assert sync._synced["b.jpg"]["date"] == "2025:12:02 08:00:00"
 
-    third = await sync.async_sync()
+    again = await sync.async_sync(redate=True)
+    assert api.uploaded[-1].endswith("a.jpg") and len(again["uploaded"]) == 1
+    assert sync._synced["a.jpg"]["date"] == "2025:12:01 19:17:16"
+
+    third = await sync.async_sync(redate=True)
     assert third["uploaded"] == [] and third["deleted"] == []

@@ -184,6 +184,7 @@ def plan_sync(
     box: tuple[int, int] | None = None,
     tv_dates: dict[str, str] | None = None,
     dates: dict[str, str] | None = None,
+    redate: bool = False,
 ) -> SyncPlan:
     """Work out uploads and deletes. Pure, so it can be tested without a TV.
 
@@ -194,8 +195,11 @@ def plan_sync(
     whose fill would change with them is uploaded again (see
     ``_fill_changed``). ``tv_dates``: the date the TV shows for each content
     id, and ``dates`` the date of each file whose record has none (art sent
-    before dates were): such art is uploaded again once when they differ, so
-    it shows when the photo was taken rather than when it was synced.
+    before dates were). With ``redate`` (asked for in the service), such art
+    is uploaded again once when they differ, so it shows when the photo was
+    taken rather than when it was synced. Never by default: a re-send gives
+    the art a new content id, which breaks selections, favourites and
+    automations that refer to the old one.
     """
     plan = SyncPlan()
     for name, record in synced.items():
@@ -211,7 +215,7 @@ def plan_sync(
         elif (
             _file_changed(record, files[name])
             or _fill_changed(record, portrait_fill, box)
-            or _date_changed(record, name, content_id, tv_dates, dates)
+            or (redate and _date_changed(record, name, content_id, tv_dates, dates))
         ):
             # Changed (or uploaded with another portrait fill): upload the new
             # version, then delete the old one.
@@ -319,10 +323,14 @@ class ArtFolderSync:
         except Exception:  # noqa: BLE001 - keep the timer alive
             _LOGGER.exception("Frame Art: folder sync of %s failed", self._folder)
 
-    async def async_sync(self) -> dict[str, Any]:
-        """Run one sync pass now and return what it did."""
+    async def async_sync(self, redate: bool = False) -> dict[str, Any]:
+        """Run one sync pass now and return what it did.
+
+        ``redate``: also re-send art synced before photo dates were sent, so
+        it shows its photo's date (see ``plan_sync``).
+        """
         async with self._lock:
-            result = await self._async_sync()
+            result = await self._async_sync(redate)
         self.last_result = result
         return result
 
@@ -346,7 +354,7 @@ class ArtFolderSync:
     async def _async_save(self) -> None:
         await self._store.async_save({"folder": self._folder, "files": self._synced})
 
-    async def _async_sync(self) -> dict[str, Any]:
+    async def _async_sync(self, redate: bool = False) -> dict[str, Any]:
         hass, device = self._hass, self._device
         art_api = device._art_api
         files = await hass.async_add_executor_job(scan_folder, self._folder)
@@ -408,12 +416,16 @@ class ArtFolderSync:
                     synced[name]["pixels"] = size
                 dirty = bool(pixels)
         # Art sent before dates were: read each file's date once. Art the TV
-        # already shows with that date just gets it recorded; the rest is
-        # uploaded again (see ``plan_sync``).
+        # already shows with that date just gets it recorded; the rest keeps
+        # the date it has unless the service asks to re-send it (``redate``).
+        # Read once per record: a record that keeps another date is read again
+        # only when asked.
         undated = [
             name
             for name, record in synced.items()
-            if name in files and "date" not in record
+            if name in files
+            and "date" not in record
+            and (redate or "date_checked" not in record)
         ]
         dates: dict[str, str] = {}
         if undated:
@@ -423,9 +435,19 @@ class ArtFolderSync:
             for name, date in dates.items():
                 if tv_dates.get(synced[name].get("content_id", "")) == date:
                     synced[name]["date"] = date
-                    dirty = True
+                else:
+                    synced[name]["date_checked"] = True
+                dirty = True
         plan = plan_sync(
-            files, synced, on_tv, self._delete_all, fill, box, tv_dates, dates
+            files,
+            synced,
+            on_tv,
+            self._delete_all,
+            fill,
+            box,
+            tv_dates,
+            dates,
+            redate,
         )
         for name in plan.forget:
             synced.pop(name, None)
