@@ -7,6 +7,8 @@ delete anything when the folder or the TV's artwork list cannot be read (an
 unmounted share or a TV that did not answer must not look like "empty").
 """
 
+from datetime import datetime
+import os
 import shutil
 import sys
 from types import ModuleType, SimpleNamespace
@@ -27,8 +29,10 @@ if "pysmartthings" not in sys.modules:
     pysmartthings.SmartThings = object
     sys.modules["pysmartthings"] = pysmartthings
 
+from custom_components.samsungtv_smart.api._image_prep import photo_date  # noqa: E402
 from custom_components.samsungtv_smart.art_folder_sync import (  # noqa: E402
     ArtFolderSync,
+    file_date,
     plan_sync,
     scan_folder,
 )
@@ -118,6 +122,61 @@ def test_same_portrait_fill_does_nothing():
     assert plan.upload == [] and plan.delete == []
 
 
+def test_undated_art_keeps_its_date_by_default():
+    # A re-send gives a new content id: never without being asked.
+    plan = plan_sync(
+        {"a.jpg": [1.0, 10]},
+        {"a.jpg": _rec("MY_F1")},
+        {"MY_F1"},
+        False,
+        tv_dates={"MY_F1": "2026:12:09 19:27:05"},
+        dates={"a.jpg": "2025:12:01 19:17:16"},
+    )
+    assert plan.upload == [] and plan.delete == []
+
+
+def test_undated_art_showing_another_date_is_resent_when_asked():
+    plan = plan_sync(
+        {"a.jpg": [1.0, 10]},
+        {"a.jpg": _rec("MY_F1")},
+        {"MY_F1"},
+        False,
+        tv_dates={"MY_F1": "2026:12:09 19:27:05"},
+        dates={"a.jpg": "2025:12:01 19:17:16"},
+        redate=True,
+    )
+    assert plan.upload == ["a.jpg"] and plan.delete == ["MY_F1"]
+
+
+def test_undated_art_showing_its_date_is_left_alone():
+    plan = plan_sync(
+        {"a.jpg": [1.0, 10]},
+        {"a.jpg": _rec("MY_F1")},
+        {"MY_F1"},
+        False,
+        tv_dates={"MY_F1": "2025:12:01 19:17:16"},
+        dates={"a.jpg": "2025:12:01 19:17:16"},
+        redate=True,
+    )
+    assert plan.upload == [] and plan.delete == []
+
+
+def test_art_sent_with_a_date_is_never_resent_for_it():
+    # A TV that shows another date than it was sent must not cause an upload
+    # every pass.
+    record = {**_rec("MY_F1"), "date": "2025:12:01 19:17:16"}
+    plan = plan_sync(
+        {"a.jpg": [1.0, 10]},
+        {"a.jpg": record},
+        {"MY_F1"},
+        False,
+        tv_dates={"MY_F1": "2026:12:09 19:27:05"},
+        dates={"a.jpg": "2025:12:01 19:17:16"},
+        redate=True,
+    )
+    assert plan.upload == []
+
+
 def test_other_art_is_kept_by_default():
     plan = plan_sync(
         {"a.jpg": [1.0, 10]}, {"a.jpg": _rec("MY_F1")}, {"MY_F1", "MY_F9"}, False
@@ -155,6 +214,7 @@ def test_unreadable_folder_is_none_not_empty(tmp_path):
 class FakeArtApi:
     def __init__(self, on_tv=(), answer=True):
         self.on_tv = set(on_tv)
+        self.dates = {}
         self.answer = answer
         self.next_id = 100
         self.uploaded = []
@@ -163,13 +223,21 @@ class FakeArtApi:
     async def available(self, category=None, *, strict=False):
         if not self.answer:
             return None
-        return [{"content_id": c, "category_id": "MY-C0002"} for c in self.on_tv]
+        return [
+            {
+                "content_id": c,
+                "category_id": "MY-C0002",
+                "image_date": self.dates.get(c, ""),
+            }
+            for c in self.on_tv
+        ]
 
     async def upload(self, path, **kwargs):
         self.kwargs = kwargs
         self.next_id += 1
         content_id = f"MY_F{self.next_id}"
         self.on_tv.add(content_id)
+        self.dates[content_id] = kwargs.get("date") or "2026:12:15 12:00:00"
         self.uploaded.append(path)
         return content_id
 
@@ -377,3 +445,68 @@ async def test_empty_folder_from_the_start_deletes_nothing(hass, tmp_path):
     result = await _sync(hass, api, tmp_path, delete="all").async_sync()
     assert "error" in result
     assert api.deleted == [] and api.on_tv == {"MY_F0001"}
+
+
+# --- photo dates ---------------------------------------------------------------
+
+
+def _photo(path, taken=None):
+    exif = Image.Exif()
+    if taken:
+        exif.get_ifd(0x8769)[36867] = taken  # DateTimeOriginal
+    Image.new("RGB", (400, 300), (40, 120, 200)).save(
+        path, format="JPEG", exif=exif.tobytes()
+    )
+
+
+def test_photo_date_reads_when_the_photo_was_taken(tmp_path):
+    _photo(tmp_path / "a.jpg", "2025:12:01 19:17:16")
+    assert photo_date(str(tmp_path / "a.jpg")) == "2025:12:01 19:17:16"
+
+
+def test_photo_date_without_exif_is_none(tmp_path):
+    _photo(tmp_path / "a.jpg")
+    (tmp_path / "b.jpg").write_bytes(b"not an image")
+    assert photo_date(str(tmp_path / "a.jpg")) is None
+    assert photo_date(str(tmp_path / "b.jpg")) is None
+
+
+def test_file_date_falls_back_to_the_modification_time(tmp_path):
+    _photo(tmp_path / "a.jpg")
+    os.utime(tmp_path / "a.jpg", (0, 1_700_000_000))
+    expected = datetime.fromtimestamp(1_700_000_000).strftime("%Y:%m:%d %H:%M:%S")
+    assert file_date(str(tmp_path / "a.jpg"), 1_700_000_000) == expected
+
+
+async def test_pass_sends_and_records_the_photo_date(hass, tmp_path):
+    _photo(tmp_path / "a.jpg", "2025:12:01 19:17:16")
+    api = FakeArtApi()
+    sync = _sync(hass, api, tmp_path)
+    await sync.async_sync()
+    assert api.kwargs["date"] == "2025:12:01 19:17:16"
+    assert sync._synced["a.jpg"]["date"] == "2025:12:01 19:17:16"
+
+
+async def test_pass_resends_undated_art_only_when_asked(hass, tmp_path):
+    _photo(tmp_path / "a.jpg", "2025:12:01 19:17:16")
+    _photo(tmp_path / "b.jpg", "2025:12:02 08:00:00")
+    api = FakeArtApi()
+    sync = _sync(hass, api, tmp_path)
+    await sync.async_sync()
+    # As art synced before dates were: no date recorded, and the TV shows the
+    # sync time for a.jpg but already the right date for b.jpg.
+    for record in sync._synced.values():
+        record.pop("date")
+    api.dates[sync._synced["a.jpg"]["content_id"]] = "2026:12:09 19:27:05"
+
+    plain = await sync.async_sync()
+    assert plain["uploaded"] == [] and plain["deleted"] == []
+    assert "date" not in sync._synced["a.jpg"]  # keeps the TV's date
+    assert sync._synced["b.jpg"]["date"] == "2025:12:02 08:00:00"
+
+    again = await sync.async_sync(redate=True)
+    assert api.uploaded[-1].endswith("a.jpg") and len(again["uploaded"]) == 1
+    assert sync._synced["a.jpg"]["date"] == "2025:12:01 19:17:16"
+
+    third = await sync.async_sync(redate=True)
+    assert third["uploaded"] == [] and third["deleted"] == []

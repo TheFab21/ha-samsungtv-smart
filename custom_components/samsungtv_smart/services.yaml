@@ -264,6 +264,18 @@ art_folder_sync:
   target:
     entity:
       integration: samsungtv_smart
+  fields:
+    redate_existing:
+      name: Re-send older art with photo dates
+      description: >-
+        Also re-send images synced before 9.14.0 whose date on the TV is the
+        sync date, so the TV shows when each photo was taken. Each re-sent
+        image gets a new content id: selections, favourites and automations
+        that use the old id lose it.
+      required: false
+      default: false
+      selector:
+        boolean:
 
 art_delete:
   name: Delete Artwork

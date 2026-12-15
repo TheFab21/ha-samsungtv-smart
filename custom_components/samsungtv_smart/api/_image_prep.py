@@ -19,6 +19,7 @@ executor.
 from __future__ import annotations
 
 import io
+import re
 
 # Panel size assumed when the TV has not reported its resolution yet.
 DEFAULT_PANEL = (3840, 2160)
@@ -140,6 +141,39 @@ def _register_heif() -> None:
         pillow_heif.register_heif_opener()
     except Exception:  # noqa: BLE001 - HEIC just stays unsupported without it
         pass
+
+
+_EXIF_IFD = 0x8769
+_DATE_TAGS = (36867, 36868)  # DateTimeOriginal, DateTimeDigitized (Exif IFD)
+_DATE_TIME = 306  # DateTime (IFD0): when the file was last edited
+_DATE_RE = re.compile(r"^\d{4}:\d{2}:\d{2} \d{2}:\d{2}:\d{2}$")
+
+
+def photo_date(path: str) -> str | None:
+    """When the photo at ``path`` was taken, as the Frame wants it.
+
+    "YYYY:MM:DD HH:MM:SS" from EXIF DateTimeOriginal, falling back to
+    DateTimeDigitized and then DateTime. ``None`` without a usable date.
+    Reads only the header. Blocking: call from the executor.
+    """
+    from PIL import Image  # noqa: PLC0415 - lazy
+
+    _register_heif()
+    try:
+        with Image.open(path) as img:
+            exif = img.getexif()
+            sub = exif.get_ifd(_EXIF_IFD)
+            values = [sub.get(tag) for tag in _DATE_TAGS] + [exif.get(_DATE_TIME)]
+    except Exception:  # noqa: BLE001 - not an image, or no usable EXIF
+        return None
+    for value in values:
+        if isinstance(value, bytes):
+            value = value.decode("ascii", "ignore")
+        if isinstance(value, str):
+            value = value.strip("\x00 ")
+            if _DATE_RE.match(value) and not value.startswith("0000"):
+                return value
+    return None
 
 
 def oriented_size(path: str) -> tuple[int, int] | None:
