@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
 import os
 import random
@@ -35,7 +35,13 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 
-from .api._image_prep import PORTRAIT_FILL_NONE, fill_for, fit_box, oriented_size
+from .api._image_prep import (
+    PORTRAIT_FILL_NONE,
+    fill_for,
+    fit_box,
+    oriented_size,
+    photo_date,
+)
 from .api._upload_sidecar import IMAGE_EXTS
 
 if TYPE_CHECKING:
@@ -92,6 +98,30 @@ def read_pixels(folder: str, names: list[str]) -> dict[str, list[int]]:
     return pixels
 
 
+def file_date(path: str, mtime: float) -> str:
+    """The date the Frame should show for the image at ``path``.
+
+    When the photo was taken (EXIF), else the file's modification time, in the
+    TV's "YYYY:MM:DD HH:MM:SS" form. Without it the TV stamps the upload time,
+    so every synced photo would carry the day it was synced. Blocking: call
+    from the executor.
+    """
+    return photo_date(path) or datetime.fromtimestamp(mtime).strftime(
+        "%Y:%m:%d %H:%M:%S"
+    )
+
+
+def read_dates(
+    folder: str, files: dict[str, list[float | int]], names: list[str]
+) -> dict[str, str]:
+    """``{filename: date}`` (``file_date``) for ``names``. Blocking."""
+    return {
+        name: file_date(os.path.join(folder, name), files[name][0])
+        for name in names
+        if name in files
+    }
+
+
 def _file_changed(record: dict[str, Any], now: list[float | int]) -> bool:
     """True when the file's mtime or size differs from the record's."""
     return [record.get("mtime"), record.get("size")] != list(now)
@@ -117,6 +147,25 @@ def _fill_changed(
     return fill_for(tuple(pixels), box, portrait_fill) != applied
 
 
+def _date_changed(
+    record: dict[str, Any],
+    name: str,
+    content_id: str | None,
+    tv_dates: dict[str, str] | None,
+    dates: dict[str, str] | None,
+) -> bool:
+    """True when art sent without a date shows another date than its file's.
+
+    Only a record without "date" counts: art sent with one is never sent again
+    for its date, even if the TV were to show another, so a TV that ignores
+    the date cannot cause an upload every pass.
+    """
+    if "date" in record or not tv_dates or not dates:
+        return False
+    shown, wanted = tv_dates.get(content_id or ""), dates.get(name)
+    return bool(shown and wanted and shown != wanted)
+
+
 @dataclass
 class SyncPlan:
     """What one sync pass will do."""
@@ -133,6 +182,8 @@ def plan_sync(
     delete_all: bool,
     portrait_fill: str = PORTRAIT_FILL_NONE,
     box: tuple[int, int] | None = None,
+    tv_dates: dict[str, str] | None = None,
+    dates: dict[str, str] | None = None,
 ) -> SyncPlan:
     """Work out uploads and deletes. Pure, so it can be tested without a TV.
 
@@ -141,7 +192,10 @@ def plan_sync(
     content ids currently in My Photos. ``portrait_fill``: the current
     setting, and ``box`` the panel box it is applied to (``fit_box``); art
     whose fill would change with them is uploaded again (see
-    ``_fill_changed``).
+    ``_fill_changed``). ``tv_dates``: the date the TV shows for each content
+    id, and ``dates`` the date of each file whose record has none (art sent
+    before dates were): such art is uploaded again once when they differ, so
+    it shows when the photo was taken rather than when it was synced.
     """
     plan = SyncPlan()
     for name, record in synced.items():
@@ -154,8 +208,10 @@ def plan_sync(
             # Deleted on the TV (or the upload never landed): put it back.
             plan.forget.append(name)
             plan.upload.append(name)
-        elif _file_changed(record, files[name]) or _fill_changed(
-            record, portrait_fill, box
+        elif (
+            _file_changed(record, files[name])
+            or _fill_changed(record, portrait_fill, box)
+            or _date_changed(record, name, content_id, tv_dates, dates)
         ):
             # Changed (or uploaded with another portrait fill): upload the new
             # version, then delete the old one.
@@ -314,13 +370,14 @@ class ArtFolderSync:
         if artwork is None:
             # Never act on a missing answer: it would look like an empty TV.
             return {"error": "The TV did not return its artwork list"}
-        on_tv = {
-            item["content_id"]
+        tv_dates = {
+            item["content_id"]: str(item.get("image_date") or "")
             for item in artwork
             if isinstance(item, dict)
             and item.get("content_id")
             and item.get("category_id", PERSONAL_CATEGORY) == PERSONAL_CATEGORY
         }
+        on_tv = set(tv_dates)
 
         synced = await self._async_load()
         box: tuple[int, int] | None = None
@@ -350,7 +407,26 @@ class ArtFolderSync:
                 for name, size in pixels.items():
                     synced[name]["pixels"] = size
                 dirty = bool(pixels)
-        plan = plan_sync(files, synced, on_tv, self._delete_all, fill, box)
+        # Art sent before dates were: read each file's date once. Art the TV
+        # already shows with that date just gets it recorded; the rest is
+        # uploaded again (see ``plan_sync``).
+        undated = [
+            name
+            for name, record in synced.items()
+            if name in files and "date" not in record
+        ]
+        dates: dict[str, str] = {}
+        if undated:
+            dates = await hass.async_add_executor_job(
+                read_dates, self._folder, files, undated
+            )
+            for name, date in dates.items():
+                if tv_dates.get(synced[name].get("content_id", "")) == date:
+                    synced[name]["date"] = date
+                    dirty = True
+        plan = plan_sync(
+            files, synced, on_tv, self._delete_all, fill, box, tv_dates, dates
+        )
         for name in plan.forget:
             synced.pop(name, None)
 
@@ -364,6 +440,8 @@ class ArtFolderSync:
                 if index:
                     await asyncio.sleep(UPLOAD_THROTTLE)
                 path = os.path.join(self._folder, name)
+                mtime, size = files[name]
+                date = await hass.async_add_executor_job(file_date, path, mtime)
                 content_id = await art_api.upload(
                     path,
                     matte=self._matte,
@@ -371,14 +449,15 @@ class ArtFolderSync:
                     panel=panel,
                     rotation=rotation,
                     portrait_fill=self._portrait_fill,
+                    date=date,
                 )
                 if content_id:
-                    mtime, size = files[name]
                     record: dict[str, Any] = {
                         "content_id": content_id,
                         "mtime": mtime,
                         "size": size,
                         "portrait_fill": self._portrait_fill,
+                        "date": date,
                     }
                     shown = await hass.async_add_executor_job(oriented_size, path)
                     if shown is not None:
