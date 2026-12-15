@@ -472,7 +472,7 @@ After initial setup, click **Configure** on the integration card to access these
 | **Use ST channel info** | Use the channel name and number from SmartThings. Decides whether the polled data is used, not whether SmartThings is called — see the two intervals above |
 | **Use ST status info** | Use the power state from SmartThings alongside local detection. Decides whether the polled data is used, not whether SmartThings is called — see the two intervals above |
 | **Show channel number** | Display channel number alongside channel name |
-| **Use mute check** | Detect mute state via SmartThings |
+| **Use mute state for power detection** | For TVs that reopen their network connection for a while after standby, so the media player flips back on although the screen is black (often 2018 and older models, which report no power state). When an off TV seems to come back on, the integration reads its mute state over UPnP (local) and keeps it off while the TV does not answer or reports muted; the first unmuted answer counts as on. If you power the TV on while it is muted, it shows on once it is unmuted |
 | **Logo option** | Show logos for apps/channels (local or remote) |
 | **Sync turn on/off** | Optional entity to mirror TV power state |
 | **External power entity** | Use an external sensor to determine power state |
