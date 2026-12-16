@@ -597,7 +597,13 @@
   "services": {
     "art_folder_sync": {
       "name": "Art mappa szinkronizálása",
-      "description": "Azonnal lefuttat egy szinkronizálást (be kell kapcsolni a beállításokban). Visszaadja, mit töltött fel és mit törölt (használj válaszváltozót)."
+      "description": "Azonnal lefuttat egy szinkronizálást (be kell kapcsolni a beállításokban). Visszaadja, mit töltött fel és mit törölt (használj válaszváltozót).",
+      "fields": {
+        "redate_existing": {
+          "name": "Régebbi képek újraküldése a fotó dátumával",
+          "description": "A 9.14.0 előtt szinkronizált képeket is újraküldi, amelyeknek a TV-n a szinkronizálás dátuma szerepel, hogy a TV azt mutassa, mikor készült az egyes fotó. Minden újraküldött kép új tartalomazonosítót kap: a régi azonosítót használó válogatások, kedvencek és automatizálások elveszítik."
+        }
+      }
     }
   },
   "selector": {

@@ -597,7 +597,13 @@
   "services": {
     "art_folder_sync": {
       "name": "Art-Ordner synchronisieren",
-      "description": "Führt sofort einen Synchronisierungsdurchlauf aus (die Ordnersynchronisierung muss in den Optionen aktiviert sein). Gibt zurück, was hochgeladen und gelöscht wurde (Antwortvariable verwenden)."
+      "description": "Führt sofort einen Synchronisierungsdurchlauf aus (die Ordnersynchronisierung muss in den Optionen aktiviert sein). Gibt zurück, was hochgeladen und gelöscht wurde (Antwortvariable verwenden).",
+      "fields": {
+        "redate_existing": {
+          "name": "Ältere Bilder mit Aufnahmedatum erneut senden",
+          "description": "Sendet auch Bilder erneut, die vor 9.14.0 synchronisiert wurden und auf dem Fernseher das Synchronisierungsdatum tragen, damit der Fernseher zeigt, wann jedes Foto aufgenommen wurde. Jedes erneut gesendete Bild erhält eine neue Inhalts-ID: Auswahlen, Favoriten und Automationen, die die alte ID verwenden, verlieren es."
+        }
+      }
     }
   },
   "selector": {

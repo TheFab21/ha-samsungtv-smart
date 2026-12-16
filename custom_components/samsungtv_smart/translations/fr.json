@@ -597,7 +597,13 @@
   "services": {
     "art_folder_sync": {
       "name": "Synchroniser le dossier Art",
-      "description": "Lance tout de suite une synchronisation (elle doit être activée dans les options). Renvoie ce qui a été envoyé et supprimé (utilisez une variable de réponse)."
+      "description": "Lance tout de suite une synchronisation (elle doit être activée dans les options). Renvoie ce qui a été envoyé et supprimé (utilisez une variable de réponse).",
+      "fields": {
+        "redate_existing": {
+          "name": "Renvoyer les anciennes images avec la date de la photo",
+          "description": "Renvoie aussi les images synchronisées avant la 9.14.0 dont la date sur la TV est celle de la synchronisation, pour que la TV affiche la date de prise de vue. Chaque image renvoyée reçoit un nouvel identifiant de contenu : les sélections, favoris et automatisations qui utilisent l'ancien identifiant la perdent."
+        }
+      }
     }
   },
   "selector": {

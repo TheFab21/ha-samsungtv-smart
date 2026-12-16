@@ -597,7 +597,13 @@
   "services": {
     "art_folder_sync": {
       "name": "Art-map synchroniseren",
-      "description": "Voert nu een synchronisatieronde uit (mapsynchronisatie moet in de opties aan staan). Geeft terug wat er geüpload en verwijderd is (gebruik een responsvariabele)."
+      "description": "Voert nu een synchronisatieronde uit (mapsynchronisatie moet in de opties aan staan). Geeft terug wat er geüpload en verwijderd is (gebruik een responsvariabele).",
+      "fields": {
+        "redate_existing": {
+          "name": "Oudere afbeeldingen opnieuw verzenden met fotodatum",
+          "description": "Verzendt ook afbeeldingen opnieuw die vóór 9.14.0 zijn gesynchroniseerd en op de tv de synchronisatiedatum hebben, zodat de tv toont wanneer elke foto is genomen. Elke opnieuw verzonden afbeelding krijgt een nieuwe content-ID: selecties, favorieten en automatiseringen die de oude ID gebruiken, verliezen haar."
+        }
+      }
     }
   },
   "selector": {
