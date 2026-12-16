@@ -597,7 +597,13 @@
   "services": {
     "art_folder_sync": {
       "name": "Sincronizza cartella Arte",
-      "description": "Esegue subito una sincronizzazione (deve essere attivata nelle opzioni). Restituisce ciò che è stato caricato ed eliminato (usa una variabile di risposta)."
+      "description": "Esegue subito una sincronizzazione (deve essere attivata nelle opzioni). Restituisce ciò che è stato caricato ed eliminato (usa una variabile di risposta).",
+      "fields": {
+        "redate_existing": {
+          "name": "Invia di nuovo le immagini precedenti con la data della foto",
+          "description": "Invia di nuovo anche le immagini sincronizzate prima della 9.14.0 la cui data sulla TV è quella della sincronizzazione, così la TV mostra quando è stata scattata ogni foto. Ogni immagine inviata di nuovo riceve un nuovo ID contenuto: selezioni, preferiti e automazioni che usano il vecchio ID la perdono."
+        }
+      }
     }
   },
   "selector": {

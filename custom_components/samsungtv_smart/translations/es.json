@@ -597,7 +597,13 @@
   "services": {
     "art_folder_sync": {
       "name": "Sincronizar carpeta de arte",
-      "description": "Ejecuta ahora una sincronización (debe estar activada en las opciones). Devuelve lo que se subió y eliminó (usa una variable de respuesta)."
+      "description": "Ejecuta ahora una sincronización (debe estar activada en las opciones). Devuelve lo que se subió y eliminó (usa una variable de respuesta).",
+      "fields": {
+        "redate_existing": {
+          "name": "Reenviar imágenes antiguas con la fecha de la foto",
+          "description": "Reenvía también las imágenes sincronizadas antes de la 9.14.0 cuya fecha en el televisor es la de la sincronización, para que el televisor muestre cuándo se tomó cada foto. Cada imagen reenviada recibe un nuevo ID de contenido: las selecciones, favoritos y automatizaciones que usan el ID antiguo la pierden."
+        }
+      }
     }
   },
   "selector": {

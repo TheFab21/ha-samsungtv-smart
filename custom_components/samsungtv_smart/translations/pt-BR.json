@@ -597,7 +597,13 @@
   "services": {
     "art_folder_sync": {
       "name": "Sincronizar pasta de arte",
-      "description": "Executa agora uma sincronização (ela precisa estar ativada nas opções). Retorna o que foi enviado e excluído (use uma variável de resposta)."
+      "description": "Executa agora uma sincronização (ela precisa estar ativada nas opções). Retorna o que foi enviado e excluído (use uma variável de resposta).",
+      "fields": {
+        "redate_existing": {
+          "name": "Reenviar imagens antigas com a data da foto",
+          "description": "Reenvia também as imagens sincronizadas antes da 9.14.0 cuja data na TV é a da sincronização, para que a TV mostre quando cada foto foi tirada. Cada imagem reenviada recebe um novo ID de conteúdo: seleções, favoritos e automações que usam o ID antigo a perdem."
+        }
+      }
     }
   },
   "selector": {
