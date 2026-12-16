@@ -135,6 +135,13 @@
           "static": "Statisch"
         }
       },
+      "ip_sound_mode": {
+        "name": "Geluidsmodus (IP Control)",
+        "state": {
+          "standard": "Standaard",
+          "amplify": "Versterken"
+        }
+      },
       "ip_color_tone": {
         "name": "Kleurtoon (IP Control)"
       },

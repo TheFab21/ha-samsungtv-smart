@@ -135,6 +135,13 @@
           "static": "Statisch"
         }
       },
+      "ip_sound_mode": {
+        "name": "Tonmodus (IP Control)",
+        "state": {
+          "standard": "Standard",
+          "amplify": "Verstärken"
+        }
+      },
       "ip_color_tone": {
         "name": "Farbton (IP Control)"
       },

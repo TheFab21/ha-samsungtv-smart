@@ -543,6 +543,13 @@
           "static": "Static"
         }
       },
+      "ip_sound_mode": {
+        "name": "Sound mode (IP Control)",
+        "state": {
+          "standard": "Standard",
+          "amplify": "Amplify"
+        }
+      },
       "ip_color_tone": {
         "name": "Color tone (IP Control)"
       },

@@ -457,6 +457,13 @@
           "static": "Estático"
         }
       },
+      "ip_sound_mode": {
+        "name": "Modo de som (IP Control)",
+        "state": {
+          "standard": "Padrão",
+          "amplify": "Amplificar"
+        }
+      },
       "ip_color_tone": {
         "name": "Tom de cor (IP Control)"
       },
