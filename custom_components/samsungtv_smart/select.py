@@ -6,6 +6,7 @@ import asyncio
 from collections.abc import Callable
 import json
 import logging
+import re
 import time
 
 from homeassistant.components.select import SCAN_INTERVAL, SelectEntity
@@ -3108,6 +3109,14 @@ class SamsungTVIPSettingSelect(IPSettingEntity, SelectEntity):
         self._attr_current_option = None
 
     def _apply(self, value) -> None:
+        if value and value not in self._from_tv and self._setting.learn:
+            # A mode this model has beyond the base list (a sound mode such as
+            # Adaptive Sound): offered from now on, written back verbatim.
+            key = re.sub(r"[^a-z0-9]+", "_", str(value).lower()).strip("_")
+            if key and key not in self._to_tv:
+                self._to_tv[key] = value
+                self._from_tv[value] = key
+                self._attr_options = [*self._attr_options, key]
         self._attr_current_option = self._from_tv.get(value) if value else None
 
     async def async_select_option(self, option: str) -> None:

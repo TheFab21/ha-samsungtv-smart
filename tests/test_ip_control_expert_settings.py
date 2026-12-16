@@ -61,8 +61,8 @@ def _verified_row(method):
 
 
 class TableTest(unittest.TestCase):
-    def test_eleven_settings(self):
-        self.assertEqual(len(SETTINGS_FOUND), 11)
+    def test_twelve_settings(self):
+        self.assertEqual(len(SETTINGS_FOUND), 12)
 
     def test_every_method_was_accepted_live(self):
         for key, method, _param, _options in SETTINGS_FOUND:
@@ -87,8 +87,12 @@ class TableTest(unittest.TestCase):
         block = IPCONTROL[IPCONTROL.index("PICTURE_WRITE_METHODS = frozenset(") :]
         block = block[: block.index(")")]
         for key, method, _param, _options in SETTINGS_FOUND:
-            if method in ("autoPowerSavingControl", "energySavingSolutionControl"):
-                continue  # eco, not picture: a -32002 there is a plain error
+            if method in (
+                "autoPowerSavingControl",
+                "energySavingSolutionControl",
+                "soundModeControl",
+            ):
+                continue  # eco or sound, not picture: a -32002 there is a plain error
             self.assertIn(f'"{method}"', block, key)
 
     def test_translated_in_en_and_bg(self):

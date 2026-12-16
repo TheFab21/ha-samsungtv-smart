@@ -457,6 +457,13 @@
           "static": "Statikus"
         }
       },
+      "ip_sound_mode": {
+        "name": "Hangmód (IP Control)",
+        "state": {
+          "standard": "Normál",
+          "amplify": "Erősítés"
+        }
+      },
       "ip_color_tone": {
         "name": "Színárnyalat (IP Control)"
       },

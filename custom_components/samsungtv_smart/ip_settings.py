@@ -65,6 +65,10 @@ class IPSetting:
     # number
     min_value: int | None = None
     max_value: int | None = None
+    # select: a value the TV reports that is not in ``options`` is added to
+    # them, so a mode this model has but no measured TV had is offered once
+    # seen (and written back as the TV reported it).
+    learn: bool = False
 
 
 IP_SELECTS = (
@@ -108,6 +112,18 @@ IP_SELECTS = (
         "HDRToneMapping",
         "mdi:chart-bell-curve-cumulative",
         options={"active": "Active", "static": "Static"},
+    ),
+    # Read by the sound mode sensor through getTVStates, written here (#523).
+    # Standard and Amplify are on nearly every TV. The 2025 Frame also took
+    # Movie and Music and refused the menu label "Adaptive Sound", whose
+    # internal name is not known, so any other mode is learned when reported.
+    IPSetting(
+        "ip_sound_mode",
+        "soundModeControl",
+        "soundMode",
+        "mdi:surround-sound",
+        options={"standard": "Standard", "amplify": "Amplify"},
+        learn=True,
     ),
 )
 

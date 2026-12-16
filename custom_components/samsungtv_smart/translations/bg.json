@@ -543,6 +543,13 @@
           "static": "Статично"
         }
       },
+      "ip_sound_mode": {
+        "name": "Режим на звука (IP Control)",
+        "state": {
+          "standard": "Стандартен",
+          "amplify": "Усилване"
+        }
+      },
       "ip_color_tone": {
         "name": "Цветови тон (IP Control)"
       },
