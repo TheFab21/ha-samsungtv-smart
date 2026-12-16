@@ -398,6 +398,11 @@ MEDIA_TYPE_BROWSER = "browser"
 MEDIA_TYPE_KEY = "send_key"
 MEDIA_TYPE_TEXT = "send_text"
 POWER_OFF_DELAY = 20
+# After a power-on sent by the integration itself, the "Use mute state for
+# power detection" check is skipped this long: that power-on is real. A TV kept
+# muted (sound through an AVR) was otherwise reported off after it came on, and
+# the next turn_on sent KEY_POWER again, which toggled it off (#515).
+MUTE_CHECK_POWER_ON_GRACE = 60
 ST_APP_SEPARATOR = "/"
 ST_UPDATE_TIMEOUT = 5
 
@@ -4052,6 +4057,11 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
 
         result = await self._check_status()
         if not self._started_up or not result:
+            use_mute_check = False
+            self._fake_on = None
+        elif self._use_mute_check and self._ws.power_on_requested_within(
+            MUTE_CHECK_POWER_ON_GRACE
+        ):
             use_mute_check = False
             self._fake_on = None
         else:

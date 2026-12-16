@@ -1294,6 +1294,15 @@ class SamsungTVWS:
     def set_power_off_request(self):
         """Remove a previous power on request."""
         self._power_on_requested = False
+        self._power_on_requested_time = datetime.min.replace(tzinfo=timezone.utc)
+
+    def power_on_requested_within(self, seconds: float) -> bool:
+        """True when the integration asked for a power-on in the last ``seconds``.
+
+        A power-off request since then cancels it.
+        """
+        elapsed = datetime.now(timezone.utc) - self._power_on_requested_time
+        return elapsed.total_seconds() < seconds
 
     def start_poll(self):
         """Start polling the TV for status."""
