@@ -614,6 +614,35 @@ Use it in the `play_media` call, **not** in the `app_list` option: the value sto
 is also what the integration asks the TV about to know which app is running, and a
 suffix on it would stop that app ever being detected as the current source.
 
+#### Launching an app into specific content (deep link)
+
+Some apps open straight into a piece of content (a TV channel, a film) when
+they are launched with data. Pass that data as `extra.launch_data`: the
+integration sends it unchanged as the `data` of the TV's own
+`ms.application.start` command.
+
+```yaml
+action: media_player.play_media
+target:
+  entity_id: media_player.lounge_tv
+data:
+  media_content_type: app
+  media_content_id: JiVjiXaGco.OrangeTV
+  extra:
+    launch_data:
+      id: "11077"
+```
+
+- Which keys an app reads, and the values it expects, are the app's own: the
+  integration knows none of them. The example opens a channel in the Spanish
+  Orange TV app (#518); other apps take other data, or none.
+- The TV must be on, and the launch uses the WebSocket control channel: an app
+  name ending in `@run_app_rest` or `@run_app_remote` is refused with
+  `launch_data`, since those launches cannot carry it.
+- Whether an app that is **already open** acts on a new deep link is also up to
+  the app. Some only read their launch data at startup; close the app first
+  (a long press of `KEY_RETURN` closes it on many sets) if it ignores it.
+
 #### Where the app list comes from (and why older TVs may show none)
 
 The apps in `source_list` (and the `select.<tv>_source` dropdown) are filled from the

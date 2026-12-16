@@ -1550,8 +1550,47 @@ class SamsungTVWS:
             key_press_delay=0,
         )
 
-    def run_app(self, app_id, action_type="", meta_tag="", *, use_remote=False):
-        """Launch an app using appropriate WS channel."""
+    def run_app(
+        self,
+        app_id,
+        action_type="",
+        meta_tag="",
+        *,
+        use_remote=False,
+        launch_data: dict | None = None,
+    ):
+        """Launch an app using appropriate WS channel.
+
+        ``launch_data``: deep-link data for the app, sent as ``params.data`` of
+        ``ms.application.start`` on the control channel (#518). What the app
+        expects is the app's business: the integration passes it through as
+        is. That launch needs the control channel, so it fails without it
+        rather than falling back to ``ed.apps.launch``, which would drop the
+        data.
+        """
+        if launch_data is not None:
+            if not self._ws_control:
+                self._log.debug(
+                    "Cannot launch %s with launch data: control channel not open",
+                    app_id,
+                )
+                return False
+            self._log.debug(
+                "Sending run app app_id: %s launch_data: %s", app_id, launch_data
+            )
+            # The request id is the app id, as for a launch without data: the
+            # TV's reply then marks that app as running, like any launch.
+            return self._ws_send(
+                {
+                    "id": app_id,
+                    "method": "ms.application.start",
+                    "params": {"id": app_id, "data": launch_data},
+                },
+                key_press_delay=0,
+                use_control=True,
+                ws_socket=self._ws_control,
+            )
+
         if not action_type:
             app = self._installed_app.get(app_id)
             if app:

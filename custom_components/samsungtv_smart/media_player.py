@@ -6,6 +6,7 @@ import asyncio
 from collections.abc import Callable
 from datetime import timedelta
 from enum import Enum
+from functools import partial
 import logging
 import math
 import os
@@ -23,6 +24,7 @@ from websocket import WebSocketTimeoutException
 from homeassistant.components import media_source
 from homeassistant.components.media_player import (
     ATTR_MEDIA_ENQUEUE,
+    ATTR_MEDIA_EXTRA,
     MediaPlayerDeviceClass,
     MediaPlayerEnqueue,
     MediaPlayerEntity,
@@ -5878,6 +5880,39 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                 self._async_check_app_launched(bare_app_id, method)
             )
 
+    async def _async_launch_app_with_data(self, app_data: str, launch_data) -> None:
+        """Launch an app with deep-link data (``extra.launch_data``, #518).
+
+        The data go to the TV as ``params.data`` of ``ms.application.start``,
+        unchanged: which keys an app reads is up to that app, the integration
+        knows none of them. Only that launch carries data, so the REST and
+        remote launch methods are refused rather than silently dropping it.
+        Whether an app that is already open handles a new deep link is also up
+        to the app.
+        """
+        if not isinstance(launch_data, dict):
+            raise ServiceValidationError(
+                "extra.launch_data must be a mapping, for example {id: '11077'}"
+            )
+        app_cmd = app_data.split("@")
+        app_id = app_cmd[0].strip()
+        if len(app_cmd) > 1 and app_cmd[1].strip() != CMD_RUN_APP:
+            raise ServiceValidationError(
+                "Launch data is sent with the WebSocket launch "
+                f"(ms.application.start): '@{app_cmd[1].strip()}' cannot carry it"
+            )
+        if self._app_list and (app_id_from_list := self._app_list.get(app_id)):
+            app_id = app_id_from_list
+        if self.state != MediaPlayerState.ON:
+            raise HomeAssistantError("The TV must be on to launch an app with data")
+        if not await self.hass.async_add_executor_job(
+            partial(self._ws.run_app, app_id, launch_data=launch_data)
+        ):
+            raise HomeAssistantError(
+                f"Could not send the launch of {app_id} with its data: the "
+                "TV's control channel is not connected"
+            )
+
     async def _async_check_app_launched(self, app_id: str, method: str) -> None:
         """Say so once when a launch left the app closed (#351).
 
@@ -6034,7 +6069,11 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
 
         # Launch an app
         elif media_type == MediaType.APP:
-            await self._async_launch_app(media_id)
+            extra = kwargs.get(ATTR_MEDIA_EXTRA) or {}
+            if (launch_data := extra.get("launch_data")) is not None:
+                await self._async_launch_app_with_data(media_id, launch_data)
+            else:
+                await self._async_launch_app(media_id)
 
         # Send custom key
         elif media_type == MEDIA_TYPE_KEY:
