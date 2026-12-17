@@ -106,6 +106,21 @@ def _ip_control_active(entry: ConfigEntry) -> bool:
     )
 
 
+def _orientation_unique_id(entry: ConfigEntry, ent_reg: er.EntityRegistry) -> str:
+    """Keep a registered legacy ID; new TVs use the mode-independent ID."""
+    legacy_id = f"{entry.entry_id}_art_orientation"
+    new_id = f"{entry.entry_id}_orientation"
+    if ent_reg.async_get_entity_id("sensor", DOMAIN, legacy_id):
+        if ent_reg.async_get_entity_id("sensor", DOMAIN, new_id):
+            _LOGGER.warning(
+                "Both orientation entity IDs are registered for %s; keeping %s",
+                entry.title,
+                legacy_id,
+            )
+        return legacy_id
+    return new_id
+
+
 def _ip_control_poll_interval(entry: ConfigEntry) -> int:
     """Configured IP Control poll cadence (seconds) for the state sensors."""
     return entry.options.get(
@@ -492,6 +507,7 @@ async def async_setup_entry(  # noqa: C901
 
         # Create the coordinator
         coordinator = FrameArtCoordinator(hass, art_api, entry)
+        orientation_unique_id = _orientation_unique_id(entry, ent_reg)
 
         # Refresh immediately on artwork/matte/slideshow/favorite/rotation
         # broadcasts instead of waiting up to the scan interval for the change
@@ -514,7 +530,13 @@ async def async_setup_entry(  # noqa: C901
             FrameArtSensor(coordinator, entry, art_api, device_name, device_unique_id)
         )
         entities.append(
-            FrameOrientationSensor(coordinator, entry, device_name, device_unique_id)
+            FrameOrientationSensor(
+                coordinator,
+                entry,
+                device_name,
+                device_unique_id,
+                orientation_unique_id,
+            )
         )
 
         # Art metadata sensor (opt-in): auto-identifies each artwork.
@@ -2182,10 +2204,10 @@ class FrameOrientationSensor(ChangedCoordinatorEntity, SensorEntity):
         entry: ConfigEntry,
         device_name: str,
         device_unique_id: str,
+        orientation_unique_id: str,
     ) -> None:
         super().__init__(coordinator)
-        # Keep the original unique ID so existing registry customisations survive.
-        self._attr_unique_id = f"{entry.entry_id}_art_orientation"
+        self._attr_unique_id = orientation_unique_id
         self._device_name = device_name
         self._device_unique_id = device_unique_id
 
