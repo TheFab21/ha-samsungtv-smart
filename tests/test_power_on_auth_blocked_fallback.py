@@ -73,6 +73,8 @@ def _device(
     device._ws.auth_blocked = auth_blocked
     device._ws.is_connected = is_connected
     device._ws.set_power_on_request = MagicMock()
+    # No power-on under way (the #515 repeat guard does not apply).
+    device._ws.power_on_requested_within = MagicMock(return_value=False)
 
     device.async_send_command = AsyncMock(return_value=key_power_sent)
     device._get_option = MagicMock(return_value=method.value)
