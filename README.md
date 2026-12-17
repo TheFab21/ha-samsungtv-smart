@@ -459,7 +459,7 @@ After initial setup, click **Configure** on the integration card to access these
 
 | Option | Description |
 |---|---|
-| **Source list** | Define custom input sources (JSON: `{"HDMI 1": "KEY_HDMI1", ...}`); on supported IP Control TVs, local sources can use values such as `IP_HDMI1`. A list left empty is auto-discovered from SmartThings and then holds `ST_` keys only — see [Which channel a source key uses](#which-channel-a-source-key-uses) |
+| **Source list** | Define custom input sources (JSON: `{"HDMI 1": "KEY_HDMI1", ...}`); on supported IP Control TVs, local sources can use values such as `IP_HDMI1`. A list left empty is auto-discovered from SmartThings and then holds `ST_` keys only — see [Which channel a source key uses](#which-channel-a-source-key-uses). Left empty without SmartThings, the HDMI inputs the TV lists are offered under the TV's own names — see [Inputs from the TV's own list](#inputs-from-the-tvs-own-list) |
 | **App list** | Define custom app shortcuts (JSON `{"name": "id"}`). Usually unnecessary — most TVs auto-list their home-screen apps as sources; see [Where the app list comes from](#where-the-app-list-comes-from-and-why-older-tvs-may-show-none) |
 | **Channel list** | Favourite channels (JSON `{"name": "number@source"}`, e.g. `{"Rai 1": "1@TV"}`, or a stream URL). They appear in the source list, and `media_player.play_media` with `media_content_type: channel` accepts either a **number** or one of these **names** (matched ignoring case and spaces, so "RAI1" finds "Rai 1") — which is what voice assistants such as Alexa send. A channel asked for while an app is running switches to the TV tuner first. A channel that cannot be set (unknown name, no tuner source) now fails the action with an error instead of being dropped silently |
 | **Channel name map** | Map TV-reported tuner numbers to display names, e.g. `{"2": "Rai 2"}`. Used for `media_title` and logo lookup only when SmartThings does not provide a useful channel name; does not add selectable favourite channels. |
@@ -528,6 +528,38 @@ IP Control must be paired and enabled under **Reconfigure → IP Control**.
 
 Support for `inputSourceControl` is model- and firmware-dependent.
 TVs that do not expose this method may return `-32601 "Method not found"`.
+
+#### Inputs from the TV's own list
+
+With the Source list left empty and SmartThings not configured, the source
+list used to be `TV`, a generic `HDMI` and the apps. The TV's quick-settings
+channel lists its connected inputs with the names the TV shows, and each HDMI
+input in that list is now offered as a source under that name, after `TV` and
+`HDMI`. On a 2023 S90C that listed HDMI2 as "PC" and HDMI4 as "Apple TV":
+
+```
+TV, HDMI, PC, Apple TV (HDMI4), …apps…, Apple TV, …
+```
+
+- **The inputs are offered once the TV's apps are known** (from the connection
+  or from the saved copy), so a name never changes meaning: until then the list
+  is `TV`, `HDMI` and whatever the apps give.
+- **An input and an app with the same title stay apart.** The app keeps its
+  name (selecting `Apple TV` opened the app before, and still does); the input
+  gets its port added, `Apple TV (HDMI4)`, and that is also what the current
+  source reads while the input is on screen. The port is only added on a clash.
+- **Only connected inputs are listed** by the TV, and the list is read again at
+  the IP Control poll interval: an input appears when a device is plugged in
+  and goes when it is unplugged, without a reload.
+- **Switching is local**: the quick-settings channel first, then
+  `inputSourceControl` when IP Control is paired, otherwise the `KEY_HDMI<n>`
+  remote key.
+- **The names are the TV's.** Rename an input on the TV and the source follows.
+  For names that never move, define the Source list yourself: a configured
+  list is used exactly as written and nothing is added to it.
+
+A TV with SmartThings configured keeps its SmartThings discovery, and a Frame
+keeps the default list (its inputs are renamed through CEC while in use).
 
 #### Which channel a source key uses
 

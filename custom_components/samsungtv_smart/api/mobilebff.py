@@ -35,6 +35,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import json
 import logging
+import re
 import ssl
 from typing import Any
 
@@ -68,6 +69,9 @@ MAX_REFUSALS = 3
 # Quick-settings ids that differ from the OCF name pictureModeControl takes.
 _OCF_BY_SETTING_ID = {"FilmMaker": "FilmmakerMode"}
 
+
+# The short id of an HDMI input: HDMI2, HDMI4.
+_HDMI_SHORT_ID = re.compile(r"^HDMI[0-9]+$")
 
 # Outcomes of SamsungMobileBFF.async_apply_setting.
 SETTING_APPLIED = "applied"
@@ -900,6 +904,14 @@ class SamsungMobileBFF:
             await self._send("get.extsources")
         except (ConnectionError, aiohttp.ClientError, RuntimeError):
             pass
+
+    def hdmi_inputs(self) -> tuple[tuple[str, str], ...]:
+        """The HDMI inputs the TV lists, as (title, short id): ("PC", "HDMI2")."""
+        return tuple(
+            (source.title, source.short_id)
+            for source in self.sources
+            if _HDMI_SHORT_ID.match(source.short_id)
+        )
 
     def find_source(self, *names: str) -> ExtSource | None:
         """The input whose short id (``HDMI3``) or title matches one of names."""
