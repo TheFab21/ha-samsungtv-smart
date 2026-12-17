@@ -1295,6 +1295,17 @@ class SamsungTVWS:
         """Remove a previous power on request."""
         self._power_on_requested = False
 
+    def power_on_requested_within(self, seconds: float) -> bool:
+        """True while a power-on request of the last ``seconds`` is pending.
+
+        A power-off request, or the TV coming on (for a Frame, its art status),
+        clears the request.
+        """
+        if not self._power_on_requested:
+            return False
+        elapsed = datetime.now(timezone.utc) - self._power_on_requested_time
+        return elapsed.total_seconds() < seconds
+
     def start_poll(self):
         """Start polling the TV for status."""
         if self._ping_thread is None or not self._ping_thread.is_alive():

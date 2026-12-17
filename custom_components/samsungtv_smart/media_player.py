@@ -398,6 +398,11 @@ MEDIA_TYPE_BROWSER = "browser"
 MEDIA_TYPE_KEY = "send_key"
 MEDIA_TYPE_TEXT = "send_text"
 POWER_OFF_DELAY = 20
+# A power-on sent this recently is taken as still under way: another one does
+# not send KEY_POWER again. On sets where that key toggles power, a turn_on and
+# then a select_source sent before the TV read as on switched it back off
+# (#515); the source is applied once the TV is on instead.
+POWER_ON_REPEAT_GUARD = 30
 ST_APP_SEPARATOR = "/"
 ST_UPDATE_TIMEOUT = 5
 
@@ -5043,6 +5048,14 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
 
         if self.state != MediaPlayerState.OFF:
             return False
+
+        if self._ws.power_on_requested_within(POWER_ON_REPEAT_GUARD):
+            self._log.debug(
+                "Power on %s: a power-on is already under way; not sending "
+                "another power key, which would toggle the TV back off",
+                self._host,
+            )
+            return True
 
         result = True
         # A WS KEY_POWER only wakes the TV when the remote-control channel can
