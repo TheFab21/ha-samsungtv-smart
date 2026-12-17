@@ -2301,21 +2301,40 @@ class SamsungTVArtMotionSelectBase(SelectEntity):
         published state + ``art_mode_status`` attribute instead of issuing our
         own TV request, so this never adds traffic to a TV that's off.
         """
-        ent_reg = er.async_get(self.hass)
-        mp_id = None
-        for entity in er.async_entries_for_config_entry(ent_reg, self._entry.entry_id):
-            if entity.domain == "media_player":
-                mp_id = entity.entity_id
-                break
-        if not mp_id:
-            return False  # unknown → don't suppress
-        state = self.hass.states.get(mp_id)
+        state = self._media_player_state()
         if state is None:
-            return False
+            return False  # unknown → don't suppress
         if state.state not in (STATE_OFF, "unavailable"):
             return False  # TV is on
         # media_player off/unavailable → TV off UNLESS Art Mode is active
         return state.attributes.get("art_mode_status") != "on"
+
+    def _tv_on_outside_art_mode(self) -> bool:
+        """True when the TV is on and reports, positively, Art Mode off.
+
+        These are Art Mode settings: a Frame showing an input or an app does not
+        answer get_artmode_settings, so each 30 s poll waited for its timeout.
+        Three such selects tripped the art channel's wedge breaker every few
+        minutes for hours while a streaming app was on screen, with a warning
+        each time and "Update ... is taking over 10 seconds" twice a minute.
+        The same gate the Frame Art coordinator already applies to its art-only
+        reads (#273). Only an explicit "off" counts: an unknown status still
+        polls, so the values are read on a TV that never reports one.
+        """
+        state = self._media_player_state()
+        return (
+            state is not None
+            and state.state not in (STATE_OFF, "unavailable")
+            and state.attributes.get("art_mode_status") == "off"
+        )
+
+    def _media_player_state(self):
+        """The published state of this TV's media player, or None."""
+        ent_reg = er.async_get(self.hass)
+        for entity in er.async_entries_for_config_entry(ent_reg, self._entry.entry_id):
+            if entity.domain == "media_player":
+                return self.hass.states.get(entity.entity_id)
+        return None
 
     async def _async_set(self, option: str) -> None:
         """To be implemented by subclass: call the matching art_api setter."""
@@ -2334,8 +2353,9 @@ class SamsungTVArtMotionSelectBase(SelectEntity):
     async def async_update(self) -> None:
         # Don't touch the art channel while the TV is off: it's pointless (the
         # art-app is asleep) and the constant overnight polling can wedge the
-        # art-app by morning. Keep the last known value instead.
-        if self._tv_powered_off():
+        # art-app by morning. Nor while the TV shows an input or an app: the
+        # art-app does not answer then. Keep the last known value instead.
+        if self._tv_powered_off() or self._tv_on_outside_art_mode():
             return
         try:
             item = await self._art_api.get_artmode_settings(self._setting_name)
