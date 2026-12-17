@@ -40,7 +40,7 @@ from homeassistant.const import (
     __version__,
 )
 from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.helpers import config_entry_oauth2_flow
+from homeassistant.helpers import config_entry_oauth2_flow, entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import homeassistant.helpers.config_validation as cv
@@ -1481,6 +1481,32 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, SAMSMART_PLATFORM)
 
     return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Migrate the Art orientation entity's unique ID."""
+    if entry.version == 1 and entry.minor_version < 2:
+        old_unique_id = f"{entry.entry_id}_art_orientation"
+        new_unique_id = f"{entry.entry_id}_orientation"
+        entity_registry = er.async_get(hass)
+        if entity_registry.async_get_entity_id("sensor", DOMAIN, new_unique_id):
+            _LOGGER.warning(
+                "Could not migrate orientation sensor for %s: unique ID %s "
+                "already exists",
+                entry.title,
+                new_unique_id,
+            )
+        else:
+            await er.async_migrate_entries(
+                hass,
+                entry.entry_id,
+                lambda entity: (
+                    {"new_unique_id": new_unique_id}
+                    if entity.domain == "sensor" and entity.unique_id == old_unique_id
+                    else None
+                ),
+            )
+        hass.config_entries.async_update_entry(entry, minor_version=2)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

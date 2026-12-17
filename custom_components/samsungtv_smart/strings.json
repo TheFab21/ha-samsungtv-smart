@@ -329,8 +329,8 @@
       "brightness_intensity": {
         "name": "Brightness intensity"
       },
-      "art_orientation": {
-        "name": "Art orientation",
+      "orientation": {
+        "name": "Orientation",
         "state": {
           "landscape": "Landscape",
           "portrait": "Portrait"

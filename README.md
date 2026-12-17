@@ -751,7 +751,7 @@ The **Requires** column below says what each one needs.
 | `select.<tv_name>_motion_sensitivity` / `_motion_timer` / `_brightness_sensor` | Select | Frame TV | Frame motion detector and ambient light sensor settings |
 | `number.<tv_name>_art_mode_brightness` / `_art_mode_color_temperature` | Number | Frame TV | Art Mode panel brightness and colour temperature |
 | `button.<tv_name>_art_mode_brightness_reset` | Button | Frame TV | Reset the Art Mode brightness to the TV default (same as the Art Mode menu entry) |
-| `sensor.<tv_name>_art_orientation` | Sensor | Frame TV | Panel orientation reported by the art app: `landscape` / `portrait` (diagnostic) |
+| `sensor.<tv_name>_orientation` | Sensor | Frame TV | Current TV panel orientation: `landscape` / `portrait` |
 | `sensor.<tv_name>_art_metadata` | Sensor | Frame TV + [Artwork Identification](#artwork-identification) | Title, artist and description of the current artwork |
 | `sensor.<tv_name>_power` / `_energy` / `_energy_difference` / `_power_energy` / `_energy_saved` | Sensor | SmartThings (TV reports `powerConsumptionReport`) | Power (W) and energy (kWh), usable in the Energy dashboard. When the TV reports 0 W, *Power* shows the average draw over the last report window (attribute `source` says so); *Energy difference* is the energy of one report window (`total`, `last_reset` = window start, attributes `report_start` / `report_end`). Not polled while the TV is off |
 | `sensor.<light_sensor>_illuminance` / `_brightness_intensity` | Sensor | SmartThings (Frame with a light sensor) | Ambient light in lux and the TV's brightness level, on the light sensor's own SmartThings child device; stay live while the TV is off |

@@ -72,6 +72,10 @@ class _ArtApi:
         self.calls.append("get_artmode")
         return self._art_mode
 
+    async def get_current_rotation(self):
+        self.calls.append("get_current_rotation")
+        return "landscape"
+
     async def get_current(self):
         self.calls.append("get_current_artwork")
         # The real TV never answers this on an input: it times out.
@@ -117,6 +121,9 @@ class _Coordinator:
     # --- collaborators the method calls on self ---
     def _is_tv_powered_off(self):
         return False
+
+    async def _refresh_rotation(self, art_mode):
+        self._art_rotation = await self._art_api.get_current_rotation()
 
     def _get_media_player_art_mode(self):
         return self._media_player_art_mode
@@ -168,10 +175,11 @@ class ArtModeOffTest(unittest.TestCase):
         ):
             self.assertNotIn(request, self.coordinator._art_api.calls)
 
-    def test_the_cycle_sends_nothing_at_all_when_the_media_player_knows(self):
-        # art_mode comes from the media_player here, so a gated cycle must be
-        # free: this is what stops the 5 s poll feeding the wedge breaker.
-        self.assertEqual(self.coordinator._art_api.calls, [])
+    def test_orientation_is_still_read_outside_art_mode(self):
+        self.assertEqual(
+            self.coordinator._art_api.calls,
+            ["get_current_rotation"],
+        )
 
     def test_the_already_published_values_are_kept(self):
         self.assertEqual(self.data["current_artwork"], self.previous["current_artwork"])

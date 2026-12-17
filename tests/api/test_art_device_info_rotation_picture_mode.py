@@ -45,6 +45,24 @@ async def test_rotation_maps_status(art_client, monkeypatch):
     assert await art_client.get_current_rotation() is None
 
 
+async def test_rotation_broadcast_updates_cached_orientation(art_client):
+    await art_client._process_event(
+        "d2d_service_message",
+        {"data": {"event": "rotation_changed", "current_rotation_status": 2}},
+    )
+    assert art_client.rotation == "portrait"
+
+
+async def test_device_info_updates_cached_orientation(art_client, monkeypatch):
+    monkeypatch.setattr(
+        art_client,
+        "_send_art_request",
+        _fake({"get_device_info": {"current_rotation_status": 1}}, []),
+    )
+    assert await art_client.get_device_info() == {"current_rotation_status": 1}
+    assert art_client.rotation == "landscape"
+
+
 async def test_art_picture_mode_get_and_set(art_client, monkeypatch):
     sent = []
     replies = {

@@ -160,7 +160,12 @@ def _choices(result):
 
 async def test_reconfigure_auth_of_a_pat_entry_defaults_to_local_only(hass, flow_env):
     entry = MockConfigEntry(
-        domain=DOMAIN, title="Salon", unique_id="tv-uuid", data=dict(PAT_DATA)
+        domain=DOMAIN,
+        title="Salon",
+        unique_id="tv-uuid",
+        data=dict(PAT_DATA),
+        version=1,
+        minor_version=2,
     )
     entry.add_to_hass(hass)
 
@@ -181,7 +186,12 @@ async def test_reconfigure_auth_of_a_pat_entry_defaults_to_local_only(hass, flow
 
 async def test_the_smartthings_link_needs_an_entry(hass, flow_env):
     entry = MockConfigEntry(
-        domain=DOMAIN, title="Salon", unique_id="tv-uuid", data=dict(PAT_DATA)
+        domain=DOMAIN,
+        title="Salon",
+        unique_id="tv-uuid",
+        data=dict(PAT_DATA),
+        version=1,
+        minor_version=2,
     )
     entry.add_to_hass(hass)
     with patch.object(
@@ -198,7 +208,12 @@ async def test_the_smartthings_link_needs_an_entry(hass, flow_env):
 
 async def test_reconfigure_connection_tests_a_pat_entry_locally(hass, flow_env):
     entry = MockConfigEntry(
-        domain=DOMAIN, title="Salon", unique_id="tv-uuid", data=dict(PAT_DATA)
+        domain=DOMAIN,
+        title="Salon",
+        unique_id="tv-uuid",
+        data=dict(PAT_DATA),
+        version=1,
+        minor_version=2,
     )
     entry.add_to_hass(hass)
 

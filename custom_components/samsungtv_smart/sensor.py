@@ -374,6 +374,7 @@ SCAN_INTERVAL = timedelta(seconds=15)
 # The heavier get_content_list call is throttled separately
 # (CONF_CONTENT_LIST_INTERVAL), so this short cadence stays cheap.
 FRAME_ART_SCAN_INTERVAL = timedelta(seconds=5)
+ROTATION_POLL_INTERVAL = 30
 
 
 async def async_setup_entry(  # noqa: C901
@@ -513,7 +514,7 @@ async def async_setup_entry(  # noqa: C901
             FrameArtSensor(coordinator, entry, art_api, device_name, device_unique_id)
         )
         entities.append(
-            FrameArtOrientationSensor(coordinator, entry, device_name, device_unique_id)
+            FrameOrientationSensor(coordinator, entry, device_name, device_unique_id)
         )
 
         # Art metadata sensor (opt-in): auto-identifies each artwork.
@@ -806,14 +807,15 @@ class FrameArtCoordinator(DataUpdateCoordinator):
         # in the Options screen, which nothing read until now.
         self._artwork_count: int | None = None
         self._artwork_count_at: float | None = None
-        # Art-app extras published as attributes / the orientation sensor:
+        # Art-app extras published as attributes:
         # capability flags (get_device_info, read once — they never change),
-        # the Art Mode picture type and the panel orientation. Re-read on the
-        # same throttle as the artwork count, and on every art-content
-        # broadcast (rotation_changed is one of them).
+        # and Art Mode picture type. Re-read on the same throttle as the artwork
+        # count, and on every art-content broadcast.
         self._art_device_info: dict | None = None
         self._art_picture_mode: int | None = None
         self._art_rotation: str | None = None
+        self._art_rotation_at: float | None = None
+        self._art_rotation_misses = {False: 0, True: 0}
         self._art_extras_at: float | None = None
         # Windows in a row where none of the extras answered: older firmware
         # may not know these requests and stay silent, and silent requests
@@ -873,10 +875,6 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                 if self._art_device_info is None:
                     self._art_device_info = await self._art_api.get_device_info()
                     answered = self._art_device_info is not None
-                rotation = await self._art_api.get_current_rotation()
-                if rotation is not None:
-                    self._art_rotation = rotation
-                    answered = True
                 picture_mode = await self._art_api.get_art_picture_mode()
                 if picture_mode is not None:
                     self._art_picture_mode = picture_mode
@@ -894,6 +892,37 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                     "Art device info / rotation unanswered twice; not asking "
                     "again until the integration reloads"
                 )
+
+    async def _refresh_rotation(self, art_mode: str | None) -> None:
+        """Track panel orientation in every powered-on mode."""
+        rotation = self._art_api.rotation
+        if rotation is not None and rotation != self._art_rotation:
+            self._art_rotation = rotation
+            self._art_rotation_at = time.time()
+            self._art_rotation_misses[art_mode == "on"] = 0
+
+        mode = art_mode == "on"
+        if self._art_rotation_misses[mode] >= 2:
+            return
+        if (
+            self._art_rotation_at is not None
+            and time.time() - self._art_rotation_at < ROTATION_POLL_INTERVAL
+        ):
+            return
+
+        self._art_rotation_at = time.time()
+        try:
+            async with asyncio.timeout(8):
+                rotation = await self._art_api.get_current_rotation()
+        except Exception as ex:  # noqa: BLE001
+            self._log.debug("Error reading panel orientation: %s", ex)
+            rotation = None
+
+        if rotation is None:
+            self._art_rotation_misses[mode] += 1
+            return
+        self._art_rotation = rotation
+        self._art_rotation_misses[mode] = 0
 
     def _publish_art_extras(self, data: dict[str, Any]) -> None:
         """Copy the cached art-app extras into the coordinator data."""
@@ -975,6 +1004,8 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                     self._log.debug("Timeout getting art mode status")
                 except Exception as ex:
                     self._log.debug("Error getting art mode: %s", ex)
+
+            await self._refresh_rotation(data["art_mode"])
 
             # Art-only reads are pointless while the TV is not showing art, and
             # they are not free. On a Frame sitting on an input (HDMI) the art app
@@ -1140,8 +1171,8 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                     except Exception as ex:
                         self._log.debug("Error getting artwork list: %s", ex)
 
-            # Capability flags, Art Mode picture type and orientation: same
-            # gate and throttle as the count; the cached values stay published.
+            # Capability flags and Art Mode picture type share the count's
+            # gate and throttle; the cached values stay published.
             if data["art_mode"] == "on":
                 await self._refresh_art_extras()
             self._publish_art_extras(data)
@@ -2136,15 +2167,11 @@ class FrameArtFolderSensor(SensorEntity):
         ]
 
 
-class FrameArtOrientationSensor(ChangedCoordinatorEntity, SensorEntity):
-    """Panel orientation reported by the art-app (landscape / portrait).
-
-    Read with get_current_rotation by the Frame Art coordinator; a
-    rotation_changed broadcast forces a re-read.
-    """
+class FrameOrientationSensor(ChangedCoordinatorEntity, SensorEntity):
+    """TV panel orientation (landscape / portrait)."""
 
     _attr_has_entity_name = True
-    _attr_translation_key = "art_orientation"
+    _attr_translation_key = "orientation"
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = ["landscape", "portrait"]
     _attr_entity_category = EntityCategory.DIAGNOSTIC
@@ -2157,7 +2184,7 @@ class FrameArtOrientationSensor(ChangedCoordinatorEntity, SensorEntity):
         device_unique_id: str,
     ) -> None:
         super().__init__(coordinator)
-        self._attr_unique_id = f"{entry.entry_id}_art_orientation"
+        self._attr_unique_id = f"{entry.entry_id}_orientation"
         self._device_name = device_name
         self._device_unique_id = device_unique_id
 

@@ -329,7 +329,7 @@
       "brightness_intensity": {
         "name": "Интензитет на яркостта"
       },
-      "art_orientation": {
+      "orientation": {
         "name": "Ориентация",
         "state": {
           "landscape": "Хоризонтална",
