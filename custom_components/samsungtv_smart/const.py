@@ -48,6 +48,8 @@ DATA_MOBILEBFF = "mobilebff"  # Shared quick-settings channel (api/mobilebff.py)
 DATA_ST_POWER = "st_power"  # SmartThings power coordinator, for diagnostics
 DATA_ART_CACHE = "art_cache"  # Shared ArtIdentifyCache instance (per entry)
 DATA_IP_CONTROL_STATE_COORDINATOR = "ip_control_state_coordinator"
+# Settle time of the per-mode picture numbers (shared_ip.PictureModeSettle)
+DATA_PICTURE_MODE_SETTLE = "picture_mode_settle"
 CONF_IS_FRAME_TV = "is_frame_tv"  # Persisted flag: TV confirmed as Frame TV
 # Bumped to a fresh value on every reconfigure so a reconfigure always changes
 # the reload fingerprint — even a same-host re-pair or port re-detect that

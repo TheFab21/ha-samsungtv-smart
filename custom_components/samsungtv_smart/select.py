@@ -65,6 +65,7 @@ from .const import (
     DATA_ART_API,
     DATA_CFG,
     DATA_MOBILEBFF,
+    DATA_PICTURE_MODE_SETTLE,
     DEFAULT_APP,
     DEFAULT_PORT,
     DOMAIN,
@@ -1435,6 +1436,16 @@ class SamsungTVIPControlPictureModeSelect(_SharedIPSelect):
         if self._record_direct_result(revision):
             self._apply_tv_value(applied, from_set=True)
             self._attr_available = True
+        # The per-mode picture numbers can start their settle time now: waiting
+        # for the shared state poll to notice would add up to its interval. (A
+        # switch made with the remote is only ever seen by that poll.)
+        settle = (
+            self.hass.data.get(DOMAIN, {})
+            .get(self._entry_id, {})
+            .get(DATA_PICTURE_MODE_SETTLE)
+        )
+        if settle is not None:
+            settle.switched(applied)
         clear_token_problem(self.hass, self._entry_id, METHOD_IP_CONTROL)
         self.async_write_ha_state()
 
