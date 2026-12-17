@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from numbers import Number
 import os
@@ -233,6 +234,15 @@ ENUM_OPTIONS = [
     CONF_POWER_ON_METHOD,
 ]
 
+# Setup reads the TV's id and MAC from http://<tv>:8001/api/v2/ as soon as the
+# websocket pairing is accepted, inside two seconds. A 2023 S90C (QE65S90C,
+# 23_PTM_QD_T09) let that read time out right after its pairing prompt was
+# accepted, and answered the same request in 25 ms a few minutes later. One
+# miss made the host address the entry's identity for good, so the read is
+# tried again before settling for the address.
+DEVICE_INFO_READS = 3
+DEVICE_INFO_RETRY_DELAY = 2
+
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -367,8 +377,30 @@ class SamsungTVSmartOAuth2FlowHandler(
             self._token = self._tv_info.ws_token
             self._ping_port = self._tv_info.ping_port
             if not skip_info:
-                self._device_info = await get_device_info(self._host, session)
+                self._device_info = await self._read_device_info(session)
         return result
+
+    async def _read_device_info(self, session) -> dict:
+        """Read the TV's id and MAC, again if the TV does not answer at once."""
+        for attempt in range(1, DEVICE_INFO_READS + 1):
+            if device_info := await get_device_info(self._host, session):
+                return device_info
+            if attempt < DEVICE_INFO_READS:
+                _LOGGER.debug(
+                    "No device info from %s (read %s of %s), trying again in %ss",
+                    self._host,
+                    attempt,
+                    DEVICE_INFO_READS,
+                    DEVICE_INFO_RETRY_DELAY,
+                )
+                await asyncio.sleep(DEVICE_INFO_RETRY_DELAY)
+        _LOGGER.warning(
+            "%s did not give its device info in %s reads: the entry is"
+            " identified by the host address instead of the TV's id",
+            self._host,
+            DEVICE_INFO_READS,
+        )
+        return {}
 
     async def _validate_smartthings_token(self, api_key: str) -> bool:
         """Validate SmartThings PAT token by making a test API call."""
@@ -727,8 +759,11 @@ class SamsungTVSmartOAuth2FlowHandler(
         Control) instead of guessing which mix of fields applies.
         """
         entry = self._get_reconfigure_entry()
-        if entry.unique_id == entry.data[CONF_HOST]:
-            return self.async_abort(reason="host_unique_id")
+        # An entry whose identity is the host address (the TV did not give its
+        # device info at setup) was refused here outright, which also kept it
+        # from ever pairing IP Control. No section needs the refusal: only the
+        # connection section changes the address, and the identity follows it
+        # there (_apply_reconfigure_and_reload).
 
         if not self._ws_name:
             self._ws_name = entry.data[CONF_WS_NAME]
@@ -1192,12 +1227,17 @@ class SamsungTVSmartOAuth2FlowHandler(
 
         # Update the entry data only; the update listener schedules the reload
         # (combining an in-flow reload with an update listener is deprecated).
-        retitle = (
+        entry_updates = (
             self._retitle(entry, updates[CONF_AUTH_METHOD])
             if CONF_AUTH_METHOD in updates
             else {}
         )
-        return self.async_update_and_abort(entry, data_updates=updates, **retitle)
+        # An entry identified by its host address keeps being identified by it:
+        # the entities of such an entry are registered under the entry id, so
+        # taking the TV's id now would register every one of them again.
+        if entry.unique_id == entry.data[CONF_HOST]:
+            entry_updates["unique_id"] = self._host
+        return self.async_update_and_abort(entry, data_updates=updates, **entry_updates)
 
     @staticmethod
     def _retitle(entry: ConfigEntry, auth_method: str) -> dict[str, str]:

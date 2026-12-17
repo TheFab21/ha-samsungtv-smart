@@ -120,7 +120,6 @@
     "abort": {
       "already_configured": "Ez a Samsung TV már konfigurálva van.",
       "unsupported_version": "Ehhez az integrációhoz legalább a HomeAssistant {req_ver} verzió szükséges, jelenleg a(z) {run_ver} verziót használja.",
-      "host_unique_id": "Cannot reconfigure: The TV's unique ID is based on the host address.",
       "oauth_failed": "OAuth authentication failed. Please try again.",
       "oauth_not_configured": "OAuth2 is not configured.\n\nPlease add SmartThings credentials in:\n**Settings → Devices & Services → Application Credentials**",
       "no_smartthings_integration": "No SmartThings integration found. Please set up SmartThings first or use another authentication method.",
