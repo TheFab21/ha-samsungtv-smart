@@ -67,6 +67,11 @@ MAX_REFUSALS = 3
 
 # Quick-settings ids that differ from the OCF name pictureModeControl takes.
 _OCF_BY_SETTING_ID = {"FilmMaker": "FilmmakerMode"}
+# While its input carries HDR, a 2023 S90C (QE65S90C, 23_PTM_QD_T09) lists the
+# HDR variant of every mode under an id of its own: DynamicHdr, StandardHdr,
+# EcoHdr, MovieHdr, FilmMakerHdr. pictureModeControl spells the same variants
+# DynamicHDR ... FilmmakerModeHDR, and refuses the quick-settings spelling.
+_SETTING_ID_HDR_SUFFIX = "hdr"
 
 
 # Outcomes of SamsungMobileBFF.async_apply_setting.
@@ -95,8 +100,22 @@ class PictureModeLayer:
 
 
 def picture_mode_ocf(setting_id: str) -> str:
-    """Return the pictureModeControl value for a quick-settings mode id."""
-    return _OCF_BY_SETTING_ID.get(setting_id, setting_id)
+    """Return the pictureModeControl value for a quick-settings mode id.
+
+    An HDR id (``MovieHdr``) gives the mode itself (``Movie``), like the
+    getter's ``MovieHDR`` does in the select: one option per mode, and the
+    suffix the TV reports at that moment is added when the mode is set (#400).
+    Sent as listed, ``MovieHdr`` was refused with -32002 and the TV showed
+    "This function isn't available", while ``MovieHDR`` was accepted.
+    """
+    base = setting_id
+    suffix_len = len(_SETTING_ID_HDR_SUFFIX)
+    if (
+        len(setting_id) > suffix_len
+        and setting_id[-suffix_len:].lower() == _SETTING_ID_HDR_SUFFIX
+    ):
+        base = setting_id[:-suffix_len]
+    return _OCF_BY_SETTING_ID.get(base, base)
 
 
 def parse_picture_mode_layer(layer: Any) -> PictureModeLayer | None:
