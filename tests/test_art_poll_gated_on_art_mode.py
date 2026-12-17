@@ -12,8 +12,8 @@ changed anything, because nothing was broken. The recovery backoff added in
 Neither the current artwork nor the slideshow state can change while art mode
 is off, so those reads are skipped and the already-published values are kept.
 get_artmode() is still polled every cycle: it is the request the TV does
-answer, and it is what tells us when to resume. Rotation is polled only in Art
-Mode; rotation_changed broadcasts update the cached orientation elsewhere.
+answer, and it is what tells us when to resume. Rotation is polled separately
+every 30 seconds in every mode.
 
 sensor.py needs Home Assistant to import, so the coordinator's update method is
 exec'd from source against a fake art API that records every request.
@@ -195,15 +195,21 @@ class ArtModeOffTest(unittest.TestCase):
         ):
             self.assertNotIn(request, self.coordinator._art_api.calls)
 
-    def test_orientation_is_not_polled_outside_art_mode(self):
-        self.assertNotIn("get_current_rotation", self.coordinator._art_api.calls)
+    def test_orientation_is_polled_outside_art_mode(self):
+        self.assertEqual(
+            self.coordinator._art_api.calls,
+            ["get_current_rotation"],
+        )
 
     def test_rotation_broadcast_updates_orientation_outside_art_mode(self):
         self.coordinator._art_api.rotation = "portrait"
         asyncio.run(self.coordinator._refresh_rotation("off"))
 
         self.assertEqual(self.coordinator._art_rotation, "portrait")
-        self.assertNotIn("get_current_rotation", self.coordinator._art_api.calls)
+        self.assertEqual(
+            self.coordinator._art_api.calls.count("get_current_rotation"),
+            1,
+        )
 
     def test_the_already_published_values_are_kept(self):
         self.assertEqual(self.data["current_artwork"], self.previous["current_artwork"])

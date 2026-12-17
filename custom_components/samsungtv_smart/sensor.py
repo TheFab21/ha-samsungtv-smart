@@ -894,16 +894,12 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                 )
 
     async def _refresh_rotation(self, art_mode: str | None) -> None:
-        """Poll orientation in Art Mode; broadcasts cover other modes."""
+        """Track panel orientation in every powered-on mode."""
         rotation = self._art_api.rotation
         if rotation is not None and rotation != self._art_rotation:
             self._art_rotation = rotation
             self._art_rotation_at = time.time()
             self._art_rotation_misses[art_mode == "on"] = 0
-
-        # Requests can hang on inputs/apps; rely on unsolicited broadcasts there.
-        if art_mode != "on":
-            return
 
         mode = art_mode == "on"
         if self._art_rotation_misses[mode] >= 2:
