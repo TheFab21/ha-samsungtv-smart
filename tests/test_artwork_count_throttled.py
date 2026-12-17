@@ -52,6 +52,7 @@ def _load_methods():
         "    def _artwork_count_is_fresh",
         "    def invalidate_artwork_count",
         "    async def _refresh_art_extras",
+        "    async def _refresh_rotation",
         "    def _publish_art_extras",
     )
     body = ""
@@ -73,6 +74,7 @@ def _load_methods():
         "CONF_SLIDESHOW_API": "slideshow_api",
         "CONF_CONTENT_LIST_INTERVAL": "content_list_interval",
         "DEFAULT_CONTENT_LIST_INTERVAL": 300,
+        "ROTATION_POLL_INTERVAL": 30,
         "Any": object,
     }
     exec(compile("class _Holder:\n" + body, "sensor.py", "exec"), namespace)
@@ -92,6 +94,7 @@ class _Log:
 class _ArtApi:
     def __init__(self):
         self.calls = []
+        self.rotation = None
 
     async def get_artmode(self):
         self.calls.append("get_artmode")
@@ -119,6 +122,7 @@ class _ArtApi:
 
     async def get_current_rotation(self):
         self.calls.append("get_current_rotation")
+        self.rotation = "landscape"
         return "landscape"
 
     async def get_art_picture_mode(self):
@@ -153,6 +157,8 @@ class _Coordinator(_Holder):
         self._art_device_info = None
         self._art_picture_mode = None
         self._art_rotation = None
+        self._art_rotation_at = None
+        self._art_rotation_misses = {False: 0, True: 0}
         self._art_extras_at = None
         self._art_extras_misses = 0
 
@@ -283,8 +289,31 @@ class ArtExtrasTest(unittest.TestCase):
     def test_a_broadcast_forces_a_rotation_re_read(self):
         self.c.poll()
         CLOCK.advance(5)
-        self.c.invalidate_artwork_count()
+        self.c._art_api.rotation = "portrait"
         self.c.poll()
+        self.assertEqual(self.c._art_api.calls.count("get_current_rotation"), 1)
+        self.assertEqual(self.c.data["art_rotation"], "portrait")
+
+
+class RotationPollTest(unittest.TestCase):
+    def setUp(self):
+        CLOCK.now = 1000.0
+        self.c = _Coordinator()
+
+    def test_rotation_poll_is_throttled_and_stops_after_two_misses(self):
+        async def silent():
+            self.c._art_api.calls.append("get_current_rotation")
+            return None
+
+        self.c._art_api.get_current_rotation = silent
+        asyncio.run(self.c._refresh_rotation("off"))
+        CLOCK.advance(5)
+        asyncio.run(self.c._refresh_rotation("off"))
+        self.assertEqual(self.c._art_api.calls.count("get_current_rotation"), 1)
+        CLOCK.advance(26)
+        asyncio.run(self.c._refresh_rotation("off"))
+        CLOCK.advance(31)
+        asyncio.run(self.c._refresh_rotation("off"))
         self.assertEqual(self.c._art_api.calls.count("get_current_rotation"), 2)
 
 

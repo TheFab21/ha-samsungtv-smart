@@ -407,6 +407,7 @@ class SamsungTVAsyncArt:
         # channel drop can expire on its own (ART_WS_STATE_RETENTION).
         self._art_mode: bool | None = None
         self._art_mode_retained_until: float | None = None
+        self.rotation: str | None = None
         # art_mode_changed broadcasts, numbered as they arrive, and the number
         # of the latest one per state. The switch's write guard confirms a
         # write by a broadcast of the requested state that arrived AFTER the
@@ -1221,6 +1222,8 @@ class SamsungTVAsyncArt:
         self._got_response_since_connect = True
 
         sub_event = data.get("event", "")
+        if sub_event == "rotation_changed":
+            self._update_rotation(data)
 
         # Update art mode status from events. Exclude set_artmode_status: it is
         # the reply to our OWN write, carrying 'status' (not 'value'), so reading
@@ -2825,6 +2828,7 @@ class SamsungTVAsyncArt:
         data = await self._send_art_request({"request": "get_device_info"})
         if not isinstance(data, dict):
             return None
+        self._update_rotation(data)
         return {
             key: value
             for key, value in data.items()
@@ -2836,7 +2840,14 @@ class SamsungTVAsyncArt:
         data = await self._send_art_request({"request": "get_current_rotation"})
         if not isinstance(data, dict):
             return None
+        self._update_rotation(data)
         return _ROTATION_STATUS.get(str(data.get("current_rotation_status")))
+
+    def _update_rotation(self, data: dict) -> None:
+        """Cache a valid panel orientation from an art-app response or broadcast."""
+        rotation = _ROTATION_STATUS.get(str(data.get("current_rotation_status")))
+        if rotation is not None:
+            self.rotation = rotation
 
     async def get_art_picture_mode(self) -> int | None:
         """Return the Art Mode picture type (platform value, 0 when unreadable)."""

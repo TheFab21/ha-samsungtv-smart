@@ -190,8 +190,8 @@
       }
     },
     "sensor": {
-      "art_orientation": {
-        "name": "Art-Ausrichtung",
+      "orientation": {
+        "name": "Ausrichtung",
         "state": {
           "landscape": "Querformat",
           "portrait": "Hochformat"

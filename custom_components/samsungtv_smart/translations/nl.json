@@ -190,7 +190,7 @@
       }
     },
     "sensor": {
-      "art_orientation": {
+      "orientation": {
         "name": "Art-oriëntatie",
         "state": {
           "landscape": "Liggend",
