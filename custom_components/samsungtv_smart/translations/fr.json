@@ -330,7 +330,7 @@
         "name": "Intensité de luminosité"
       },
       "orientation": {
-        "name": "Orientation Art",
+        "name": "Orientation",
         "state": {
           "landscape": "Paysage",
           "portrait": "Portrait"

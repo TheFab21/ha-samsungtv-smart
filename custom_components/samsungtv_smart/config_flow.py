@@ -253,7 +253,7 @@ class SamsungTVSmartOAuth2FlowHandler(
 
     DOMAIN = DOMAIN
     VERSION = 1
-    MINOR_VERSION = 2
+    MINOR_VERSION = 1
 
     def __init__(self) -> None:
         """Initialize flow."""

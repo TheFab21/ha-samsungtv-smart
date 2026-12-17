@@ -505,7 +505,7 @@
     },
     "sensor": {
       "orientation": {
-        "name": "Orientação Art",
+        "name": "Orientação",
         "state": {
           "landscape": "Paisagem",
           "portrait": "Retrato"

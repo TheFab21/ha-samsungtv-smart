@@ -12,7 +12,8 @@ changed anything, because nothing was broken. The recovery backoff added in
 Neither the current artwork nor the slideshow state can change while art mode
 is off, so those reads are skipped and the already-published values are kept.
 get_artmode() is still polled every cycle: it is the request the TV does
-answer, and it is what tells us when to resume.
+answer, and it is what tells us when to resume. Rotation is polled only in Art
+Mode; rotation_changed broadcasts update the cached orientation elsewhere.
 
 sensor.py needs Home Assistant to import, so the coordinator's update method is
 exec'd from source against a fake art API that records every request.
@@ -46,7 +47,22 @@ def _load_update_method():
     return namespace["_Holder"]._async_update_data
 
 
+def _load_refresh_rotation():
+    """Exec the coordinator's rotation helper against the fake Art API."""
+    start = SENSOR.index("    async def _refresh_rotation")
+    end = SENSOR.index("\n    def _publish_art_extras", start)
+    source = "class _Holder:\n" + SENSOR[start:end] + "\n"
+    namespace = {
+        "asyncio": asyncio,
+        "time": __import__("time"),
+        "ROTATION_POLL_INTERVAL": 30,
+    }
+    exec(compile(source, "sensor.py:_refresh_rotation", "exec"), namespace)
+    return namespace["_Holder"]._refresh_rotation
+
+
 _update = _load_update_method()
+_refresh_rotation = _load_refresh_rotation()
 
 
 class _Log:
@@ -67,6 +83,7 @@ class _ArtApi:
     def __init__(self, art_mode="off"):
         self.calls: list[str] = []
         self._art_mode = art_mode
+        self.rotation = None
 
     async def get_artmode(self):
         self.calls.append("get_artmode")
@@ -105,6 +122,9 @@ class _Coordinator:
         self._log = _Log()
         self._entry = _Entry()
         self._art_api = _ArtApi(art_mode)
+        self._art_rotation = None
+        self._art_rotation_at = None
+        self._art_rotation_misses = {False: 0, True: 0}
         self._media_player_art_mode = art_mode
         self.data = previous
         self._backoff_until = None
@@ -123,7 +143,7 @@ class _Coordinator:
         return False
 
     async def _refresh_rotation(self, art_mode):
-        self._art_rotation = await self._art_api.get_current_rotation()
+        await _refresh_rotation(self, art_mode)
 
     def _get_media_player_art_mode(self):
         return self._media_player_art_mode
@@ -175,11 +195,15 @@ class ArtModeOffTest(unittest.TestCase):
         ):
             self.assertNotIn(request, self.coordinator._art_api.calls)
 
-    def test_orientation_is_still_read_outside_art_mode(self):
-        self.assertEqual(
-            self.coordinator._art_api.calls,
-            ["get_current_rotation"],
-        )
+    def test_orientation_is_not_polled_outside_art_mode(self):
+        self.assertNotIn("get_current_rotation", self.coordinator._art_api.calls)
+
+    def test_rotation_broadcast_updates_orientation_outside_art_mode(self):
+        self.coordinator._art_api.rotation = "portrait"
+        asyncio.run(self.coordinator._refresh_rotation("off"))
+
+        self.assertEqual(self.coordinator._art_rotation, "portrait")
+        self.assertNotIn("get_current_rotation", self.coordinator._art_api.calls)
 
     def test_the_already_published_values_are_kept(self):
         self.assertEqual(self.data["current_artwork"], self.previous["current_artwork"])

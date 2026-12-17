@@ -306,14 +306,14 @@ class RotationPollTest(unittest.TestCase):
             return None
 
         self.c._art_api.get_current_rotation = silent
-        asyncio.run(self.c._refresh_rotation("off"))
+        asyncio.run(self.c._refresh_rotation("on"))
         CLOCK.advance(5)
-        asyncio.run(self.c._refresh_rotation("off"))
+        asyncio.run(self.c._refresh_rotation("on"))
         self.assertEqual(self.c._art_api.calls.count("get_current_rotation"), 1)
         CLOCK.advance(26)
-        asyncio.run(self.c._refresh_rotation("off"))
+        asyncio.run(self.c._refresh_rotation("on"))
         CLOCK.advance(31)
-        asyncio.run(self.c._refresh_rotation("off"))
+        asyncio.run(self.c._refresh_rotation("on"))
         self.assertEqual(self.c._art_api.calls.count("get_current_rotation"), 2)
 
 

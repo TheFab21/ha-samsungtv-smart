@@ -894,12 +894,16 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                 )
 
     async def _refresh_rotation(self, art_mode: str | None) -> None:
-        """Track panel orientation in every powered-on mode."""
+        """Poll orientation in Art Mode; broadcasts cover other modes."""
         rotation = self._art_api.rotation
         if rotation is not None and rotation != self._art_rotation:
             self._art_rotation = rotation
             self._art_rotation_at = time.time()
             self._art_rotation_misses[art_mode == "on"] = 0
+
+        # Requests can hang on inputs/apps; rely on unsolicited broadcasts there.
+        if art_mode != "on":
+            return
 
         mode = art_mode == "on"
         if self._art_rotation_misses[mode] >= 2:
@@ -2184,7 +2188,8 @@ class FrameOrientationSensor(ChangedCoordinatorEntity, SensorEntity):
         device_unique_id: str,
     ) -> None:
         super().__init__(coordinator)
-        self._attr_unique_id = f"{entry.entry_id}_orientation"
+        # Keep the original unique ID so existing registry customisations survive.
+        self._attr_unique_id = f"{entry.entry_id}_art_orientation"
         self._device_name = device_name
         self._device_unique_id = device_unique_id
 
