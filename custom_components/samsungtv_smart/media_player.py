@@ -3023,6 +3023,89 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                     return (display_name, source_key)
         return None
 
+    def _offers_local_inputs(self) -> bool:
+        """True when the TV's own input list fills in for an empty Source list.
+
+        Only where nothing else names the inputs: no Source list option, and no
+        SmartThings, whose discovery fills the list on its own. A Frame is
+        left out as well. Its inputs were not measured for this, and a Frame
+        2024 renames one through CEC while it is in use ("CINEMA 60" became
+        "Périphérique externe avec CINEMA 60" once the receiver was on), so the
+        name offered would change under an automation.
+        """
+        if getattr(self, "_st", None) or not getattr(
+            self, "_default_source_used", False
+        ):
+            return False
+        return self.support_art_mode == ArtModeSupport.UNSUPPORTED
+
+    def _sync_local_input_sources(self) -> None:
+        """Offer the inputs the TV lists, under the names the TV gives them.
+
+        A 2023 S90C (QE65S90C) with no Source list and no SmartThings listed
+        TV, HDMI2 as "PC" and HDMI4 as "Apple TV" on its quick-settings
+        channel, and the source list was TV, HDMI and the apps: no "PC", and
+        the one "Apple TV" was the app of that title. A name outside the
+        Source list falls through to the app list, so selecting it opened the
+        app, while the current source read "Apple TV" for the box on HDMI4.
+
+        Each HDMI input the TV lists joins the default list. Only connected
+        inputs are listed (HDMI1 and HDMI3, with nothing plugged in, were
+        not), so the list follows the TV as it is re-read. An input whose
+        title is already taken, by an app above all, gets its port added
+        ("Apple TV (HDMI4)"): the app keeps the name that opened it before.
+
+        The key decides the fallback when the quick-settings switch is
+        refused: inputSourceControl where IP Control is paired (it set and
+        read back HDMI3 and HDMI4 on that TV), the remote key otherwise.
+        """
+        if not self._offers_local_inputs():
+            if getattr(self, "_local_inputs_listed", False):
+                # Found to be a Frame after its inputs were listed (the art
+                # channel reports late at startup): back to the default list.
+                self._local_inputs_listed = False
+                if self._default_source_used and not self._st:
+                    self._source_list = dict(DEFAULT_SOURCE_LIST)
+            return
+        client = self._quick_settings()
+        if client is None or not client.sources:
+            # Channel closed (standby), or just reopened and not answered yet:
+            # the client has dropped its inputs. Keep offering the last ones
+            # read. The TV itself is always listed, so an empty list is never
+            # "nothing plugged in".
+            return
+        if not client.apps:
+            # The inputs are listed before the apps are (get.extsources is
+            # sent before get.apptiles), and an input sharing an app's title
+            # takes the port as a suffix. Offered now, "Apple TV" would be the
+            # input and turn into the app, with the input renamed, once the
+            # apps arrive. The apps come from this connection or the cache.
+            return
+        prefix = "KEY"
+        if (
+            self._get_ip_control_client() is not None
+            and getattr(self, "_ip_input_source_supported", None) is not False
+        ):
+            prefix = "IP"
+        source_list = dict(DEFAULT_SOURCE_LIST)
+        taken = {
+            str(name).casefold()
+            for names in (source_list, self._app_list, self._channel_list)
+            for name in names or ()
+        }
+        for title, short_id in client.hdmi_inputs():
+            name = title.strip() or short_id
+            if name.casefold() in taken:
+                name = f"{name} ({short_id})"
+            if name.casefold() in taken:
+                continue
+            taken.add(name.casefold())
+            source_list[name] = f"{prefix}_{short_id}"
+        if source_list != self._source_list:
+            self._log.debug("Sources from the TV's input list: %s", source_list)
+            self._source_list = source_list
+        self._local_inputs_listed = True
+
     def _get_st_sources(self):
         # A manually configured source list must always have priority
         custom_source_list = self._get_option(CONF_SOURCE_LIST, {})
@@ -3360,18 +3443,22 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
 
         Skipped while it cannot matter: an app in front, or IP Control already
         reporting an input that maps to the source list. _get_source takes
-        those first and never reaches the quick-settings reading.
+        those first and never reaches the quick-settings reading. Not skipped
+        when the list also says which inputs are offered: IP Control names the
+        input in use, not the ones that exist, so a device plugged in or
+        unplugged would only show at the next reload.
         """
         client = self._quick_settings()
         if client is None or not client.sources:
             return
-        if self._running_app != DEFAULT_APP:
-            return
-        if (ip_input := self._get_ip_control_input_source()) and (
-            self._resolve_source_by_id(ip_input)
-            or (self._source_list and ip_input in self._source_list)
-        ):
-            return
+        if not self._offers_local_inputs():
+            if self._running_app != DEFAULT_APP:
+                return
+            if (ip_input := self._get_ip_control_input_source()) and (
+                self._resolve_source_by_id(ip_input)
+                or (self._source_list and ip_input in self._source_list)
+            ):
+                return
         interval = self._get_option(
             CONF_IP_CONTROL_POLL_INTERVAL, DEFAULT_IP_CONTROL_POLL_INTERVAL
         )
@@ -3422,6 +3509,8 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         if self.state != MediaPlayerState.ON:
             self._source = None
             return self._source
+
+        self._sync_local_input_sources()
 
         # A running app is more specific than the physical TV input.
         if self._running_app != DEFAULT_APP:
@@ -4932,6 +5021,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             self._get_st_sources()
 
         self._gen_installed_app_list()
+        self._sync_local_input_sources()
 
         source_list = []
         source_list.extend(list(self._source_list))
