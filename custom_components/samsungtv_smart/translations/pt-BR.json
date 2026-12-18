@@ -120,7 +120,6 @@
     "abort": {
       "already_configured": "Essa TV Samsung já está configurada.",
       "unsupported_version": "Esta integração requer pelo menos a versão do HomeAssistant {req_ver}, você está executando a versão {run_ver}.",
-      "host_unique_id": "Cannot reconfigure: The TV's unique ID is based on the host address.",
       "oauth_failed": "OAuth authentication failed. Please try again.",
       "oauth_not_configured": "OAuth2 is not configured.\n\nPlease add SmartThings credentials in:\n**Settings → Devices & Services → Application Credentials**",
       "no_smartthings_integration": "No SmartThings integration found. Please set up SmartThings first or use another authentication method.",
