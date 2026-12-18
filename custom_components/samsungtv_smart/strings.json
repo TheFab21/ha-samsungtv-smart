@@ -120,7 +120,6 @@
     "abort": {
       "already_configured": "This TV is already configured.",
       "unsupported_version": "This integration requires Home Assistant {req_ver} or later. You are running {run_ver}.",
-      "host_unique_id": "Cannot reconfigure: The TV's unique ID is based on the host address.",
       "oauth_failed": "OAuth authentication failed. Please try again.",
       "oauth_not_configured": "OAuth2 is not configured.\n\nPlease add SmartThings credentials in:\n**Settings → Devices & Services → Application Credentials**",
       "no_smartthings_integration": "No SmartThings integration found. Please set up SmartThings first or use another authentication method.",

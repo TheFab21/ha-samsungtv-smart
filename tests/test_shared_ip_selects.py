@@ -13,8 +13,10 @@ from custom_components.samsungtv_smart.api.ipcontrol import (
 from custom_components.samsungtv_smart.const import (
     CONF_IP_CONTROL_TOKEN,
     DATA_IP_CONTROL_STATE_COORDINATOR,
+    DATA_PICTURE_MODE_SETTLE,
     DOMAIN,
 )
+from homeassistant.exceptions import HomeAssistantError
 
 
 class Coordinator:
@@ -423,3 +425,29 @@ async def test_force_update_keeps_the_original_polling_and_requests(setup_select
     await entity.async_update()
     assert client.async_get_speaker_select.await_count == 2
     assert client.async_get_external_speakers.await_count == 2
+
+
+async def test_a_picture_mode_set_from_ha_tells_the_numbers_at_once(setup_select):
+    """The per-mode numbers start their settle time from the echoed value."""
+    env = setup_select
+    settle = Mock()
+    env.hass.data[DOMAIN][env.entry.entry_id][DATA_PICTURE_MODE_SETTLE] = settle
+    entity, client = await env.create()
+    client.async_set_picture_mode.return_value = "MovieHDR"
+
+    await entity.async_select_option("movie")
+
+    settle.switched.assert_called_once_with("MovieHDR")
+
+
+async def test_a_refused_picture_mode_does_not_start_a_settle_time(setup_select):
+    env = setup_select
+    settle = Mock()
+    env.hass.data[DOMAIN][env.entry.entry_id][DATA_PICTURE_MODE_SETTLE] = settle
+    entity, client = await env.create()
+    client.async_set_picture_mode.side_effect = SamsungIPControlError("refused")
+
+    with pytest.raises(HomeAssistantError):
+        await entity.async_select_option("movie")
+
+    settle.switched.assert_not_called()

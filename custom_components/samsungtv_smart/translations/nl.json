@@ -408,7 +408,6 @@
     "abort": {
       "already_configured": "Deze tv is al geconfigureerd.",
       "unsupported_version": "Deze integratie vereist Home Assistant {req_ver} of nieuwer. Je gebruikt {run_ver}.",
-      "host_unique_id": "Opnieuw configureren niet mogelijk: de unieke id van de tv is gebaseerd op het hostadres.",
       "oauth_failed": "OAuth-authenticatie mislukt. Probeer het opnieuw.",
       "oauth_not_configured": "OAuth2 is niet geconfigureerd.\n\nVoeg SmartThings-inloggegevens toe in:\n**Instellingen → Apparaten & diensten → Inloggegevens van applicaties**",
       "no_smartthings_integration": "Geen SmartThings-integratie gevonden. Stel eerst SmartThings in of gebruik een andere authenticatiemethode.",

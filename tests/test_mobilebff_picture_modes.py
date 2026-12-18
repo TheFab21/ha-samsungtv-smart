@@ -23,6 +23,15 @@ TV_INPUT_MODES = [
     ("Movie", "Cinéma"),
     ("FilmMaker", "FILMMAKER MODE"),
 ]
+# A 2023 S90C (QE65S90C, 23_PTM_QD_T09) on an HDMI input carrying HDR: the
+# same five modes, each under an id of its own.
+HDR_INPUT_MODES = [
+    ("DynamicHdr", "Dynamic"),
+    ("StandardHdr", "Standard"),
+    ("EcoHdr", "Eco"),
+    ("MovieHdr", "Movie"),
+    ("FilmMakerHdr", "FILMMAKER MODE"),
+]
 
 
 def _layer(modes, current, layer_id=LAYER):
@@ -116,6 +125,23 @@ def test_out_of_range_index_leaves_the_current_mode_unknown():
 def test_quick_settings_ids_map_to_the_ocf_names_ip_control_takes():
     assert bff.picture_mode_ocf("FilmMaker") == "FilmmakerMode"
     assert bff.picture_mode_ocf("Movie") == "Movie"
+
+
+def test_an_hdr_id_maps_to_the_mode_itself():
+    # pictureModeControl refuses "MovieHdr" (-32002) and takes "MovieHDR": the
+    # select offers the mode and adds the suffix the getter reports.
+    assert bff.picture_mode_ocf("MovieHdr") == "Movie"
+    assert bff.picture_mode_ocf("FilmMakerHdr") == "FilmmakerMode"
+    assert bff.picture_mode_ocf("StandardHDR") == "Standard"
+    # Nothing to strip from a bare suffix.
+    assert bff.picture_mode_ocf("Hdr") == "Hdr"
+
+
+def test_an_hdr_list_keeps_the_tv_labels_and_the_current_mode():
+    layer = bff.parse_picture_mode_layer(_layer(HDR_INPUT_MODES, 2))
+    assert layer.labels == [label for _, label in HDR_INPUT_MODES]
+    assert layer.current == "EcoHdr"
+    assert layer.current_label == "Eco"
 
 
 # --- client ------------------------------------------------------------------
@@ -253,6 +279,63 @@ def test_ip_select_offers_the_modes_the_input_offers():
         "filmmaker_mode",
     ]
     assert entity._ocf_by_option["filmmaker_mode"] == "FilmmakerMode"
+
+
+def test_ip_select_offers_each_mode_once_while_hdr_plays():
+    # The TV reports EcoHDR, shown as "eco". The HDR list used to give
+    # dynamic_hdr ... film_maker_hdr, none of which was the current option,
+    # and every one of them was refused when picked.
+    entity = _ip_select(
+        bff.parse_picture_mode_layer(_layer(HDR_INPUT_MODES, 2)), current="eco"
+    )
+    assert entity._apply_local_modes() is True
+    assert entity._attr_options == [
+        "dynamic",
+        "standard",
+        "eco",
+        "movie",
+        "filmmaker_mode",
+    ]
+    assert entity._ocf_by_option["movie"] == "Movie"
+    assert entity._ocf_by_option["filmmaker_mode"] == "FilmmakerMode"
+
+
+def test_ip_select_sends_names_the_tv_takes_for_every_mode_it_lists(monkeypatch):
+    # Measured on the S90C with EcoHDR on screen: MovieHDR and EcoHDR were
+    # accepted, MovieHdr and MovieHdrHDR refused with the on-screen message.
+    entity = _ip_select(
+        bff.parse_picture_mode_layer(_layer(HDR_INPUT_MODES, 2)), current="eco"
+    )
+    entity._ocf_by_option = {}
+    entity._attr_options = []
+    entity._apply_local_modes()
+    entity._tv_value = "EcoHDR"
+    entity._last_usable_generated = None
+    entity._entry_id = "entry"
+    entity.hass = MagicMock()
+    entity.async_write_ha_state = lambda: None
+    entity._begin_shared_write = lambda: 1
+    entity._record_direct_result = lambda revision: False
+    sent = []
+
+    class _Client:
+        async def async_set_picture_mode(self, value, fallback=None):
+            sent.append((value, fallback))
+            return value
+
+    monkeypatch.setattr(entity, "_get_ip_control", lambda: _Client())
+    monkeypatch.setattr(sel, "clear_token_problem", lambda *a, **k: None)
+
+    for option in list(entity._attr_options):
+        asyncio.run(entity.async_select_option(option))
+
+    assert sent == [
+        ("DynamicHDR", "Dynamic"),
+        ("StandardHDR", "Standard"),
+        ("EcoHDR", "Eco"),
+        ("MovieHDR", "Movie"),
+        ("FilmmakerModeHDR", "FilmmakerMode"),
+    ]
 
 
 def test_ip_select_keeps_the_current_option_the_list_omits():

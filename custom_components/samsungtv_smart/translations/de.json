@@ -408,7 +408,6 @@
     "abort": {
       "already_configured": "Dieser Fernseher ist bereits konfiguriert.",
       "unsupported_version": "Diese Integration erfordert Home Assistant {req_ver} oder neuer. Du verwendest {run_ver}.",
-      "host_unique_id": "Neukonfiguration nicht möglich: Die eindeutige ID des Fernsehers basiert auf der Host-Adresse.",
       "oauth_failed": "OAuth-Authentifizierung fehlgeschlagen. Bitte versuche es erneut.",
       "oauth_not_configured": "OAuth2 ist nicht konfiguriert.\n\nBitte füge SmartThings-Zugangsdaten hinzu unter:\n**Einstellungen → Geräte & Dienste → Anmeldedaten für Anwendungen**",
       "no_smartthings_integration": "Keine SmartThings-Integration gefunden. Bitte richte zuerst SmartThings ein oder verwende eine andere Authentifizierungsmethode.",
