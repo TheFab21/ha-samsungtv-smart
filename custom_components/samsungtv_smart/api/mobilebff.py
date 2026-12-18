@@ -966,7 +966,7 @@ class SamsungMobileBFF:
             for source in self.sources
             if _HDMI_SHORT_ID.match(source.short_id)
         )
-      
+
     async def async_read_settings(self) -> bool:
         """Read the quick settings again; True once the TV has answered.
 
