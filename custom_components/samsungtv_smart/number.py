@@ -50,6 +50,7 @@ from .const import (
     CONF_WS_NAME,
     DATA_ART_API,
     DATA_CFG,
+    DATA_PICTURE_MODE_SETTLE,
     DEFAULT_PORT,
     DOMAIN,
     WS_PREFIX,
@@ -57,6 +58,7 @@ from .const import (
 )
 from .coordinator_entity import ChangedCoordinatorEntity
 from .ip_settings import IP_NUMBERS, IPSettingEntity
+from .shared_ip import PictureModeSettle
 from .token_notify import METHOD_IP_CONTROL, clear_token_problem, notify_token_problem
 
 _LOGGER = logging.getLogger(__name__)
@@ -115,12 +117,23 @@ async def async_setup_entry(
     device_name = config.get(CONF_NAME) or entry.title or host
 
     if _ip_control_active(entry):
+        # The backlight and the five picture sliders are kept per picture
+        # mode, so both read again when the reported mode changes.
+        picture_mode = PictureModeSettle(hass, entry.entry_id)
+        entry_data = hass.data[DOMAIN][entry.entry_id]
+        entry_data[DATA_PICTURE_MODE_SETTLE] = picture_mode
+
+        def _unload_picture_mode() -> None:
+            picture_mode.close()
+            entry_data.pop(DATA_PICTURE_MODE_SETTLE, None)
+
+        entry.async_on_unload(_unload_picture_mode)
         # Backlight self-polls (single value, its own <field>Control getter that
         # works on all models); add it with update-before-add.
         async_add_entities(
             [
                 SamsungTVIPControlBacklightNumber(
-                    hass, entry, host, device_name, device_unique_id
+                    hass, entry, host, device_name, device_unique_id, picture_mode
                 )
             ],
             True,
@@ -137,7 +150,7 @@ async def async_setup_entry(
         )
         # The five expert picture sliders share one getVideoStates coordinator
         # so they never open concurrent connections to port 1516.
-        video_coordinator = IPControlVideoCoordinator(hass, entry, host)
+        video_coordinator = IPControlVideoCoordinator(hass, entry, host, picture_mode)
         async_add_entities(
             SamsungTVIPControlPictureNumber(
                 video_coordinator, entry, host, device_name, device_unique_id, setting
@@ -224,6 +237,7 @@ class SamsungTVIPControlBacklightNumber(NumberEntity):
         host: str,
         device_name: str,
         device_unique_id: str,
+        picture_mode: PictureModeSettle | None = None,
     ) -> None:
         """Initialize the IP Control backlight number."""
         self.hass = hass
@@ -237,6 +251,39 @@ class SamsungTVIPControlBacklightNumber(NumberEntity):
         self._attr_translation_key = "ip_backlight"
         self._attr_native_value: float | None = None
         self._attr_available = False
+        self._picture_mode = picture_mode
+        self._unsub_picture_mode: CALLBACK_TYPE | None = None
+
+    async def async_added_to_hass(self) -> None:
+        """Read again when the TV has settled in another picture mode.
+
+        The TV keeps a backlight per picture mode, and separately for SDR and
+        HDR. Measured on a 2023 S90C (QE65S90C) with an HDR source: Eco 28,
+        Movie 36, Filmmaker 50, Standard 6, Dynamic 50. Left to the platform's
+        30 s poll alone, the number showed 50 after a switch to Standard while
+        the TV was at 6. The shared state poll reports the switch, HDR suffix
+        included, within its own interval (10 s by default).
+        """
+        await super().async_added_to_hass()
+        if self._picture_mode is not None:
+            self._unsub_picture_mode = self._picture_mode.add_listener(
+                self._picture_mode_settled
+            )
+            self._picture_mode.bind()
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Stop following the picture mode."""
+        await super().async_will_remove_from_hass()
+        if self._unsub_picture_mode is not None:
+            self._unsub_picture_mode()
+            self._unsub_picture_mode = None
+
+    @callback
+    def _picture_mode_settled(self) -> None:
+        """Read the new mode's backlight through the ordinary update path."""
+        if self.hass is None or self.entity_id is None:
+            return
+        self.async_schedule_update_ha_state(True)
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -304,6 +351,10 @@ class SamsungTVIPControlBacklightNumber(NumberEntity):
             ) from ex
 
         clear_token_problem(self.hass, self._entry_id, METHOD_IP_CONTROL)
+        if self._picture_mode is not None:
+            # The echo is the value just set; a read in the next few seconds
+            # can still be another variant's, so none is used until then.
+            self._picture_mode.hold()
         self.async_write_ha_state()
 
     async def async_update(self) -> None:
@@ -328,6 +379,17 @@ class SamsungTVIPControlBacklightNumber(NumberEntity):
         if client is None:
             self._mark_unavailable()
             return
+
+        if self._picture_mode is not None:
+            if self._unsub_picture_mode is not None:
+                # The shared state poll may have been created after this entity.
+                self._picture_mode.bind()
+            if self._picture_mode.settling and self._attr_available:
+                # Right after a picture mode switch or a write the TV can
+                # answer with another variant's backlight (see
+                # PICTURE_MODE_SETTLE). Keep the value shown; the read due at
+                # the end of the settle time, or the next poll, replaces it.
+                return
 
         try:
             self._attr_native_value = await client.async_get_backlight()
@@ -424,6 +486,7 @@ class IPControlVideoCoordinator(DataUpdateCoordinator):
         hass: HomeAssistant,
         entry: ConfigEntry,
         host: str,
+        picture_mode: PictureModeSettle | None = None,
     ) -> None:
         """Initialize the video-state coordinator."""
         super().__init__(
@@ -441,6 +504,20 @@ class IPControlVideoCoordinator(DataUpdateCoordinator):
         # and a slider sitting "unavailable" gave no way to tell whether the TV
         # omitted the field or returned it empty (#206).
         self._logged_fields: tuple[str, ...] | None = None
+        # These five values are kept per picture mode, like the backlight, so
+        # the snapshot is taken again once the TV has settled in a new mode
+        # instead of showing the previous mode's values until the next poll.
+        self._picture_mode = picture_mode
+        if picture_mode is not None:
+            picture_mode.add_listener(self._picture_mode_settled)
+
+    @callback
+    def _picture_mode_settled(self) -> None:
+        """Take a fresh snapshot for the new picture mode."""
+        self.hass.async_create_background_task(
+            self.async_request_refresh(),
+            f"ip_control_video_picture_mode_refresh_{self._entry.entry_id}",
+        )
 
     def _device_title(self) -> str:
         entry = self.hass.config_entries.async_get_entry(self._entry.entry_id)
@@ -475,6 +552,13 @@ class IPControlVideoCoordinator(DataUpdateCoordinator):
         client = self.get_ip_control()
         if client is None:
             raise UpdateFailed("IP Control is not paired or is disabled")
+        if self._picture_mode is not None:
+            # The shared state poll may have been created after this one.
+            self._picture_mode.bind()
+            if self._picture_mode.settling and self.data:
+                # Mid-switch: keep the snapshot; the refresh due at the end of
+                # the settle time replaces it.
+                return self.data
         try:
             data = await client.async_get_video_states()
         except SamsungIPControlAuthError as ex:
