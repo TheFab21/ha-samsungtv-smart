@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
 import logging
@@ -2618,12 +2619,54 @@ class SamsungTVAmbientLightSensor(SensorEntity):
             identifiers={(DOMAIN, device_unique_id)},
             name=device_name,
         )
+        self._unsub: Callable[[], None] | None = None
+        self._listening: object | None = None
 
     @property
     def _client(self):
         """The MobileBFF client, created by the select platform, or None."""
         data = self.hass.data.get(DOMAIN, {}).get(self._entry.entry_id)
         return data.get(DATA_MOBILEBFF) if isinstance(data, dict) else None
+
+    def _ensure_listener(self) -> None:
+        """Attach to the client's push listener once it exists.
+
+        The MobileBFF client is created by the select platform, possibly after
+        this entity, so this runs at setup and again on each poll until the
+        client appears — then the TV's pushes update the sensor at once instead
+        of waiting for the next poll.
+        """
+        client = self._client
+        if client is self._listening:
+            return
+        if self._unsub is not None:
+            self._unsub()
+            self._unsub = None
+        self._listening = client
+        if client is not None:
+            self._unsub = client.add_listener(self._pushed)
+
+    @callback
+    def _pushed(self) -> None:
+        """A register push arrived: reflect the new level immediately."""
+        self.async_write_ha_state()
+
+    async def async_added_to_hass(self) -> None:
+        """Attach to the push listener as soon as the entity is added."""
+        await super().async_added_to_hass()
+        self._ensure_listener()
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Detach from the push listener."""
+        if self._unsub is not None:
+            self._unsub()
+            self._unsub = None
+        self._listening = None
+        await super().async_will_remove_from_hass()
+
+    async def async_update(self) -> None:
+        """Backstop poll; also (re)attach the listener if the client appeared."""
+        self._ensure_listener()
 
     @property
     def available(self) -> bool:
