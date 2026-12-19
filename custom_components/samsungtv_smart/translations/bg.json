@@ -384,7 +384,7 @@
         "name": "Спестена енергия"
       },
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Ниво на околната светлина"
       }
     },
     "switch": {
