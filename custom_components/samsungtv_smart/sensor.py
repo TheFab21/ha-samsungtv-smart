@@ -2591,8 +2591,9 @@ class SamsungTVAmbientLightSensor(SensorEntity):
     higher in a lit room). It is a device-specific level, NOT lux, so the
     sensor carries no unit or device class. Local only, no SmartThings; the
     value comes from the MobileBFF channel, which exists only while the TV is
-    in normal viewing (not off, not Art Mode). Opt-in, diagnostic, because the
-    scale is undocumented and not every model reports it.
+    in normal viewing (not off, not Art Mode). Diagnostic, because the scale is
+    undocumented and not every model reports it; enabled by default, and simply
+    unavailable on a TV that never reports the field.
     """
 
     _attr_has_entity_name = True
@@ -2600,7 +2601,6 @@ class SamsungTVAmbientLightSensor(SensorEntity):
     _attr_icon = "mdi:brightness-6"
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_entity_category = EntityCategory.DIAGNOSTIC
-    _attr_entity_registry_enabled_default = False
     _attr_should_poll = True
 
     def __init__(

@@ -12,6 +12,7 @@ from types import SimpleNamespace
 
 from custom_components.samsungtv_smart.api import mobilebff as bff
 from custom_components.samsungtv_smart.const import DATA_MOBILEBFF, DOMAIN
+from homeassistant.helpers.entity import EntityCategory
 
 # A trimmed copy of a real register struct; only LUXL matters here.
 REGISTERS = {
@@ -122,12 +123,13 @@ def _sensor_with(client):
     return sensor_mod.SamsungTVAmbientLightSensor(hass, entry, "TV", "uid")
 
 
-def test_sensor_reads_the_level_lazily_and_is_opt_in():
+def test_sensor_reads_the_level_and_has_no_lux_semantics():
     s = _sensor_with(SimpleNamespace(connected=True, ambient_light=9))
     assert s.native_value == 9
     assert s.available is True
-    # diagnostic + disabled by default + no unit/device class (it is not lux)
-    assert s._attr_entity_registry_enabled_default is False
+    # enabled by default, diagnostic, and no unit/device class (it is not lux)
+    assert s.entity_registry_enabled_default is True
+    assert s.entity_category == EntityCategory.DIAGNOSTIC
     assert s.native_unit_of_measurement is None
     assert s.device_class is None
 
