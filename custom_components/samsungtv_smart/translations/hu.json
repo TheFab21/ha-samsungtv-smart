@@ -563,6 +563,9 @@
       },
       "st_energy_saved": {
         "name": "Megtakarított energia"
+      },
+      "ambient_light": {
+        "name": "Ambient light"
       }
     },
     "number": {

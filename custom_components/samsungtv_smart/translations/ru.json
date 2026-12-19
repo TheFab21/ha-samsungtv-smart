@@ -58,6 +58,11 @@
       "art_brightness_reset": {
         "name": "Сбросить яркость"
       }
+    },
+    "sensor": {
+      "ambient_light": {
+        "name": "Ambient light"
+      }
     }
   }
 }

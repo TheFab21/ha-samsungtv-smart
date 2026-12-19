@@ -58,6 +58,11 @@
       "art_brightness_reset": {
         "name": "Šviesumo nustatymas iš naujo"
       }
+    },
+    "sensor": {
+      "ambient_light": {
+        "name": "Ambient light"
+      }
     }
   }
 }

@@ -58,6 +58,11 @@
       "art_brightness_reset": {
         "name": "Heleduse lähtestamine"
       }
+    },
+    "sensor": {
+      "ambient_light": {
+        "name": "Ambient light"
+      }
     }
   }
 }

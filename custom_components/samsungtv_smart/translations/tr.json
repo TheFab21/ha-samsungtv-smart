@@ -58,6 +58,11 @@
       "art_brightness_reset": {
         "name": "Parlaklık Sıfırlama"
       }
+    },
+    "sensor": {
+      "ambient_light": {
+        "name": "Ambient light"
+      }
     }
   }
 }

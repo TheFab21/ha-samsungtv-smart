@@ -58,6 +58,11 @@
       "art_brightness_reset": {
         "name": "亮度重设"
       }
+    },
+    "sensor": {
+      "ambient_light": {
+        "name": "Ambient light"
+      }
     }
   }
 }

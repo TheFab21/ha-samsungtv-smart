@@ -250,6 +250,9 @@
       },
       "st_energy_saved": {
         "name": "Bespaarde energie"
+      },
+      "ambient_light": {
+        "name": "Ambient light"
       }
     },
     "number": {
