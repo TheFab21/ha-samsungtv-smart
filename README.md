@@ -974,7 +974,7 @@ These are called on the `media_player` entity.
 | `media_player.mute_volume` | Mute/unmute |
 | `media_player.set_volume_level` | Set volume level (0.0–1.0) |
 | `media_player.select_source` | Switch input source or launch an app |
-| `media_player.play_media` | Send a key command or launch a URL |
+| `media_player.play_media` | Send a key command, open a web page (`browser`) or play a media URL (`url`) |
 | `samsungtv_smart.select_picture_mode` | Change picture mode |
 | `samsungtv_smart.start_hue_sync` | Start Philips Hue Sync (launches the Hue Sync TV app first if no sync session is running) |
 | `samsungtv_smart.stop_hue_sync` | Stop Philips Hue Sync |
@@ -991,6 +991,19 @@ data:
   media_content_type: send_key
   media_content_id: KEY_MUTE
 ```
+
+**Opening a web page:** use `media_content_type: browser`.
+
+```yaml
+action: media_player.play_media
+target:
+  entity_id: media_player.samsung_tv
+data:
+  media_content_type: browser
+  media_content_id: "https://www.example.com"
+```
+
+`browser` goes straight to the TV's browser: IP Control first (`directAccessControl`, the route that loads the URL on 2023–2024 Frames, Tizen 9), then the WebSocket launch. `url` is meant for a **media file**: it is offered to the TV's DLNA player first, and reaches the browser only if the TV refuses it. Measured on a 2023 Frame, the TV refused a web page and the browser opened it, but a TV whose DLNA player accepts any address would try to play the page as a video, so prefer `browser` for web pages. On some 2025 Tizen 10 sets the TV refuses the browser launch over IP Control and the WebSocket launch does not pass the URL; there is no other local way to open a URL there yet ([#525](https://github.com/TheFab21/ha-samsungtv-smart/issues/525)).
 
 ### Driving the TV like a remote (D-pad, Home, Back…)
 
