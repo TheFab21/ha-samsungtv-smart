@@ -111,6 +111,15 @@ class MatteValidationTest(unittest.TestCase):
         self.assertIsNone(_validate(device, ""))
         self.assertIsNone(_validate(device, None))
 
+    def test_upper_case_ids_reported_by_the_tv_pass(self):
+        # get_current_artwork / get_slideshow_status return e.g. "NONE" and
+        # "SHADOWBOX_POLAR"; copying one into art_upload must not be refused.
+        device = _device(TYPES, COLORS)
+        self.assertIsNone(_validate(device, "NONE"))
+        self.assertIsNone(_validate(device, "SHADOWBOX_POLAR"))
+        self.assertIsNone(_validate(device, "Modern_Apricot"))
+        self.assertIsNotNone(_validate(device, "SHADOWBOX_NEON"))
+
     def test_unreadable_list_never_blocks_an_upload(self):
         device = _device(TYPES, COLORS, raises=True)
         self.assertIsNone(_validate(device, "anything_at_all"))
