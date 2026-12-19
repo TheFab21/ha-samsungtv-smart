@@ -788,11 +788,11 @@
     },
     "art_set_brightness": {
       "name": "Imposta la luminosità della modalità Arte",
-      "description": "Imposta il livello di luminosità della modalità Arte. Il valore 0-100 viene convertito nella scala 1-10 della TV.",
+      "description": "Imposta il livello di luminosità della modalità Arte. Il valore 0-100 viene convertito nella scala 0-10 della TV.",
       "fields": {
         "brightness": {
           "name": "Luminosità",
-          "description": "Livello di luminosità (0-100, convertito nella scala 1-10 della TV)"
+          "description": "Livello di luminosità (0-100, convertito nella scala 0-10 della TV)"
         },
         "wake": {
           "name": "Accendi la TV",
@@ -802,7 +802,7 @@
     },
     "art_get_brightness": {
       "name": "Ottieni la luminosità della modalità Arte",
-      "description": "Ottiene il livello di luminosità attuale della modalità Arte. Restituisce sia la scala della TV (1-10) sia quella dell'interfaccia (0-100)."
+      "description": "Ottiene il livello di luminosità attuale della modalità Arte. Restituisce sia la scala della TV (0-10) sia quella dell'interfaccia (0-100)."
     },
     "art_set_color_temperature": {
       "name": "Imposta la temperatura del colore della modalità Arte",

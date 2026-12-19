@@ -352,14 +352,14 @@ art_get_thumbnails_batch:
 
 art_set_brightness:
   name: Set Art Mode Brightness
-  description: Set the brightness level for Art Mode display. Input 0-100 is converted to TV's 1-10 scale.
+  description: Set the brightness level for Art Mode display. Input 0-100 is converted to TV's 0-10 scale.
   target:
     entity:
       integration: samsungtv_smart
   fields:
     brightness:
       name: Brightness
-      description: Brightness level (0-100, converted to TV's 1-10 scale)
+      description: Brightness level (0-100, converted to TV's 0-10 scale)
       required: true
       example: 50
       selector:
@@ -381,7 +381,7 @@ art_set_brightness:
 
 art_get_brightness:
   name: Get Art Mode Brightness
-  description: Get the current brightness level for Art Mode display. Returns both TV scale (1-10) and UI scale (0-100).
+  description: Get the current brightness level for Art Mode display. Returns both TV scale (0-10) and UI scale (0-100).
   target:
     entity:
       integration: samsungtv_smart

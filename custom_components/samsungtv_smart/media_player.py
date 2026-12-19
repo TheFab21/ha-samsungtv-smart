@@ -8321,7 +8321,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
     ) -> dict:
         """Set Art Mode brightness.
 
-        Accepts brightness 0-100 from UI and converts to TV's 1-10 scale.
+        Accepts brightness 0-100 from UI and converts to TV's 0-10 scale.
         ``wake`` false leaves a TV that is not showing Art Mode alone, as in
         ``async_art_select_image``.
         """
@@ -8341,17 +8341,10 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             return {"error": "Failed to turn on TV"}
 
         try:
-            # Convert 0-100 scale to 1-10 scale for the TV API
-            # 0-10 -> 1, 11-20 -> 2, ..., 91-100 -> 10
-            tv_brightness = max(
-                1,
-                min(
-                    10,
-                    (brightness // 10)
-                    + (1 if brightness % 10 > 0 or brightness == 0 else 0),
-                ),
-            )
-            # Simpler: map 0->1, 10->1, 20->2, ..., 100->10
+            # 0-100 from the UI to the TV's 0-10 scale: 0 -> 0, 10 -> 1, ...,
+            # 100 -> 10. 0 is the TV's own minimum (reported min "0", and
+            # accepted by set_brightness on a 2023 Frame); any other value
+            # rounds to at least 1 so a small slider move is not read as 0.
             if brightness == 0:
                 tv_brightness = 0
             else:
@@ -8378,7 +8371,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
     async def async_art_get_brightness(self) -> dict:
         """Get Art Mode brightness.
 
-        Returns brightness in both TV scale (1-10) and UI scale (0-100).
+        Returns brightness in both TV scale (0-10) and UI scale (0-100).
         """
         if not await self._ensure_frame_tv_check():
             self._log.warning("Frame TV art mode is not supported on this device")
@@ -8389,7 +8382,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             tv_value = result.get("value") if isinstance(result, dict) else result
             if tv_value is not None:
                 tv_value = int(tv_value)
-            # Convert TV's 1-10 scale to 0-100 for UI
+            # Convert TV's 0-10 scale to 0-100 for UI
             ui_brightness = tv_value * 10 if tv_value is not None else None
             return {"brightness_tv": tv_value, "brightness_ui": ui_brightness}
         except Exception as ex:
