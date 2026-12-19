@@ -252,7 +252,7 @@
         "name": "Eingesparte Energie"
       },
       "ambient_light": {
-        "name": "Umgebungslicht"
+        "name": "Umgebungslichtstufe"
       }
     },
     "number": {

@@ -384,7 +384,7 @@
         "name": "Energy saved"
       },
       "ambient_light": {
-        "name": "Ambient light"
+        "name": "Ambient light level"
       }
     },
     "switch": {
