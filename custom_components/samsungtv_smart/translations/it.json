@@ -601,6 +601,364 @@
     }
   },
   "services": {
+    "select_picture_mode": {
+      "name": "Seleziona modalità immagine",
+      "description": "Invia alla TV Samsung il comando per cambiare la modalità immagine.",
+      "fields": {
+        "picture_mode": {
+          "name": "Modalità immagine",
+          "description": "Nome della modalità immagine a cui passare. Le opzioni possibili si trovano nell'attributo di stato picture_mode_list. Viene applicata tramite IP Control se associato e supportato dalla TV, poi tramite SmartThings, infine con un tasto del telecomando."
+        }
+      }
+    },
+    "start_hue_sync": {
+      "name": "Avvia Hue Sync",
+      "description": "Avvia Philips Hue Sync. Se non è in corso alcuna sessione di sincronizzazione, apre prima l'app Hue Sync sulla TV."
+    },
+    "stop_hue_sync": {
+      "name": "Ferma Hue Sync",
+      "description": "Ferma Philips Hue Sync sulla TV."
+    },
+    "send_text": {
+      "name": "Invia testo",
+      "description": "Scrive una stringa di testo in un campo di testo nativo di Tizen (ricerca nelle impostazioni, barra degli indirizzi del browser web integrato, campo della password Wi-Fi o di accesso), dove viene mostrata la tastiera su schermo di Tizen. NON funziona nelle schermate di ricerca delle app di streaming (Netflix, YouTube, Prime...), che disegnano una propria griglia di caratteri invece di un campo di testo Tizen.",
+      "fields": {
+        "text": {
+          "name": "Testo",
+          "description": "Il testo da scrivere sulla TV."
+        }
+      }
+    },
+    "art_get_artmode": {
+      "name": "Ottieni lo stato della modalità Arte",
+      "description": "Ottiene lo stato attuale della modalità Arte dalla TV Samsung Frame."
+    },
+    "art_set_artmode": {
+      "name": "Imposta lo stato della modalità Arte",
+      "description": "Attiva o disattiva la modalità Arte sulla TV Samsung Frame.",
+      "fields": {
+        "enabled": {
+          "name": "Attivata",
+          "description": "True per attivare la modalità Arte, False per disattivarla"
+        }
+      }
+    },
+    "art_available": {
+      "name": "Ottieni le opere disponibili",
+      "description": "Ottiene l'elenco di tutte le opere disponibili sulla TV Samsung Frame.",
+      "fields": {
+        "category_id": {
+          "name": "ID categoria",
+          "description": "Filtro di categoria facoltativo (MY-C0002 per Le mie foto, MY-C0004 per i preferiti)"
+        }
+      }
+    },
+    "art_get_current": {
+      "name": "Ottieni l'opera attuale",
+      "description": "Ottiene le informazioni sull'opera attualmente visualizzata."
+    },
+    "art_identify": {
+      "name": "Identifica l'opera",
+      "description": "Identifica l'opera attualmente visualizzata su una TV Frame tramite una ricerca inversa per immagini (Google Vision) confermata da un LLM. Richiede la configurazione delle opzioni facoltative di identificazione delle opere d'arte. Restituisce i metadati (usa una variabile di risposta). I risultati sono conservati nella cache per ogni opera.",
+      "fields": {
+        "force": {
+          "name": "Forza aggiornamento",
+          "description": "Ignora la cache ed esegue di nuovo l'identificazione di questa opera."
+        }
+      }
+    },
+    "art_select_image": {
+      "name": "Seleziona opera",
+      "description": "Seleziona e visualizza un'opera specifica.",
+      "fields": {
+        "content_id": {
+          "name": "ID contenuto",
+          "description": "L'ID contenuto dell'opera (ad es. SAM-F0206, MY_F0001)"
+        },
+        "category_id": {
+          "name": "ID categoria",
+          "description": "ID categoria facoltativo"
+        },
+        "show": {
+          "name": "Mostra subito",
+          "description": "Se true, visualizza subito l'opera"
+        },
+        "wake": {
+          "name": "Accendi la TV",
+          "description": "Se true (predefinito), prima accende la TV e la porta in modalità Arte. Se false, cambia l'opera solo quando la modalità Arte è già sullo schermo e altrimenti non fa nulla: utile per i cicli di presentazione che continuano mentre la TV è spenta."
+        }
+      }
+    },
+    "art_upload": {
+      "name": "Carica opera",
+      "description": "Carica un file immagine sulla TV Samsung Frame.",
+      "fields": {
+        "file_path": {
+          "name": "Percorso del file",
+          "description": "Percorso del file immagine da caricare"
+        },
+        "matte_id": {
+          "name": "Stile del passepartout",
+          "description": "Stile del passepartout, \"type_color\" (ad es. modern_apricot, shadowbox_polar). Entrambe le parti devono esistere sulla TUA TV: chiama art_get_matte_list per vedere i suoi elenchi, oppure leggi le opzioni dei selettori Passepartout / Colore passepartout. Un ID che la TV non conosce viene rifiutato prima del caricamento. Usa \"none\" per non avere il passepartout."
+        },
+        "file_type": {
+          "name": "Tipo di file",
+          "description": "Tipo di file immagine (png o jpg)"
+        },
+        "show": {
+          "name": "Mostra subito",
+          "description": "Visualizza l'opera sulla TV appena viene caricata."
+        }
+      }
+    },
+    "art_upload_batch": {
+      "name": "Carica più opere",
+      "description": "Carica sulla TV Frame tutte le immagini (jpg/png) di una cartella. Eseguendo di nuovo l'azione sulla stessa cartella vengono caricati solo i file nuovi o modificati (un file nascosto nella cartella tiene traccia di ciò che è stato caricato) e i caricamenti sono distanziati, così i gruppi numerosi non si interrompono a metà. Restituisce i content_ids caricati (usa una variabile di risposta).",
+      "fields": {
+        "folder": {
+          "name": "Cartella",
+          "description": "Percorso assoluto della cartella di immagini da caricare."
+        },
+        "matte_id": {
+          "name": "Stile del passepartout",
+          "description": "Stile del passepartout (formato: type_color, ad es. modern_apricot, shadowbox_polar)."
+        },
+        "throttle": {
+          "name": "Pausa (secondi)",
+          "description": "Attesa tra un caricamento e l'altro. Senza pause, i gruppi numerosi non riescono."
+        },
+        "skip_unchanged": {
+          "name": "Salta i file non modificati",
+          "description": "Salta i file già caricati e non modificati dall'ultima esecuzione."
+        },
+        "dedup": {
+          "name": "Salta i duplicati visivi",
+          "description": "Salta anche i file visivamente uguali a opere già presenti sulla TV (confrontati con le miniature scaricate). Il confronto è rigoroso per evitare esclusioni errate. Richiede che le miniature siano già state scaricate."
+        }
+      }
+    },
+    "art_delete": {
+      "name": "Elimina opera",
+      "description": "Elimina dalla TV un'opera caricata. Si possono eliminare solo i contenuti caricati dall'utente (MY-* o MY_*).",
+      "fields": {
+        "content_id": {
+          "name": "ID contenuto",
+          "description": "L'ID contenuto da eliminare (deve iniziare con MY- o MY_)"
+        }
+      }
+    },
+    "art_get_thumbnail": {
+      "name": "Ottieni la miniatura dell'opera",
+      "description": "Scarica la miniatura di un'opera specifica. Le miniature vengono salvate in /config/.storage/samsungtv_smart/frame_art/ in sottocartelle ordinate (personal/, store/, other/). Se il file esiste già viene saltato, a meno che Forza download non sia attivo. Funziona con tutti i tipi di immagine, compreso Samsung Art Store.",
+      "fields": {
+        "content_id": {
+          "name": "ID contenuto",
+          "description": "L'ID contenuto dell'opera (ad es. MY_F0001 per le foto personali, SAM-S* per Art Store)"
+        },
+        "force_download": {
+          "name": "Forza download",
+          "description": "Scarica di nuovo anche se il file esiste già"
+        }
+      }
+    },
+    "art_get_thumbnails_batch": {
+      "name": "Scarica più miniature delle opere",
+      "description": "Scarica in una volta le miniature di più opere. Le organizza automaticamente in /config/.storage/samsungtv_smart/frame_art/personal/, /store/, /other/. Salta i file che esistono già (a meno che Forza download non sia attivo). Tutti i tipi di immagine sono supportati allo stesso modo: NESSUNA ipotesi sui DRM! Ideale per le gallerie Lovelace.",
+      "fields": {
+        "category_id": {
+          "name": "ID categoria",
+          "description": "Filtro di categoria facoltativo (MY-C0002=Le mie foto, MY-C0004=Preferiti, MY-C0008=Tutte). Lascia vuoto per tutte le opere."
+        },
+        "favorites_only": {
+          "name": "Solo preferiti",
+          "description": "Attiva per scaricare SOLO le opere preferite (lascia DISATTIVATO per tutte le opere)"
+        },
+        "personal_only": {
+          "name": "Solo foto personali",
+          "description": "Attiva per scaricare SOLO le foto che hai caricato (lascia DISATTIVATO per tutte le opere)"
+        },
+        "force_download": {
+          "name": "Forza download",
+          "description": "Scarica di nuovo i file anche se esistono già (di norma vengono saltati per risparmiare tempo)"
+        }
+      }
+    },
+    "art_set_brightness": {
+      "name": "Imposta la luminosità della modalità Arte",
+      "description": "Imposta il livello di luminosità della modalità Arte. Il valore 0-100 viene convertito nella scala 1-10 della TV.",
+      "fields": {
+        "brightness": {
+          "name": "Luminosità",
+          "description": "Livello di luminosità (0-100, convertito nella scala 1-10 della TV)"
+        },
+        "wake": {
+          "name": "Accendi la TV",
+          "description": "Se true (predefinito), prima accende la TV e la porta in modalità Arte. Se false, applica la modifica solo quando la modalità Arte è già sullo schermo e altrimenti non fa nulla: utile per le automazioni che non devono far uscire la TV da un'app o da un menu."
+        }
+      }
+    },
+    "art_get_brightness": {
+      "name": "Ottieni la luminosità della modalità Arte",
+      "description": "Ottiene il livello di luminosità attuale della modalità Arte. Restituisce sia la scala della TV (1-10) sia quella dell'interfaccia (0-100)."
+    },
+    "art_set_color_temperature": {
+      "name": "Imposta la temperatura del colore della modalità Arte",
+      "description": "Imposta la temperatura del colore della modalità Arte. Intervallo da -5 a +5 (negativo = più calda, 0 = neutra, positivo = più fredda).",
+      "fields": {
+        "color_temperature": {
+          "name": "Temperatura del colore",
+          "description": "Valore della temperatura del colore (-5 = più calda, 0 = neutra, +5 = più fredda)"
+        },
+        "wake": {
+          "name": "Accendi la TV",
+          "description": "Se true (predefinito), prima accende la TV e la porta in modalità Arte. Se false, applica la modifica solo quando la modalità Arte è già sullo schermo e altrimenti non fa nulla: utile per le automazioni che non devono far uscire la TV da un'app o da un menu."
+        }
+      }
+    },
+    "art_get_color_temperature": {
+      "name": "Ottieni la temperatura del colore della modalità Arte",
+      "description": "Ottiene la temperatura del colore attuale della modalità Arte."
+    },
+    "art_change_matte": {
+      "name": "Cambia il passepartout dell'opera",
+      "description": "Cambia lo stile del passepartout o della cornice di un'opera.",
+      "fields": {
+        "content_id": {
+          "name": "ID contenuto",
+          "description": "L'ID contenuto dell'opera"
+        },
+        "matte_id": {
+          "name": "ID passepartout",
+          "description": "ID dello stile del passepartout (formato: type_color). Tipi: none, modernthin, modern, modernwide, flexible, shadowbox, panoramic, triptych, mix, squares. Colori: black, neutral, antique, warm, polar, sand, seafoam, sage, burgandy, navy, apricot, byzantine, lavender, redorange, skyblue, turquoise"
+        },
+        "wake": {
+          "name": "Accendi la TV",
+          "description": "Se true (predefinito), prima accende la TV e la porta in modalità Arte. Se false, applica la modifica solo quando la modalità Arte è già sullo schermo e altrimenti non fa nulla: utile per le automazioni che non devono far uscire la TV da un'app o da un menu."
+        }
+      }
+    },
+    "art_set_photo_filter": {
+      "name": "Imposta filtro foto",
+      "description": "Applica un effetto filtro foto all'opera.",
+      "fields": {
+        "content_id": {
+          "name": "ID contenuto",
+          "description": "L'ID contenuto dell'opera"
+        },
+        "filter_id": {
+          "name": "ID filtro",
+          "description": "Nome del filtro da applicare"
+        }
+      }
+    },
+    "art_get_photo_filter_list": {
+      "name": "Ottieni l'elenco dei filtri foto",
+      "description": "Ottiene l'elenco dei filtri foto disponibili."
+    },
+    "art_get_matte_list": {
+      "name": "Ottieni l'elenco dei passepartout",
+      "description": "Ottiene i tipi e i colori di passepartout supportati da questa TV. Restituisce dati di risposta: chiama l'azione con una variabile di risposta oppure eseguila da Strumenti per sviluppatori > Azioni per vedere gli elenchi."
+    },
+    "art_get_device_info": {
+      "name": "Ottieni le informazioni sul dispositivo Art",
+      "description": "Legge le funzionalità dell'app Art (sensore di movimento, sensore di luminosità, tonalità del colore, risoluzione, dimensione della memoria flash), l'orientamento del pannello e il tipo di immagine della modalità Arte. Restituisce dati di risposta."
+    },
+    "art_set_picture_mode": {
+      "name": "Imposta la modalità immagine Art",
+      "description": "Imposta il tipo di immagine della modalità Arte (l'art_picture_mode dell'app Art). Il valore è il numero usato dalla piattaforma della TV: prima di cambiarlo, leggi quello attuale con art_get_device_info o dall'attributo art_picture_mode del sensore Frame Art.",
+      "fields": {
+        "art_picture_mode": {
+          "name": "Modalità immagine Art",
+          "description": "Valore del tipo di immagine riportato dalla TV"
+        }
+      }
+    },
+    "art_restart_app": {
+      "name": "Riavvia l'app della modalità Arte",
+      "description": "Ferma e riavvia l'app della modalità Arte integrata nella TV (org.tizen.art-app). È l'ultima risorsa per una Frame la cui app Art non risponde più, cioè quando la modalità Arte non si attiva né da Home Assistant né dal telecomando della TV. È l'equivalente software di un riavvio elettrico, senza togliere la corrente. SPERIMENTALE: l'app Art è un'app integrata di Tizen e alcuni modelli rifiutano di fermarla; in tal caso la TV accetta il comando e non cambia nulla. Il pannello può diventare nero mentre l'app è ferma. La risposta riporta separatamente l'arresto e l'avvio.",
+      "fields": {
+        "delay": {
+          "name": "Attesa",
+          "description": "Secondi da attendere tra l'arresto dell'app e il nuovo avvio. Aumenta il valore se l'app torna nello stesso stato bloccato."
+        }
+      }
+    },
+    "art_recover": {
+      "name": "Ripristina il canale della modalità Arte",
+      "description": "Preme KEY_POWER una volta per riattivare una Frame il cui canale della modalità Arte è bloccato: il socket si connette ma ms.channel.ready non arriva mai e ogni richiesta Art va in timeout. Su alcune Frame del 2020 è l'unica cosa che fa tornare l'app Art (art_restart_app lì non ha effetto). È pensata per le TV senza IP Control associato, gestite da una tua automazione. ATTENZIONE: su una Frame KEY_POWER COMMUTA la modalità Arte, quindi premerlo quando la TV è già in modalità Arte spegne il pannello. Per questo il servizio si rifiuta di agire quando la modalità Arte è già attiva e quando la TV è spenta; agisce solo su una TV accesa che non è in modalità Arte. Preme una volta, attende e riferisce se la modalità Arte è tornata.",
+      "fields": {
+        "delay": {
+          "name": "Attesa",
+          "description": "Secondi da attendere dopo la pressione del tasto prima di verificare se la modalità Arte è stata ripristinata."
+        }
+      }
+    },
+    "art_set_favourite": {
+      "name": "Imposta lo stato di preferito",
+      "description": "Aggiunge o rimuove un'opera dai preferiti.",
+      "fields": {
+        "content_id": {
+          "name": "ID contenuto",
+          "description": "L'ID contenuto dell'opera"
+        },
+        "status": {
+          "name": "Stato",
+          "description": "'on' per aggiungere ai preferiti, 'off' per rimuovere"
+        }
+      }
+    },
+    "art_set_slideshow": {
+      "name": "Imposta la presentazione",
+      "description": "Configura le impostazioni della presentazione delle opere.",
+      "fields": {
+        "duration": {
+          "name": "Durata",
+          "description": "Intervallo di rotazione. Scegli un valore predefinito o inserisci un valore personalizzato (ad es. \"30\", \"30min\", \"180\") se il tuo modello Frame supporta durate diverse da quelle predefinite."
+        },
+        "shuffle": {
+          "name": "Ordine casuale",
+          "description": "Attiva la riproduzione casuale"
+        },
+        "category_id": {
+          "name": "Categoria",
+          "description": "Cosa far ruotare. Scegli una categoria di La mia raccolta oppure digita l'ID completo di una raccolta di Art Store per riprodurla (come fa la voce \"Display All\" della TV): è l'attributo current_category_id del sensore Frame Art mentre viene mostrata una delle sue opere, ad es. STORE22_C0003_SC_477."
+        },
+        "sub_category_id": {
+          "name": "Sottocategoria",
+          "description": "Viene trasmessa come sub_category_id dell'app Art. Lascia vuoto: una Frame del 2025 riproduce una raccolta con il solo ID completo indicato in Categoria."
+        },
+        "wake": {
+          "name": "Accendi la TV",
+          "description": "Se true (predefinito), prima accende la TV e la porta in modalità Arte. Se false, applica la modifica solo quando la modalità Arte è già sullo schermo e altrimenti non fa nulla: utile per le automazioni che non devono far uscire la TV da un'app o da un menu."
+        }
+      }
+    },
+    "art_set_auto_rotation": {
+      "name": "Imposta la rotazione automatica",
+      "description": "Configura la rotazione automatica delle opere. Ha la stessa funzione di art_set_slideshow: entrambi i nomi di servizio sono alias della funzione di rotazione delle opere della TV Frame; l'integrazione invia la richiesta all'API Samsung a cui la TV risponde.",
+      "fields": {
+        "duration": {
+          "name": "Durata",
+          "description": "Intervallo di rotazione. Scegli un valore predefinito o inserisci un valore personalizzato (ad es. \"30\", \"30min\", \"180\") se il tuo modello Frame supporta durate diverse da quelle predefinite."
+        },
+        "shuffle": {
+          "name": "Ordine casuale",
+          "description": "Attiva la riproduzione casuale"
+        },
+        "category_id": {
+          "name": "Categoria",
+          "description": "Cosa far ruotare. Scegli una categoria di La mia raccolta oppure digita l'ID completo di una raccolta di Art Store per riprodurla (come fa la voce \"Display All\" della TV): è l'attributo current_category_id del sensore Frame Art mentre viene mostrata una delle sue opere, ad es. STORE22_C0003_SC_477."
+        },
+        "sub_category_id": {
+          "name": "Sottocategoria",
+          "description": "Viene trasmessa come sub_category_id dell'app Art. Lascia vuoto: una Frame del 2025 riproduce una raccolta con il solo ID completo indicato in Categoria."
+        },
+        "wake": {
+          "name": "Accendi la TV",
+          "description": "Se true (predefinito), prima accende la TV e la porta in modalità Arte. Se false, applica la modifica solo quando la modalità Arte è già sullo schermo e altrimenti non fa nulla: utile per le automazioni che non devono far uscire la TV da un'app o da un menu."
+        }
+      }
+    },
     "art_folder_sync": {
       "name": "Sincronizza cartella Arte",
       "description": "Esegue subito una sincronizzazione (deve essere attivata nelle opzioni). Restituisce ciò che è stato caricato ed eliminato (usa una variabile di risposta).",
@@ -613,6 +971,44 @@
     }
   },
   "selector": {
+    "slideshow_duration": {
+      "options": {
+        "3min": "3 minuti",
+        "15min": "15 minuti",
+        "1h": "1 ora",
+        "12h": "12 ore",
+        "1d": "1 giorno",
+        "7d": "7 giorni",
+        "off": "Disattivata (ferma la presentazione)"
+      }
+    },
+    "art_category": {
+      "options": {
+        "2": "Le mie foto",
+        "4": "Preferiti",
+        "8": "Opere acquistate / dello Store"
+      }
+    },
+    "photo_filter": {
+      "options": {
+        "none": "Nessuno",
+        "mono": "Mono",
+        "original": "Originale",
+        "ink": "Inchiostro",
+        "watercolor": "Acquerello",
+        "oil": "Olio",
+        "pastel": "Pastello",
+        "posterize": "Posterizzazione",
+        "noir": "Noir",
+        "quartertone": "Quarto di tono"
+      }
+    },
+    "favourite_status": {
+      "options": {
+        "on": "Aggiungi ai preferiti",
+        "off": "Rimuovi dai preferiti"
+      }
+    },
     "art_folder_portrait_fill": {
       "options": {
         "none": "Invariate (il televisore le ritaglia)",
