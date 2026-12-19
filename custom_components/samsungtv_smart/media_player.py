@@ -7592,7 +7592,11 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         read — an unreachable list must never block an upload that would have
         worked.
         """
-        if not matte_id or matte_id == "none":
+        # The TV itself reports some ids upper-cased (get_current_artwork and
+        # the slideshow list return "NONE" or "SHADOWBOX_POLAR" next to
+        # "shadowbox_black"), so an id copied from those attributes must not be
+        # refused: compare case-insensitively against the lower-cased lists.
+        if not matte_id or matte_id.lower() == "none":
             return None
 
         try:
@@ -7611,7 +7615,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         if not types or not colors:
             return None
 
-        matte_type, _, matte_color = matte_id.partition("_")
+        matte_type, _, matte_color = matte_id.lower().partition("_")
         unknown = []
         if matte_type not in types:
             unknown.append(f"type '{matte_type}' (this TV has: {sorted(types)})")
