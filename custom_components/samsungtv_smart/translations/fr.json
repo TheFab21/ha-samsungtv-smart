@@ -409,18 +409,18 @@
     },
     "select": {
       "matte_type": {
-        "name": "Mat",
+        "name": "Type de passe-partout",
         "state": {
-          "none": "Aucun effet mat",
-          "modernthin": "Mat moderne - Fin",
-          "modern": "Mat contemporain",
-          "modernwide": "Mat moderne - Large",
-          "flexible": "Mat contemporain - Automatique",
-          "shadowbox": "Mat ombré",
-          "panoramic": "Mat panoramique",
-          "triptych": "Mat triptyque",
-          "mix": "Mat mixte",
-          "squares": "Mat avec carrés"
+          "none": "Aucun passe-partout",
+          "modernthin": "Passe-partout moderne - Fin",
+          "modern": "Passe-partout contemporain",
+          "modernwide": "Passe-partout moderne - Large",
+          "flexible": "Passe-partout contemporain - Automatique",
+          "shadowbox": "Passe-partout ombré",
+          "panoramic": "Passe-partout panoramique",
+          "triptych": "Passe-partout triptyque",
+          "mix": "Passe-partout mixte",
+          "squares": "Passe-partout avec carrés"
         }
       },
       "matte_color": {
@@ -699,7 +699,7 @@
         },
         "matte_id": {
           "name": "Style de passe-partout",
-          "description": "Style de passe-partout, « type_couleur » (p. ex. modern_apricot, shadowbox_polar). Les deux parties doivent exister sur VOTRE TV — appelez art_get_matte_list pour voir ses listes, ou lisez les options des sélecteurs « Mat » et « Couleur du passe-partout ». Un ID inconnu de la TV est refusé avant l'envoi. Utilisez « none » pour ne pas mettre de passe-partout."
+          "description": "Style de passe-partout, « type_couleur » (p. ex. modern_apricot, shadowbox_polar). Les deux parties doivent exister sur VOTRE TV — appelez art_get_matte_list pour voir ses listes, ou lisez les options des sélecteurs « Type de passe-partout » et « Couleur du passe-partout ». Un ID inconnu de la TV est refusé avant l'envoi. Utilisez « none » pour ne pas mettre de passe-partout."
         },
         "file_type": {
           "name": "Type de fichier",
