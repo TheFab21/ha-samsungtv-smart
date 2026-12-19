@@ -935,12 +935,12 @@ class SamsungTVArtNumberBase(RestoreNumber):
 
 
 # ══════════════════════════════════════════════════════════════════════════
-# Brightness (0-100, mapped to TV's 1-10 scale)
+# Brightness (0-100, mapped to TV's 0-10 scale)
 # ══════════════════════════════════════════════════════════════════════════
 
 
 class SamsungTVArtBrightnessNumber(SamsungTVArtNumberBase):
-    """Number entity for Art Mode brightness (0-100, mapped to TV 1-10)."""
+    """Number entity for Art Mode brightness (0-100, mapped to TV 0-10)."""
 
     _attr_icon = "mdi:brightness-6"
     _attr_native_min_value = 0
@@ -956,7 +956,7 @@ class SamsungTVArtBrightnessNumber(SamsungTVArtNumberBase):
     async def async_set_native_value(self, value: float) -> None:
         """Set brightness on the TV.
 
-        Accepts 0-100 from UI, converts to TV's 1-10 scale.
+        Accepts 0-100 from UI, converts to TV's 0-10 scale.
         """
         ui_brightness = int(value)
         if ui_brightness == 0:
@@ -985,7 +985,7 @@ class SamsungTVArtBrightnessNumber(SamsungTVArtNumberBase):
             raise HomeAssistantError(f"Error setting Art Mode brightness: {ex}") from ex
 
     async def async_update(self) -> None:
-        """Read current brightness from TV (TV scale 1-10) and convert to 0-100."""
+        """Read current brightness from TV (TV scale 0-10) and convert to 0-100."""
         self._ensure_art_source_listener()
         if not self._is_tv_in_art_mode():
             return

@@ -788,11 +788,11 @@
     },
     "art_set_brightness": {
       "name": "Définir la luminosité du mode Art",
-      "description": "Définit la luminosité de l'affichage en mode Art. La valeur de 0 à 100 est convertie sur l'échelle de 1 à 10 de la TV.",
+      "description": "Définit la luminosité de l'affichage en mode Art. La valeur de 0 à 100 est convertie sur l'échelle de 0 à 10 de la TV.",
       "fields": {
         "brightness": {
           "name": "Luminosité",
-          "description": "Niveau de luminosité (0-100, converti sur l'échelle de 1 à 10 de la TV)"
+          "description": "Niveau de luminosité (0-100, converti sur l'échelle de 0 à 10 de la TV)"
         },
         "wake": {
           "name": "Réveiller la TV",
@@ -802,7 +802,7 @@
     },
     "art_get_brightness": {
       "name": "Obtenir la luminosité du mode Art",
-      "description": "Obtient le niveau de luminosité actuel de l'affichage en mode Art. Renvoie à la fois l'échelle de la TV (1-10) et celle de l'interface (0-100)."
+      "description": "Obtient le niveau de luminosité actuel de l'affichage en mode Art. Renvoie à la fois l'échelle de la TV (0-10) et celle de l'interface (0-100)."
     },
     "art_set_color_temperature": {
       "name": "Définir la température de couleur du mode Art",
