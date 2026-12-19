@@ -409,22 +409,22 @@
     },
     "select": {
       "matte_type": {
-        "name": "Mat",
+        "name": "Type de passe-partout",
         "state": {
-          "none": "Aucun effet mat",
-          "modernthin": "Mat moderne - Fin",
-          "modern": "Mat contemporain",
-          "modernwide": "Mat moderne - Large",
-          "flexible": "Mat contemporain - Automatique",
-          "shadowbox": "Mat ombré",
-          "panoramic": "Mat panoramique",
-          "triptych": "Mat triptyque",
-          "mix": "Mat mixte",
-          "squares": "Mat avec carrés"
+          "none": "Aucun passe-partout",
+          "modernthin": "Passe-partout moderne - Fin",
+          "modern": "Passe-partout contemporain",
+          "modernwide": "Passe-partout moderne - Large",
+          "flexible": "Passe-partout contemporain - Automatique",
+          "shadowbox": "Passe-partout ombré",
+          "panoramic": "Passe-partout panoramique",
+          "triptych": "Passe-partout triptyque",
+          "mix": "Passe-partout mixte",
+          "squares": "Passe-partout avec carrés"
         }
       },
       "matte_color": {
-        "name": "Couleur mate",
+        "name": "Couleur du passe-partout",
         "state": {
           "black": "Noir",
           "neutral": "Neutre",
@@ -630,16 +630,16 @@
       }
     },
     "art_get_artmode": {
-      "name": "Obtenir l'état du Mode Art",
-      "description": "Obtient l'état actuel du Mode Art de la TV Samsung Frame."
+      "name": "Obtenir l'état du mode Art",
+      "description": "Obtient l'état actuel du mode Art de la TV Samsung Frame."
     },
     "art_set_artmode": {
-      "name": "Définir l'état du Mode Art",
-      "description": "Active ou désactive le Mode Art sur la TV Samsung Frame.",
+      "name": "Définir l'état du mode Art",
+      "description": "Active ou désactive le mode Art sur la TV Samsung Frame.",
       "fields": {
         "enabled": {
           "name": "Activé",
-          "description": "True pour activer le Mode Art, False pour le désactiver"
+          "description": "True pour activer le mode Art, False pour le désactiver"
         }
       }
     },
@@ -685,7 +685,7 @@
         },
         "wake": {
           "name": "Réveiller la TV",
-          "description": "Si true (par défaut), allume la TV et la passe d'abord en Mode Art. Si false, change l'œuvre uniquement quand le Mode Art est déjà à l'écran, et ne fait rien sinon — pour les boucles de diaporama qui continuent de tourner quand la TV est éteinte."
+          "description": "Si true (par défaut), allume la TV et la passe d'abord en mode Art. Si false, change l'œuvre uniquement quand le mode Art est déjà à l'écran, et ne fait rien sinon — pour les boucles de diaporama qui continuent de tourner quand la TV est éteinte."
         }
       }
     },
@@ -699,7 +699,7 @@
         },
         "matte_id": {
           "name": "Style de passe-partout",
-          "description": "Style de passe-partout, « type_couleur » (p. ex. modern_apricot, shadowbox_polar). Les deux parties doivent exister sur VOTRE TV — appelez art_get_matte_list pour voir ses listes, ou lisez les options des sélecteurs « Mat » et « Couleur mate ». Un ID inconnu de la TV est refusé avant l'envoi. Utilisez « none » pour ne pas mettre de passe-partout."
+          "description": "Style de passe-partout, « type_couleur » (p. ex. modern_apricot, shadowbox_polar). Les deux parties doivent exister sur VOTRE TV — appelez art_get_matte_list pour voir ses listes, ou lisez les options des sélecteurs « Type de passe-partout » et « Couleur du passe-partout ». Un ID inconnu de la TV est refusé avant l'envoi. Utilisez « none » pour ne pas mettre de passe-partout."
         },
         "file_type": {
           "name": "Type de fichier",
@@ -784,8 +784,8 @@
       }
     },
     "art_set_brightness": {
-      "name": "Définir la luminosité du Mode Art",
-      "description": "Définit la luminosité de l'affichage en Mode Art. La valeur de 0 à 100 est convertie sur l'échelle de 1 à 10 de la TV.",
+      "name": "Définir la luminosité du mode Art",
+      "description": "Définit la luminosité de l'affichage en mode Art. La valeur de 0 à 100 est convertie sur l'échelle de 1 à 10 de la TV.",
       "fields": {
         "brightness": {
           "name": "Luminosité",
@@ -793,17 +793,17 @@
         },
         "wake": {
           "name": "Réveiller la TV",
-          "description": "Si true (par défaut), allume la TV et la passe d'abord en Mode Art. Si false, applique le changement uniquement quand le Mode Art est déjà à l'écran, et ne fait rien sinon — pour les automatisations qui ne doivent pas faire quitter une application ou un menu à la TV."
+          "description": "Si true (par défaut), allume la TV et la passe d'abord en mode Art. Si false, applique le changement uniquement quand le mode Art est déjà à l'écran, et ne fait rien sinon — pour les automatisations qui ne doivent pas faire quitter une application ou un menu à la TV."
         }
       }
     },
     "art_get_brightness": {
-      "name": "Obtenir la luminosité du Mode Art",
-      "description": "Obtient le niveau de luminosité actuel de l'affichage en Mode Art. Renvoie à la fois l'échelle de la TV (1-10) et celle de l'interface (0-100)."
+      "name": "Obtenir la luminosité du mode Art",
+      "description": "Obtient le niveau de luminosité actuel de l'affichage en mode Art. Renvoie à la fois l'échelle de la TV (1-10) et celle de l'interface (0-100)."
     },
     "art_set_color_temperature": {
-      "name": "Définir la température de couleur du Mode Art",
-      "description": "Définit la température de couleur de l'affichage en Mode Art. Plage de -5 à +5 (négatif = plus chaud, 0 = neutre, positif = plus froid).",
+      "name": "Définir la température de couleur du mode Art",
+      "description": "Définit la température de couleur de l'affichage en mode Art. Plage de -5 à +5 (négatif = plus chaud, 0 = neutre, positif = plus froid).",
       "fields": {
         "color_temperature": {
           "name": "Température de couleur",
@@ -811,13 +811,13 @@
         },
         "wake": {
           "name": "Réveiller la TV",
-          "description": "Si true (par défaut), allume la TV et la passe d'abord en Mode Art. Si false, applique le changement uniquement quand le Mode Art est déjà à l'écran, et ne fait rien sinon — pour les automatisations qui ne doivent pas faire quitter une application ou un menu à la TV."
+          "description": "Si true (par défaut), allume la TV et la passe d'abord en mode Art. Si false, applique le changement uniquement quand le mode Art est déjà à l'écran, et ne fait rien sinon — pour les automatisations qui ne doivent pas faire quitter une application ou un menu à la TV."
         }
       }
     },
     "art_get_color_temperature": {
-      "name": "Obtenir la température de couleur du Mode Art",
-      "description": "Obtient la température de couleur actuelle de l'affichage en Mode Art."
+      "name": "Obtenir la température de couleur du mode Art",
+      "description": "Obtient la température de couleur actuelle de l'affichage en mode Art."
     },
     "art_change_matte": {
       "name": "Changer le passe-partout de l'œuvre",
@@ -833,7 +833,7 @@
         },
         "wake": {
           "name": "Réveiller la TV",
-          "description": "Si true (par défaut), allume la TV et la passe d'abord en Mode Art. Si false, applique le changement uniquement quand le Mode Art est déjà à l'écran, et ne fait rien sinon — pour les automatisations qui ne doivent pas faire quitter une application ou un menu à la TV."
+          "description": "Si true (par défaut), allume la TV et la passe d'abord en mode Art. Si false, applique le changement uniquement quand le mode Art est déjà à l'écran, et ne fait rien sinon — pour les automatisations qui ne doivent pas faire quitter une application ou un menu à la TV."
         }
       }
     },
@@ -861,21 +861,21 @@
     },
     "art_get_device_info": {
       "name": "Obtenir les informations de l'appareil Art",
-      "description": "Lit les indicateurs de capacités de l'application Art (capteur de mouvement, capteur de luminosité, nuance de couleur, résolution, taille de la mémoire flash), l'orientation de la dalle et le type d'image du Mode Art. Renvoie des données de réponse."
+      "description": "Lit les indicateurs de capacités de l'application Art (capteur de mouvement, capteur de luminosité, nuance de couleur, résolution, taille de la mémoire flash), l'orientation de la dalle et le type d'image du mode Art. Renvoie des données de réponse."
     },
     "art_set_picture_mode": {
-      "name": "Définir le mode d'image du Mode Art",
-      "description": "Définit le type d'image du Mode Art (art_picture_mode dans l'application Art). La valeur est un numéro propre à la plateforme de la TV : lisez la valeur actuelle avec art_get_device_info, ou dans l'attribut art_picture_mode du capteur Frame Art, avant de la modifier.",
+      "name": "Définir le mode d'image du mode Art",
+      "description": "Définit le type d'image du mode Art (art_picture_mode dans l'application Art). La valeur est un numéro propre à la plateforme de la TV : lisez la valeur actuelle avec art_get_device_info, ou dans l'attribut art_picture_mode du capteur Frame Art, avant de la modifier.",
       "fields": {
         "art_picture_mode": {
-          "name": "Mode d'image du Mode Art",
+          "name": "Mode d'image du mode Art",
           "description": "Valeur du type d'image telle qu'indiquée par la TV"
         }
       }
     },
     "art_restart_app": {
-      "name": "Redémarrer l'application Mode Art",
-      "description": "Arrête et relance l'application Mode Art intégrée à la TV (org.tizen.art-app). Dernier recours pour un Frame dont l'application Art ne répond plus, c'est-à-dire dont le Mode Art ne bascule plus ni depuis Home Assistant ni depuis la télécommande de la TV. C'est l'équivalent logiciel d'une coupure de courant, sans couper l'alimentation. EXPÉRIMENTAL : l'application Art est une application Tizen intégrée et certains modèles refusent de l'arrêter ; dans ce cas, la TV accepte la commande et rien ne change. La dalle peut s'éteindre pendant que l'application est arrêtée. La réponse indique séparément l'arrêt et le démarrage.",
+      "name": "Redémarrer l'application mode Art",
+      "description": "Arrête et relance l'application mode Art intégrée à la TV (org.tizen.art-app). Dernier recours pour un Frame dont l'application Art ne répond plus, c'est-à-dire dont le mode Art ne bascule plus ni depuis Home Assistant ni depuis la télécommande de la TV. C'est l'équivalent logiciel d'une coupure de courant, sans couper l'alimentation. EXPÉRIMENTAL : l'application Art est une application Tizen intégrée et certains modèles refusent de l'arrêter ; dans ce cas, la TV accepte la commande et rien ne change. La dalle peut s'éteindre pendant que l'application est arrêtée. La réponse indique séparément l'arrêt et le démarrage.",
       "fields": {
         "delay": {
           "name": "Délai",
@@ -884,12 +884,12 @@
       }
     },
     "art_recover": {
-      "name": "Rétablir le canal du Mode Art",
-      "description": "Appuie une fois sur KEY_POWER pour ranimer un Frame dont le canal du Mode Art est bloqué — le socket se connecte, mais ms.channel.ready n'arrive jamais et toutes les requêtes Art expirent. Sur certains Frame de 2020, c'est la seule chose qui fasse revenir l'application Art (art_restart_app n'y a aucun effet). Destiné aux TV sans IP Control appairé, à piloter depuis votre propre automatisation. ATTENTION : KEY_POWER BASCULE le Mode Art sur un Frame — l'actionner alors que la TV est déjà en Mode Art éteint la dalle. Le service refuse donc d'agir quand le Mode Art est déjà actif et quand la TV est éteinte ; il n'agit que sur une TV allumée qui n'est pas en Mode Art. Il appuie une fois, attend, puis indique si le Mode Art est revenu.",
+      "name": "Rétablir le canal du mode Art",
+      "description": "Appuie une fois sur KEY_POWER pour ranimer un Frame dont le canal du mode Art est bloqué — le socket se connecte, mais ms.channel.ready n'arrive jamais et toutes les requêtes Art expirent. Sur certains Frame de 2020, c'est la seule chose qui fasse revenir l'application Art (art_restart_app n'y a aucun effet). Destiné aux TV sans IP Control appairé, à piloter depuis votre propre automatisation. ATTENTION : KEY_POWER BASCULE le mode Art sur un Frame — l'actionner alors que la TV est déjà en mode Art éteint la dalle. Le service refuse donc d'agir quand le mode Art est déjà actif et quand la TV est éteinte ; il n'agit que sur une TV allumée qui n'est pas en mode Art. Il appuie une fois, attend, puis indique si le mode Art est revenu.",
       "fields": {
         "delay": {
           "name": "Délai",
-          "description": "Nombre de secondes à attendre après l'appui avant de vérifier si le Mode Art est rétabli."
+          "description": "Nombre de secondes à attendre après l'appui avant de vérifier si le mode Art est rétabli."
         }
       }
     },
@@ -929,7 +929,7 @@
         },
         "wake": {
           "name": "Réveiller la TV",
-          "description": "Si true (par défaut), allume la TV et la passe d'abord en Mode Art. Si false, applique le changement uniquement quand le Mode Art est déjà à l'écran, et ne fait rien sinon — pour les automatisations qui ne doivent pas faire quitter une application ou un menu à la TV."
+          "description": "Si true (par défaut), allume la TV et la passe d'abord en mode Art. Si false, applique le changement uniquement quand le mode Art est déjà à l'écran, et ne fait rien sinon — pour les automatisations qui ne doivent pas faire quitter une application ou un menu à la TV."
         }
       }
     },
@@ -955,7 +955,7 @@
         },
         "wake": {
           "name": "Réveiller la TV",
-          "description": "Si true (par défaut), allume la TV et la passe d'abord en Mode Art. Si false, applique le changement uniquement quand le Mode Art est déjà à l'écran, et ne fait rien sinon — pour les automatisations qui ne doivent pas faire quitter une application ou un menu à la TV."
+          "description": "Si true (par défaut), allume la TV et la passe d'abord en mode Art. Si false, applique le changement uniquement quand le mode Art est déjà à l'écran, et ne fait rien sinon — pour les automatisations qui ne doivent pas faire quitter une application ou un menu à la TV."
         }
       }
     },
