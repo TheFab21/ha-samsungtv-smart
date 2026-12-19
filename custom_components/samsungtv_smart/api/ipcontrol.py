@@ -32,6 +32,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
+from enum import StrEnum
 from hashlib import sha256
 import http.client
 import json
@@ -1330,19 +1331,34 @@ class SamsungIPControl:
         raise SamsungIPControlError("IP Control request failed after retry")
 
 
-async def async_power_off_confirmed(
+class PowerOffResult(StrEnum):
+    """How an accepted IP Control powerOff ended (#461, #542)."""
+
+    # powerControl read powerOff, or the TV announced go_to_standby.
+    OFF = "off"
+    # The last read-back of the window clearly said powerOn: the power-off
+    # really failed, so any other power-off path is warranted.
+    STILL_ON = "still_on"
+    # The last read-back went unanswered, or answered something other than
+    # powerOn. A TV on its way to standby stops answering, so this most likely
+    # is a standby: a KEY_POWER fallback would switch it back on.
+    UNKNOWN = "unknown"
+
+
+async def async_power_off(
     client: SamsungIPControl,
     *,
     standby_announced: Callable[[], bool] | None = None,
-) -> bool:
+) -> PowerOffResult:
     """Send powerOff and wait for the TV to reach standby (#461).
 
-    True once powerControl reads ``powerOff``, or once ``standby_announced()``
+    OFF once powerControl reads ``powerOff``, or once ``standby_announced()``
     says the TV announced its standby since the command (the Art channel's
-    go_to_standby). False when neither happened within
-    POWER_OFF_CONFIRM_WINDOW: the caller may then fall back. Raises when the
-    powerOff itself fails — nothing was accepted, so falling back at once is
-    safe.
+    go_to_standby). When neither happened within POWER_OFF_CONFIRM_WINDOW,
+    the last read-back decides: STILL_ON if it clearly said powerOn, UNKNOWN
+    otherwise. Only STILL_ON justifies a KEY_POWER fallback (#542). Raises
+    when the powerOff itself fails — nothing was accepted, so falling back at
+    once is safe.
 
     A read-back that fails during the wait is not a reason to fall back: a TV
     on its way to standby may stop answering, and the fallback (KEY_POWER on a
@@ -1357,6 +1373,7 @@ async def async_power_off_confirmed(
         await client.async_power_off()
         deadline = time.monotonic() + POWER_OFF_CONFIRM_WINDOW
         while True:
+            still_on = False
             try:
                 state = await client.async_get_power_state(
                     timeout=POWER_OFF_POLL_TIMEOUT
@@ -1367,9 +1384,20 @@ async def async_power_off_confirmed(
                 _LOGGER.debug("IP Control power-off read-back failed: %s", ex)
             else:
                 if state == "powerOff":
-                    return True
+                    return PowerOffResult.OFF
+                still_on = state == "powerOn"
             if standby_announced is not None and standby_announced():
-                return True
+                return PowerOffResult.OFF
             if time.monotonic() >= deadline:
-                return False
+                return PowerOffResult.STILL_ON if still_on else PowerOffResult.UNKNOWN
             await asyncio.sleep(POWER_OFF_POLL_INTERVAL)
+
+
+async def async_power_off_confirmed(
+    client: SamsungIPControl,
+    *,
+    standby_announced: Callable[[], bool] | None = None,
+) -> bool:
+    """Send powerOff; True only once standby is confirmed (see async_power_off)."""
+    result = await async_power_off(client, standby_announced=standby_announced)
+    return result is PowerOffResult.OFF

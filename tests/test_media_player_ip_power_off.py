@@ -199,3 +199,79 @@ def test_a_standby_announced_before_the_command_does_not_count():
     device._art_api = SimpleNamespace(standby_last_broadcast=0.0)
     _run(device)
     assert device.calls == ["ip_off", "ws_key_power"]
+
+
+# #542: the TV's state is re-validated before any KEY_POWER fallback.
+
+
+def test_a_tv_that_stops_answering_after_power_off_gets_no_key_power():
+    # Accepted, then every read-back goes unanswered, as a TV entering
+    # standby does. A KEY_POWER would switch it back on.
+    device, client = _device()
+    client.async_get_power_state.side_effect = SamsungIPControlError("timed out")
+    _run(device)
+    assert device.calls == ["ip_off"]
+    device._ws.set_power_off_request.assert_called_once()
+    device._async_switch_entity.assert_awaited_once_with(False)
+    warnings = [c.args[0] for c in device._log.warning.call_args_list]
+    assert any("not sending KEY_POWER" in w for w in warnings)
+
+
+def test_on_then_silent_counts_as_off_not_as_still_on():
+    # It read powerOn early in the window, then went quiet: the last read
+    # decides, and an unanswered one is no reason for a KEY_POWER.
+    device, client = _device()
+    reads = iter(["powerOn", "powerOn"])
+
+    async def read_back(**_kwargs):
+        try:
+            return next(reads)
+        except StopIteration:
+            raise SamsungIPControlError("timed out") from None
+
+    client.async_get_power_state.side_effect = read_back
+    _run(device)
+    assert device.calls == ["ip_off"]
+
+
+def test_silent_then_on_still_falls_back():
+    # The TV answered at the end of the window and is still on: the
+    # power-off really failed, so the fallback is right.
+    device, client = _device()
+    reads = iter([SamsungIPControlError("timed out")] * 2)
+
+    async def read_back(**_kwargs):
+        item = next(reads, "powerOn")
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    client.async_get_power_state.side_effect = read_back
+    _run(device)
+    assert device.calls == ["ip_off", "ws_key_power"]
+
+
+def test_a_silent_tv_may_still_get_the_smartthings_off():
+    # The cloud off is a real standby, not a toggle: it stays allowed.
+    st = SimpleNamespace(async_turn_off=AsyncMock())
+    device, client = _device(st=st)
+    client.async_get_power_state.side_effect = SamsungIPControlError("timed out")
+    _run(device)
+    st.async_turn_off.assert_awaited_once()
+    assert device.calls == ["ip_off"]
+
+
+def test_a_silent_tv_gets_no_key_power_when_smartthings_fails():
+    st = SimpleNamespace(async_turn_off=AsyncMock(side_effect=RuntimeError("cloud")))
+    device, client = _device(st=st)
+    client.async_get_power_state.side_effect = SamsungIPControlError("timed out")
+    _run(device)
+    assert device.calls == ["ip_off"]
+    device._async_switch_entity.assert_awaited_once_with(False)
+
+
+@pytest.mark.parametrize("reply", ["unknown", None])
+def test_a_reply_other_than_power_on_sends_no_key_power(reply):
+    device, _ = _device(power_after=reply)
+    _run(device)
+    assert device.calls == ["ip_off"]

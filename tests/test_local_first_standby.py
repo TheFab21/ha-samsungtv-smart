@@ -133,3 +133,38 @@ async def test_failed_local_readback_keeps_the_cloud_fallback():
     )
     await entity.async_turn_off()
     assert calls == ["local", "cloud"]
+
+
+# #542: an accepted powerOff the TV never clearly denied gets no KEY_POWER.
+
+
+@pytest.mark.parametrize("reply", [SamsungIPControlError("timed out"), "unknown"])
+async def test_an_unconfirmed_power_off_never_reaches_the_media_player(reply):
+    entity, calls = device(cloud_error=RuntimeError("offline"))
+    read = entity._get_ip_control().async_get_power_state
+    if isinstance(reply, Exception):
+        read.side_effect = reply
+    else:
+        read.return_value = reply
+    await entity.async_turn_off()
+    assert calls == ["local", "cloud"]
+    entity.hass.services.async_call.assert_not_awaited()
+    entity._set_optimistic.assert_called_once_with(False)
+
+
+async def test_an_unconfirmed_power_off_without_cloud_stops_there():
+    entity, calls = device(cloud=False)
+    entity._get_ip_control().async_get_power_state.side_effect = SamsungIPControlError(
+        "timed out"
+    )
+    await entity.async_turn_off()
+    assert calls == ["local"]
+    entity.hass.services.async_call.assert_not_awaited()
+
+
+async def test_a_tv_still_on_keeps_the_media_player_fallback():
+    entity, calls = device(cloud_error=RuntimeError("offline"))
+    entity._get_ip_control().async_get_power_state.return_value = "powerOn"
+    await entity.async_turn_off()
+    assert calls == ["local", "cloud"]
+    entity.hass.services.async_call.assert_awaited_once()
