@@ -865,7 +865,7 @@
     },
     "art_set_picture_mode": {
       "name": "Imposta la modalità immagine Art",
-      "description": "Imposta il tipo di immagine della modalità Arte (l'art_picture_mode dell'app Art). Il valore è il numero usato dalla piattaforma della TV: prima di cambiarlo, leggi quello attuale con art_get_device_info o dall'attributo art_picture_mode del sensore Frame Art.",
+      "description": "Imposta il tipo di immagine della modalità Arte (l'art_picture_mode dell'app Art). Il valore è il numero usato dalla piattaforma della TV: prima di cambiarlo, leggi quello attuale con art_get_device_info o dall'attributo art_picture_mode del sensore Arte Frame.",
       "fields": {
         "art_picture_mode": {
           "name": "Modalità immagine Art",
@@ -921,7 +921,7 @@
         },
         "category_id": {
           "name": "Categoria",
-          "description": "Cosa far ruotare. Scegli una categoria di La mia raccolta oppure digita l'ID completo di una raccolta di Art Store per riprodurla (come fa la voce \"Display All\" della TV): è l'attributo current_category_id del sensore Frame Art mentre viene mostrata una delle sue opere, ad es. STORE22_C0003_SC_477."
+          "description": "Cosa far ruotare. Scegli una categoria di La mia raccolta oppure digita l'ID completo di una raccolta di Art Store per riprodurla (come fa la voce \"Display All\" della TV): è l'attributo current_category_id del sensore Arte Frame mentre viene mostrata una delle sue opere, ad es. STORE22_C0003_SC_477."
         },
         "sub_category_id": {
           "name": "Sottocategoria",
@@ -947,7 +947,7 @@
         },
         "category_id": {
           "name": "Categoria",
-          "description": "Cosa far ruotare. Scegli una categoria di La mia raccolta oppure digita l'ID completo di una raccolta di Art Store per riprodurla (come fa la voce \"Display All\" della TV): è l'attributo current_category_id del sensore Frame Art mentre viene mostrata una delle sue opere, ad es. STORE22_C0003_SC_477."
+          "description": "Cosa far ruotare. Scegli una categoria di La mia raccolta oppure digita l'ID completo di una raccolta di Art Store per riprodurla (come fa la voce \"Display All\" della TV): è l'attributo current_category_id del sensore Arte Frame mentre viene mostrata una delle sue opere, ad es. STORE22_C0003_SC_477."
         },
         "sub_category_id": {
           "name": "Sottocategoria",
