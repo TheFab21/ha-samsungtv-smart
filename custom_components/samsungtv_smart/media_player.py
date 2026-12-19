@@ -87,12 +87,13 @@ from .api.art import SamsungTVAsyncArt, parse_matte_options
 from .api.ipcontrol import (
     ERROR_METHOD_NOT_FOUND,
     PICTURE_MODE_OPTIONS,
+    PowerOffResult,
     SamsungIPControl,
     SamsungIPControlAuthError,
     SamsungIPControlError,
     SamsungIPControlModeLockedError,
     SamsungIPControlUnsupportedError,
-    async_power_off_confirmed,
+    async_power_off,
 )
 from .api.samsungcast import SamsungCastTube
 from .api.samsungws import (
@@ -5324,7 +5325,8 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         hold is the last resort: on 2024+ Frames it only toggles between TV
         and Art Mode and never reaches standby (#437).
         """
-        if await self._async_ip_control_turn_off():
+        ip_result = await self._async_ip_control_turn_off()
+        if ip_result is PowerOffResult.OFF:
             return
 
         if (
@@ -5354,41 +5356,59 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             except Exception:
                 self._log.debug("SmartThings turn_off failed, falling back to WS")
 
+        if ip_result is PowerOffResult.UNKNOWN:
+            # Re-validated before any KEY_POWER (#542): the TV accepted the
+            # powerOff and never said it was still on. A TV entering standby
+            # stops answering, and a KEY_POWER would switch it back on.
+            self._log.warning(
+                "IP Control power off was accepted, then the TV neither "
+                "confirmed standby nor reported being on; treating it as off "
+                "and not sending KEY_POWER, which would switch it back on"
+            )
+            self._mark_powered_off()
+            await self._async_switch_entity(False)
+            return
+
         result = await self.hass.async_add_executor_job(self._turn_off)
         if result:
             await self._async_switch_entity(False)
 
-    async def _async_ip_control_turn_off(self) -> bool:
-        """Power off over IP Control; True once handled, False to fall back.
+    def _mark_powered_off(self) -> None:
+        """Record a power-off we sent, for the state machine's grace window."""
+        self._ws.set_power_off_request()
+        self._end_of_power_off = dt_util.utcnow() + timedelta(seconds=POWER_OFF_DELAY)
+
+    async def _async_ip_control_turn_off(self) -> PowerOffResult | None:
+        """Power off over IP Control; None when it could not be used or failed.
 
         ``powerControl`` powerOff is a real standby from TV or Art Mode, unlike
-        a KEY_POWER that a Frame reads as TV <-> Art Mode. It is only trusted
-        once the TV reports ``powerOff``: an unconfirmed or failed call falls
-        back to SmartThings / the remote, as the power switch does.
+        a KEY_POWER that a Frame reads as TV <-> Art Mode. OFF means handled.
+        STILL_ON or None fall back to SmartThings / the remote, as the power
+        switch does. UNKNOWN (accepted, then no clear powerOn) may still go to
+        SmartThings, whose off is a real standby, but never to KEY_POWER.
         """
         client = self._get_ip_control_client()
         if client is None:
-            return False
+            return None
         if self._power_off_in_progress():
-            return True
+            return PowerOffResult.OFF
         sent_at = time.monotonic()
         try:
-            confirmed = await async_power_off_confirmed(
+            result = await async_power_off(
                 client,
                 standby_announced=lambda: self._standby_announced_since(sent_at),
             )
         except SamsungIPControlError as ex:
             self._log.debug("IP Control power off failed (%s); falling back", ex)
-            return False
-        if not confirmed:
-            self._log.debug("IP Control power off was not confirmed; falling back")
-            return False
+            return None
+        if result is not PowerOffResult.OFF:
+            self._log.debug("IP Control power off not confirmed (%s)", result)
+            return result
 
-        self._ws.set_power_off_request()
-        self._end_of_power_off = dt_util.utcnow() + timedelta(seconds=POWER_OFF_DELAY)
+        self._mark_powered_off()
         await self._async_switch_entity(False)
         self._log.debug("Turned off via IP Control")
-        return True
+        return result
 
     def _standby_announced_since(self, mark: float) -> bool:
         """Whether the TV announced go_to_standby after ``mark`` (monotonic)."""

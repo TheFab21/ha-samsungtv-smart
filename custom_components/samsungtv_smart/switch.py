@@ -31,10 +31,11 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 from . import async_get_samsungtv_api_key
 from .api.art import SamsungTVAsyncArt
 from .api.ipcontrol import (
+    PowerOffResult,
     SamsungIPControl,
     SamsungIPControlAuthError,
     SamsungIPControlError,
-    async_power_off_confirmed,
+    async_power_off,
     priority_requests,
 )
 from .art_mode_guard import (
@@ -1641,20 +1642,28 @@ class SamsungTVPowerSwitch(SwitchEntity):
         from Art Mode. KEY_POWER on a Frame toggles between viewing and art
         rather than guaranteeing standby, so it remains the last resort.
         """
+        key_power_allowed = True
         ip_control = self._get_ip_control()
         if ip_control is not None:
             sent_at = time.monotonic()
             try:
-                if await async_power_off_confirmed(
+                result = await async_power_off(
                     ip_control,
                     standby_announced=lambda: self._standby_announced_since(sent_at),
-                ):
+                )
+                if result is PowerOffResult.OFF:
                     self._set_optimistic(False)
                     self._log.debug("Power switch: TV turned off via IP Control")
                     return
+                # UNKNOWN: accepted, then no clear powerOn (#542). The cloud
+                # off is a real standby and may still be tried, but not the
+                # media_player fallback, whose KEY_POWER would switch a TV
+                # entering standby back on.
+                key_power_allowed = result is PowerOffResult.STILL_ON
                 self._log.debug(
-                    "Power switch: local power-off was not confirmed; "
-                    "falling back to SmartThings"
+                    "Power switch: local power-off not confirmed (%s); "
+                    "falling back to SmartThings",
+                    result,
                 )
             except SamsungIPControlAuthError as ex:
                 self._log.warning(
@@ -1692,6 +1701,15 @@ class SamsungTVPowerSwitch(SwitchEntity):
                     "Power switch: SmartThings turn_off failed (%s), falling back",
                     ex,
                 )
+
+        if not key_power_allowed:
+            self._set_optimistic(False)
+            self._log.warning(
+                "Power switch: IP Control power off was accepted, then the TV "
+                "neither confirmed standby nor reported being on; treating it "
+                "as off and not sending KEY_POWER, which would switch it back on"
+            )
+            return
 
         # WebSocket fallback —
         # media_player._turn_off() handles Art Mode via KEY_POWER natively

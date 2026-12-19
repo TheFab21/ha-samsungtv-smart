@@ -127,3 +127,30 @@ async def test_read_backs_are_user_initiated_and_short(clock):
     assert all(client.seen_priority)
     for call in client.async_get_power_state.await_args_list:
         assert call.kwargs["timeout"] == ipcontrol.POWER_OFF_POLL_TIMEOUT
+
+
+# #542: how the window ended decides whether a fallback is safe.
+
+
+async def test_the_result_says_still_on_when_the_last_read_answered(clock):
+    client = _client("powerOn")
+    assert await ipcontrol.async_power_off(client) is ipcontrol.PowerOffResult.STILL_ON
+
+
+async def test_the_result_is_unknown_when_the_last_read_failed(clock):
+    client = _client("powerOn", SamsungIPControlTransportError("timed out"))
+    assert await ipcontrol.async_power_off(client) is ipcontrol.PowerOffResult.UNKNOWN
+    # The bool wrapper still reads it as not confirmed.
+    client = _client("powerOn", SamsungIPControlTransportError("timed out"))
+    assert await async_power_off_confirmed(client) is False
+
+
+@pytest.mark.parametrize("reply", ["unknown", None])
+async def test_the_result_is_unknown_when_the_last_read_is_not_power_on(clock, reply):
+    client = _client(reply)
+    assert await ipcontrol.async_power_off(client) is ipcontrol.PowerOffResult.UNKNOWN
+
+
+async def test_the_result_says_off_on_a_standby_read(clock):
+    client = _client("powerOn", "powerOff")
+    assert await ipcontrol.async_power_off(client) is ipcontrol.PowerOffResult.OFF
