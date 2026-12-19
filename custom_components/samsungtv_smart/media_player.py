@@ -112,6 +112,12 @@ from .art_mode_guard import (
     guard_for,
     settle_after_source_switch,
 )
+from .browser_notify import (
+    REASON_NOT_PAIRED,
+    REASON_REFUSED,
+    clear_browser_url_notice,
+    notify_browser_url_not_passed,
+)
 from .const import (
     ART_APP_ID,
     ATTR_ART_PICTURE_MODE,
@@ -305,6 +311,15 @@ class _SkipPowerOn(Exception):
 
 
 CMD_OPEN_BROWSER = "open_browser"
+# The TV browser's web-app ids, newest first: a 2025 Frame Pro on Tizen 10
+# (#525), 2023-2024 Frames on Tizen 9, an older Smart Hub id. The REST status
+# read answers 404 for an id the TV does not have. org.tizen.browser is the
+# alias the REST launch also accepts, although its status read answers 404
+# even while the browser runs.
+BROWSER_APP_IDS = ("3202406035883", "3202010022079", "3201907018784")
+BROWSER_APP_ALIAS = "org.tizen.browser"
+# Seconds the remote's browser launch gets to bring the browser up.
+BROWSER_SHOW_DELAY = 3
 CMD_RUN_APP = "run_app"
 CMD_RUN_APP_REMOTE = "run_app_remote"
 CMD_RUN_APP_REST = "run_app_rest"
@@ -5638,8 +5653,16 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
             self.send_command("KEY_REWIND")
 
     async def _async_open_browser(self, url: str) -> bool:
-        """Open URL using IP Control, falling back to WebSocket."""
+        """Open URL using IP Control, falling back to the remote's launch.
 
+        Only IP Control (``directAccessControl`` / ``webBrowser``) hands the
+        URL to the browser on current sets. The remote's ``ed.apps.launch``
+        with the URL is still sent, as older sets load the URL that way, but
+        on 2023-2025 Frames it opens nothing (measured, #525). When it did not
+        bring the browser up, the browser is opened on its home page over the
+        REST API and a notification says why the URL could not be passed.
+        """
+        reason, detail = REASON_NOT_PAIRED, None
         ip_client = self._get_ip_control_client()
 
         if ip_client is not None:
@@ -5654,16 +5677,86 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                     "report which URL it actually opened",
                     url,
                 )
+                clear_browser_url_notice(self.hass, self._entry_id)
                 return True
 
             except SamsungIPControlError as ex:
+                reason, detail = REASON_REFUSED, str(ex)
                 self._log.debug(
                     "IP Control browser launch failed (%s); "
-                    "falling back to WebSocket",
+                    "falling back to the remote's launch",
                     ex,
                 )
 
-        return await self.async_send_command(url, CMD_OPEN_BROWSER)
+        _, was_visible = await self._async_browser_app_status()
+        sent = await self.async_send_command(url, CMD_OPEN_BROWSER)
+        await asyncio.sleep(BROWSER_SHOW_DELAY)
+        app_id, visible = await self._async_browser_app_status()
+        if sent and visible and not was_visible:
+            # The remote's launch brought the browser up: an older set that
+            # still takes the URL this way.
+            return True
+
+        opened = visible or await self._async_launch_browser_home(app_id)
+        self._log.warning(
+            "Could not pass %s to the TV browser (%s); %s",
+            url,
+            (
+                "IP Control refused it"
+                if reason == REASON_REFUSED
+                else "IP Control is not paired"
+            ),
+            (
+                "the browser is open on its home page"
+                if opened
+                else "the browser could not be opened either"
+            ),
+        )
+        notify_browser_url_not_passed(
+            self.hass,
+            self._entry_id,
+            self._device_title(),
+            url,
+            reason,
+            detail,
+            opened,
+        )
+        return opened
+
+    async def _async_browser_app_status(self) -> tuple[str | None, bool]:
+        """The browser web-app id this TV has, and whether it is on screen.
+
+        Read over the REST API; ``(None, False)`` when no known id answers
+        (the TV is off, or it has another browser id).
+        """
+        cached = getattr(self, "_browser_app_id", None)
+        candidates = (cached,) if cached else BROWSER_APP_IDS
+        for app_id in candidates:
+            try:
+                status = await self._rest_api.async_rest_app_status(app_id)
+            except Exception as ex:  # noqa: BLE001
+                self._log.debug("Browser %s status not readable: %s", app_id, ex)
+                continue
+            if isinstance(status, dict) and status.get("id") == app_id:
+                self._browser_app_id = app_id
+                return app_id, status.get("visible") is True
+        if cached:
+            # The cached id no longer answers (a firmware update): look again.
+            self._browser_app_id = None
+            return await self._async_browser_app_status()
+        return None, False
+
+    async def _async_launch_browser_home(self, app_id: str | None) -> bool:
+        """Open the browser without a URL over the REST API; True when it ran."""
+        for target in (*((app_id,) if app_id else ()), BROWSER_APP_ALIAS):
+            try:
+                result = await self._rest_api.async_rest_app_run(target)
+            except Exception as ex:  # noqa: BLE001
+                self._log.debug("Browser %s REST launch failed: %s", target, ex)
+                continue
+            if result is True:
+                return True
+        return False
 
     async def _async_ip_control_source(
         self, source_key: str, *, verify: bool = False
