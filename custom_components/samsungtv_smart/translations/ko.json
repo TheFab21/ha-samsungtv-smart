@@ -58,6 +58,11 @@
       "art_brightness_reset": {
         "name": "밝기 초기화"
       }
+    },
+    "sensor": {
+      "ambient_light": {
+        "name": "Ambient light"
+      }
     }
   }
 }

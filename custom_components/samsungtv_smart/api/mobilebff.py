@@ -48,6 +48,15 @@ EVENT = "/sec/tv/appdata/mobilebff"
 PICTURE_MODE_LAYER = "s/setting.layer.picturemode"
 SOUND_OUTPUT_LAYER = "s/setting.layer.soundoutput"
 
+# Local display-registers vconf read on the MobileBFF channel. Reading it once
+# also subscribes to pushes (seqId "0"), so the ambient-light level follows the
+# room without polling. The value is a JSON string of registers; LUXL is the
+# ambient-light index (0 in the dark, higher in a lit room) — a device-specific
+# level, not lux. Confirmed on a 2024 Frame (Tizen 9).
+POWER_VCONF_KEY = "memory/ave/powerconsumption"
+VCONF_READ_STRING = "request.vconf.info.string"
+_AMBIENT_LIGHT_FIELD = "LUXL"
+
 # Seconds to wait for ms.channel.connect after the socket opens.
 CONNECT_TIMEOUT = 10
 # Reconnect backoff after a lost or refused connection.
@@ -481,6 +490,34 @@ def parse_sources(response: Any) -> tuple[ExtSource, ...] | None:
     return tuple(sources)
 
 
+def parse_ambient_light(response: Any) -> int | None:
+    """Ambient-light level (LUXL) from a ``request.vconf.info.string`` answer.
+
+    The answer nests the value: ``response -> response -> {key, value}``, where
+    ``value`` is a JSON string of display registers. Returns the LUXL integer,
+    or None when the field is absent or unparseable (another model, or a key
+    that does not carry it).
+    """
+    if not isinstance(response, dict):
+        return None
+    inner = response.get("response")
+    if not isinstance(inner, dict):
+        return None
+    raw = inner.get("value")
+    if not isinstance(raw, str) or not raw:
+        return None
+    try:
+        registers = json.loads(raw)
+    except ValueError:
+        return None
+    if not isinstance(registers, dict):
+        return None
+    try:
+        return int(registers.get(_AMBIENT_LIGHT_FIELD))
+    except (TypeError, ValueError):
+        return None
+
+
 def _message_data(message: Any) -> dict | None:
     """The inner ``data`` of a channel message (it may arrive as a string)."""
     if not isinstance(message, dict) or message.get("event") != EVENT:
@@ -542,6 +579,9 @@ class SamsungMobileBFF:
         # Name of the sound output in use (see parse_sound_output).
         self.sound_output: str | None = None
         self.sources: tuple[ExtSource, ...] = ()
+        # Ambient-light level (LUXL) read from the display registers, or None
+        # when the TV never reported it. A device-specific index, not lux.
+        self.ambient_light: int | None = None
         # Seeded from the on-disk cache so the home-screen apps are a source
         # list the instant the entry loads, even with the TV in Art Mode or off
         # (the channel, hence a fresh get.apptiles, exists only in normal
@@ -609,10 +649,16 @@ class SamsungMobileBFF:
             if not future.done():
                 future.cancel()
         self._pending.clear()
-        changed = bool(self.layers or self.sources or self.sound_output)
+        changed = bool(
+            self.layers
+            or self.sources
+            or self.sound_output
+            or self.ambient_light is not None
+        )
         self.layers = {}
         self.sound_output = None
         self.sources = ()
+        self.ambient_light = None
         # The app list is kept: it describes what is installed, not what is
         # on screen, and the media player builds its app sources from it once.
         if self.picture_modes is not None:
@@ -680,6 +726,12 @@ class SamsungMobileBFF:
                 if self._on_apps_changed is not None:
                     self._on_apps_changed(apps)
                 self._notify()
+        elif kind == VCONF_READ_STRING:
+            # Initial answer and every pushed update (seqId "0") land here.
+            lux = parse_ambient_light(response)
+            if lux is not None and lux != self.ambient_light:
+                self.ambient_light = lux
+                self._notify()
 
     async def _run(self) -> None:
         delay = RETRY_MIN
@@ -745,6 +797,9 @@ class SamsungMobileBFF:
             await self._send("get.settings.data")
             await self._send("get.extsources")
             await self._send("get.apptiles")
+            # Read the display registers once; this also subscribes us to its
+            # pushes, so the ambient-light level follows the room on its own.
+            await self._send(VCONF_READ_STRING, {"key": POWER_VCONF_KEY})
             tiles_retry = asyncio.get_running_loop().create_task(
                 self._ensure_app_tiles()
             )

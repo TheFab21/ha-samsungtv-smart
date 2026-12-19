@@ -58,6 +58,11 @@
       "art_brightness_reset": {
         "name": "Pengaturan Ulang Kecerahan"
       }
+    },
+    "sensor": {
+      "ambient_light": {
+        "name": "Ambient light"
+      }
     }
   }
 }

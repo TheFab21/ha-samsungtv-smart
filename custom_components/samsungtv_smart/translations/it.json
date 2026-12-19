@@ -563,6 +563,9 @@
       },
       "st_energy_saved": {
         "name": "Energia risparmiata"
+      },
+      "ambient_light": {
+        "name": "Luce ambientale"
       }
     },
     "number": {

@@ -58,6 +58,11 @@
       "art_brightness_reset": {
         "name": "Återställa ljusstyrka"
       }
+    },
+    "sensor": {
+      "ambient_light": {
+        "name": "Ambient light"
+      }
     }
   }
 }

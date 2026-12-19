@@ -69,6 +69,7 @@ from .const import (
     DATA_ART_API,
     DATA_CFG,
     DATA_IP_CONTROL_STATE_COORDINATOR,
+    DATA_MOBILEBFF,
     DATA_ST_POWER,
     DEFAULT_CONTENT_LIST_INTERVAL,
     DEFAULT_IP_CONTROL_POLL_INTERVAL,
@@ -742,6 +743,14 @@ async def async_setup_entry(  # noqa: C901
         )
     else:
         hass.data[DOMAIN][entry.entry_id].pop(DATA_IP_CONTROL_STATE_COORDINATOR, None)
+
+    # Local ambient-light level (LUXL) from the MobileBFF channel. Added for
+    # every entry; available only once the TV reports it. Opt-in (disabled by
+    # default) and diagnostic — the MobileBFF client itself is created by the
+    # select platform and read lazily at runtime.
+    entities.append(
+        SamsungTVAmbientLightSensor(hass, entry, device_name, device_unique_id)
+    )
 
     if entities:
         async_add_entities(entities)
@@ -2572,6 +2581,63 @@ class FrameArtSensor(ChangedCoordinatorEntity, SensorEntity):
         self._last_service_result = result
         self.async_write_ha_state()
         return result
+
+
+class SamsungTVAmbientLightSensor(SensorEntity):
+    """Ambient-light level read locally from the MobileBFF channel.
+
+    The TV reports a ``LUXL`` index in its display registers (0 in the dark,
+    higher in a lit room). It is a device-specific level, NOT lux, so the
+    sensor carries no unit or device class. Local only, no SmartThings; the
+    value comes from the MobileBFF channel, which exists only while the TV is
+    in normal viewing (not off, not Art Mode). Opt-in, diagnostic, because the
+    scale is undocumented and not every model reports it.
+    """
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "ambient_light"
+    _attr_icon = "mdi:brightness-6"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_entity_registry_enabled_default = False
+    _attr_should_poll = True
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry,
+        device_name: str,
+        device_unique_id: str,
+    ) -> None:
+        """Initialize the ambient-light sensor."""
+        self.hass = hass
+        self._entry = entry
+        self._device_name = device_name
+        self._attr_unique_id = f"{entry.entry_id}_ambient_light"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, device_unique_id)},
+            name=device_name,
+        )
+
+    @property
+    def _client(self):
+        """The MobileBFF client, created by the select platform, or None."""
+        data = self.hass.data.get(DOMAIN, {}).get(self._entry.entry_id)
+        return data.get(DATA_MOBILEBFF) if isinstance(data, dict) else None
+
+    @property
+    def available(self) -> bool:
+        """Available only while the channel is up and a level was reported."""
+        client = self._client
+        return bool(
+            client is not None and client.connected and client.ambient_light is not None
+        )
+
+    @property
+    def native_value(self) -> int | None:
+        """Return the ambient-light level, or None when not reported."""
+        client = self._client
+        return client.ambient_light if client is not None else None
 
 
 class SmartThingsIlluminanceSensor(SensorEntity):

@@ -382,6 +382,9 @@
       },
       "st_energy_saved": {
         "name": "Energy saved"
+      },
+      "ambient_light": {
+        "name": "Ambient light"
       }
     },
     "switch": {
