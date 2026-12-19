@@ -252,7 +252,7 @@
         "name": "Bespaarde energie"
       },
       "ambient_light": {
-        "name": "Ambient light"
+        "name": "Ambient light level"
       }
     },
     "number": {

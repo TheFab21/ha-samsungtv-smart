@@ -140,3 +140,52 @@ def test_sensor_unavailable_without_a_level_or_client():
     s2 = _sensor_with(None)
     assert s2.available is False
     assert s2.native_value is None
+
+
+def _listening_client():
+    """A client whose add_listener records the callback and returns an unsub."""
+    state = {"cb": None, "unsubbed": False}
+
+    def add_listener(cb):
+        state["cb"] = cb
+
+        def unsub():
+            state["unsubbed"] = True
+            state["cb"] = None
+
+        return unsub
+
+    client = SimpleNamespace(connected=True, ambient_light=9, add_listener=add_listener)
+    return client, state
+
+
+def test_sensor_attaches_to_pushes_and_writes_on_change():
+    client, state = _listening_client()
+    s = _sensor_with(client)
+    writes = []
+    s.async_write_ha_state = lambda: writes.append(1)
+    # attach as async_added_to_hass would
+    s._ensure_listener()
+    assert state["cb"] is not None  # subscribed to the push listener
+    # a push from the TV writes the entity state at once (no poll wait)
+    state["cb"]()
+    assert writes == [1]
+    # idempotent: re-attaching to the same client does not re-subscribe
+    first_cb = state["cb"]
+    s._ensure_listener()
+    assert state["cb"] is first_cb
+
+
+def test_sensor_attaches_only_once_the_client_exists():
+    # Client not created yet at add time (select platform sets it up later).
+    hass = SimpleNamespace(data={DOMAIN: {"e1": {}}})
+    entry = SimpleNamespace(entry_id="e1", title="TV", data={})
+    from custom_components.samsungtv_smart import sensor as sensor_mod
+
+    s = sensor_mod.SamsungTVAmbientLightSensor(hass, entry, "TV", "uid")
+    s._ensure_listener()  # no client yet: nothing attached, no error
+    assert s._unsub is None
+    client, state = _listening_client()
+    hass.data[DOMAIN]["e1"][DATA_MOBILEBFF] = client
+    s._ensure_listener()  # now it appears → attach (as the backstop poll does)
+    assert state["cb"] is not None

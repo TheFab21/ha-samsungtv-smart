@@ -384,7 +384,7 @@
         "name": "Énergie économisée"
       },
       "ambient_light": {
-        "name": "Lumière ambiante"
+        "name": "Niveau de lumière ambiante"
       }
     },
     "switch": {
