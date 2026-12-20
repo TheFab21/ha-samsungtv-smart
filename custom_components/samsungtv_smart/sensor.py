@@ -3481,7 +3481,15 @@ class IPControlStateCoordinator(DataUpdateCoordinator):
             # of them means something is actually wrong.
             self._transient_read_failures += 1
             if self._transient_read_failures < IP_CONTROL_READ_TRANSIENT_TOLERANCE:
-                self._log.warning(
+                # A single refusal that the next cycle clears is routine (seen
+                # every 20 min on a Frame whose Art Mode an automation pokes):
+                # debug. From the second one in a row it is worth a WARNING.
+                log = (
+                    self._log.warning
+                    if self._transient_read_failures > 1
+                    else self._log.debug
+                )
+                log(
                     "IP Control state read refused (%s) — attempt %d of %d "
                     "tolerated, keeping the previous snapshot",
                     ex,
