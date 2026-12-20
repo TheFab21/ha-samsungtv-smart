@@ -498,3 +498,55 @@ def test_the_power_coordinator_polls_every_tick_with_an_interval(monkeypatch):
     for _ in range(3):
         _tick(coord)
     assert coord.fetches == 3
+
+
+class _MediaPlayerST:
+    """The media player's SmartThingsTV, as the coordinator sees it."""
+
+    def __init__(self, device_id, power, at):
+        self.device_id = device_id
+        report = {"powerConsumption": _Value({"power": power})}
+        self.last_status = {"main": {"powerConsumptionReport": report}}
+        self.last_status_at = at
+
+
+def _share(coord, st_tv):
+    coord.hass = SimpleNamespace(
+        data={sensor_mod.DOMAIN: {"entry": {sensor_mod.DATA_ST_STATUS: st_tv}}}
+    )
+
+
+def test_the_power_coordinator_reuses_the_media_players_fresh_read(monkeypatch):
+    now = [10_000.0]
+    monkeypatch.setattr(sensor_mod.time, "monotonic", lambda: now[0])
+    coord = _coordinator(monkeypatch, 30, ["on"])
+    _share(coord, _MediaPlayerST("dev", 120, at=now[0] - 10))
+    assert _tick(coord)["power"] == 120  # taken from the media player's read
+    assert coord.fetches == 0
+
+
+def test_a_stale_shared_read_is_not_reused(monkeypatch):
+    now = [10_000.0]
+    monkeypatch.setattr(sensor_mod.time, "monotonic", lambda: now[0])
+    coord = _coordinator(monkeypatch, 30, ["on"])
+    _share(coord, _MediaPlayerST("dev", 120, at=now[0] - 31))  # older than a cycle
+    assert _tick(coord)["power"] == 95
+    assert coord.fetches == 1
+
+
+def test_a_read_of_another_device_is_not_reused(monkeypatch):
+    now = [10_000.0]
+    monkeypatch.setattr(sensor_mod.time, "monotonic", lambda: now[0])
+    coord = _coordinator(monkeypatch, 30, ["on"])
+    _share(coord, _MediaPlayerST("other", 120, at=now[0]))
+    assert _tick(coord)["power"] == 95
+    assert coord.fetches == 1
+
+
+def test_no_media_player_read_yet_falls_back_to_the_cloud(monkeypatch):
+    coord = _coordinator(monkeypatch, 30, ["on"])
+    st_tv = _MediaPlayerST("dev", 120, at=0.0)
+    st_tv.last_status = None
+    _share(coord, st_tv)
+    assert _tick(coord)["power"] == 95
+    assert coord.fetches == 1

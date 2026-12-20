@@ -46,6 +46,9 @@ DATA_ART_API = "art_api"  # Shared Frame Art API instance
 DATA_IP_ART_UNRELIABLE = "ip_art_unreliable"
 DATA_MOBILEBFF = "mobilebff"  # Shared quick-settings channel (api/mobilebff.py)
 DATA_ST_POWER = "st_power"  # SmartThings power coordinator, for diagnostics
+# The media player's SmartThingsTV, whose latest status read the power
+# coordinator reuses instead of reading the same device again.
+DATA_ST_STATUS = "st_status"
 DATA_ART_CACHE = "art_cache"  # Shared ArtIdentifyCache instance (per entry)
 DATA_IP_CONTROL_STATE_COORDINATOR = "ip_control_state_coordinator"
 # Settle time of the per-mode picture numbers (shared_ip.PictureModeSettle)

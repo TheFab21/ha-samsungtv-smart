@@ -72,6 +72,7 @@ from .const import (
     DATA_IP_CONTROL_STATE_COORDINATOR,
     DATA_MOBILEBFF,
     DATA_ST_POWER,
+    DATA_ST_STATUS,
     DEFAULT_CONTENT_LIST_INTERVAL,
     DEFAULT_IP_CONTROL_POLL_INTERVAL,
     DEFAULT_PORT,
@@ -2996,6 +2997,27 @@ class SmartThingsPowerCoordinator(DataUpdateCoordinator):
                 self._st_retry_failures
             )
 
+    def _shared_status(self) -> dict | None:
+        """The media player's status read of this device, if recent enough.
+
+        The media player polls the same SmartThings device at the same cadence,
+        so a second get_device_status here only doubled the cloud calls. Reuse
+        its read when it is younger than one coordinator cycle; otherwise (the
+        media player's read failed, or it is not polling) read it ourselves.
+        """
+        hass_data = getattr(self.hass, "data", None) or {}
+        entry_data = hass_data.get(DOMAIN, {}).get(self._entry.entry_id)
+        st_tv = entry_data.get(DATA_ST_STATUS) if isinstance(entry_data, dict) else None
+        if st_tv is None or getattr(st_tv, "device_id", None) != self.device_id:
+            return None
+        components = getattr(st_tv, "last_status", None)
+        if not isinstance(components, dict) or not components:
+            return None
+        age = time.monotonic() - getattr(st_tv, "last_status_at", 0.0)
+        if age > _power_update_interval(self._entry).total_seconds():
+            return None
+        return components
+
     async def _async_update_data(self) -> dict:
         """Fetch the powerConsumption dict once, or keep last values."""
         # Local WS is primary: while the TV is truly off (not showing Art),
@@ -3048,22 +3070,26 @@ class SmartThingsPowerCoordinator(DataUpdateCoordinator):
             # On, and SmartThings is asked only at power-on (#490): keep the
             # values read then.
             return self.data or {}
-        st_client = await self._get_st_client()
-        if not st_client:
-            self._st_power_read_failed(read_once)
-            return self.data or {}
-        self._st_last_poll = time.monotonic()
-        try:
-            components = await st_client.get_device_status(self.device_id)
-        except Exception as ex:  # pylint: disable=broad-except
-            # Keep last values instead of marking every energy sensor
-            # unavailable on a transient cloud hiccup.
-            kind = classify_st_error(ex)
-            if (seconds := backoff_for(kind)) is not None:
-                set_st_backoff(self.hass, self._entry.entry_id, seconds)
-            self.logger.debug("Power consumption read failed (%s): %s", kind, ex)
-            self._st_power_read_failed(read_once)
-            return self.data or {}
+        if (components := self._shared_status()) is not None:
+            # The media player read this device less than a cycle ago.
+            self._st_last_poll = time.monotonic()
+        else:
+            st_client = await self._get_st_client()
+            if not st_client:
+                self._st_power_read_failed(read_once)
+                return self.data or {}
+            self._st_last_poll = time.monotonic()
+            try:
+                components = await st_client.get_device_status(self.device_id)
+            except Exception as ex:  # pylint: disable=broad-except
+                # Keep last values instead of marking every energy sensor
+                # unavailable on a transient cloud hiccup.
+                kind = classify_st_error(ex)
+                if (seconds := backoff_for(kind)) is not None:
+                    set_st_backoff(self.hass, self._entry.entry_id, seconds)
+                self.logger.debug("Power consumption read failed (%s): %s", kind, ex)
+                self._st_power_read_failed(read_once)
+                return self.data or {}
         self._st_retry_failures = 0
         if read_once:
             self._st_read_pending = False
