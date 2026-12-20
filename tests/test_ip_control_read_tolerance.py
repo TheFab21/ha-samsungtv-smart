@@ -65,10 +65,22 @@ class ToleranceTest(unittest.TestCase):
         head = self.block[: self.block.index("raise UpdateFailed")]
         self.assertIn("self._transient_read_failures += 1", head)
         self.assertIn("< IP_CONTROL_READ_TRANSIENT_TOLERANCE", head)
-        # Visible at WARNING (the maintainer wanted these surfaced), but never
-        # an ERROR for a condition our own message calls "usually transient".
-        self.assertIn("self._log.warning(", head)
+        # Surfaced at WARNING once they repeat (the maintainer wanted these
+        # visible), but never an ERROR for a condition our own message calls
+        # "usually transient".
+        self.assertIn("self._log.warning", head)
         self.assertNotIn("self._log.error", head)
+
+    def test_an_isolated_refusal_is_debug_a_repeated_one_warns(self):
+        # One refusal cleared by the next cycle is routine: a maintainer log
+        # showed one every 20 min, each recovering at once. WARNING from the
+        # second in a row.
+        head = self.block[: self.block.index("raise UpdateFailed")]
+        self.assertRegex(
+            head,
+            r"self\._log\.warning\s+if self\._transient_read_failures > 1"
+            r"\s+else self\._log\.debug",
+        )
 
     def test_it_keeps_the_previous_snapshot_when_there_is_one(self):
         self.assertIn("if self.data is not None:", self.block)
