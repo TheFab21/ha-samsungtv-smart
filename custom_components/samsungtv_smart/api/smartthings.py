@@ -128,6 +128,10 @@ class SmartThingsTV:
         """Initialize SmartThingsTV with pysmartthings."""
         self._api_key = api_key
         self._device_id = device_id
+        # Latest raw get_device_status() result and when it was read
+        # (time.monotonic()); None until the first successful read.
+        self.last_status: dict | None = None
+        self.last_status_at = 0.0
         self._use_channel_info = use_channel_info
         self._api_key_callback = api_key_callback
         # Per-TV log prefix, consistent with api.art / media_player. Falls back
@@ -903,6 +907,10 @@ class SmartThingsTV:
         try:
             # get_device_status() returns .components (dict, not DeviceStatus object)
             components = await self._st.get_device_status(self._device_id)
+            # Kept for the power coordinator, which reads the same device and
+            # would otherwise ask the cloud for this status a second time.
+            self.last_status = components
+            self.last_status_at = time.monotonic()
 
             if COMPONENT_MAIN not in components:
                 self._log.warning("Main component not found in device status")

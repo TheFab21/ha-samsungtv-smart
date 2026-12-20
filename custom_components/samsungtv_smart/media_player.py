@@ -199,6 +199,7 @@ from .const import (
     DATA_IP_CONTROL_STATE_COORDINATOR,
     DATA_MOBILEBFF,
     DATA_OPTIONS,
+    DATA_ST_STATUS,
     DEFAULT_APP,
     DEFAULT_ART_FOLDER_DELETE,
     DEFAULT_ART_FOLDER_INTERVAL,
@@ -3997,6 +3998,12 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
 
         self._st_last_exc = None
         self._clear_st_account_error()
+        # Let the power coordinator reuse this status read (same device).
+        hass_data = getattr(self.hass, "data", None) or {}
+        if isinstance(
+            entry_data := hass_data.get(DOMAIN, {}).get(self._entry_id), dict
+        ):
+            entry_data[DATA_ST_STATUS] = self._st
         # When this cloud reading was taken. Like the IP Control snapshots and
         # device_info, the SmartThings state describes the TV as of the moment
         # the cloud answered, so _art_mode_is_on() can weigh an art_mode_changed
