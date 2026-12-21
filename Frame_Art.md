@@ -100,6 +100,15 @@ declaring any `folder` platform sensor. See the
 Home Assistant's camera proxy. Use it in picture cards, notifications and
 HomeKit — see [Show the current artwork on a dashboard](#show-the-current-artwork-on-a-dashboard).
 
+### Sensor: `sensor.samsung_*_ambient_light_level`
+
+Ambient light level, read **locally** over the TV's quick-settings channel (no
+SmartThings). Added in 9.18.0.
+
+**State:** a level from about 0 (dark room) to 10 (bright room), **not lux**,
+so it has no unit. Updates as soon as the TV pushes a new value. Available
+only while the TV is in normal viewing; unavailable in Art Mode and when off.
+
 ### Sensor: `sensor.samsung_*_illuminance`
 
 Ambient light sensor (SmartThings).
@@ -116,7 +125,7 @@ Art Mode brightness level.
 
 Interactive slider for Art Mode brightness. Adjustable from the HA UI without writing automations.
 
-**Range:** 0-100 (step 10) — converted internally to the TV's native 1-10 scale
+**Range:** 0-100 (step 10) — converted internally to the TV's native 0-10 scale (0 stays 0, any other value is at least 1)
 
 ### Number: `number.samsung_*_art_mode_color_temperature`
 

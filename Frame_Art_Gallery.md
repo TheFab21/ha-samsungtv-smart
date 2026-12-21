@@ -344,6 +344,10 @@ falls back to **All**.
 | `double_tap_action` | object | - | Action on double tap (e.g. select the artwork directly). When set, a single tap is delayed slightly to detect the double tap. |
 | `hold_action` | object | - | Action on long press |
 | `action` | object | - | Default action (used by lightbox Select button) |
+| `frame_tv_entity` | string | *(auto)* | The Frame TV the lightbox buttons (Select, Delete, Unfavourite, Upload) act on. Alias: `tv_entity`. Optional: by default it is taken from the `target` of `action`, `double_tap_action` or `hold_action`. |
+| `entity` | string | - | Entity whose dialog a `more-info` tap opens. |
+| `sensor` | string | - | Older name of `folder_sensor`, still accepted. |
+| `image_list` | list | - | A fixed list of images instead of a sensor: URLs (`/local/...` or `/api/...`), or objects with `path`/`url`, and optionally `name`, `content_id`. |
 
 ### Tap Action Options
 

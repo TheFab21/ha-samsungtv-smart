@@ -316,50 +316,39 @@
 # MAINTENANCE & MONITORING
 # ============================================
 
-# Notify on thumbnail download completion
-- id: frame_art_download_complete
-  alias: "Frame Art: Download Complete Notification"
-  description: "Notify when thumbnail batch download completes"
+# Download the thumbnails at night and report the result
+# art_get_thumbnails_batch returns its counts (use response_variable): the
+# Frame Art sensor does not keep them in an attribute.
+- id: frame_art_download_report
+  alias: "Frame Art: Nightly Thumbnail Download"
+  description: "Download missing thumbnails, notify the counts, warn on many failures"
   trigger:
-    - platform: state
-      entity_id: sensor.samsung_frame_art
-      attribute: last_art_response
+    - platform: time
+      at: "03:30:00"
   condition:
-    - condition: template
-      value_template: >
-        {{ trigger.to_state.attributes.last_art_response.service == 'art_get_thumbnails_batch' }}
+    - condition: state
+      entity_id: media_player.samsung_frame_tv
+      state: "on"
   action:
+    - service: samsungtv_smart.art_get_thumbnails_batch
+      target:
+        entity_id: media_player.samsung_frame_tv
+      response_variable: batch
     - service: persistent_notification.create
       data:
-        title: "Frame Art: Download Complete"
+        title: "Frame Art: Thumbnails"
         message: >
-          Downloaded: {{ trigger.to_state.attributes.last_art_response.downloaded }}
-          Skipped: {{ trigger.to_state.attributes.last_art_response.skipped }}
-          Failed: {{ trigger.to_state.attributes.last_art_response.failed }}
-
-# Alert on high failure rate
-- id: frame_art_high_failure_alert
-  alias: "Frame Art: High Failure Rate Alert"
-  description: "Alert if thumbnail download failure rate is high"
-  trigger:
-    - platform: state
-      entity_id: sensor.samsung_frame_art
-      attribute: last_art_response
-  condition:
-    - condition: template
-      value_template: >
-        {% set resp = trigger.to_state.attributes.last_art_response %}
-        {{ resp.service == 'art_get_thumbnails_batch' and 
-           resp.total_artworks > 0 and
-           (resp.failed / resp.total_artworks) > 0.1 }}
-  action:
-    - service: persistent_notification.create
-      data:
-        title: "Frame Art: High Failure Rate"
-        message: >
-          Warning: {{ (trigger.to_state.attributes.last_art_response.failed / 
-                       trigger.to_state.attributes.last_art_response.total_artworks * 100) | round(0) }}% 
-          of thumbnails failed to download. Check TV connection.
+          {% if batch.error is defined %}
+            Download failed: {{ batch.error }}
+          {% else %}
+            Downloaded: {{ batch.downloaded }},
+            skipped: {{ batch.skipped }},
+            failed: {{ batch.failed }}
+            {%- if batch.total_artworks | default(0) > 0
+                  and batch.failed / batch.total_artworks > 0.1 %}
+            — more than 10% failed, check the TV connection.
+            {%- endif %}
+          {% endif %}
 
 # ============================================
 # ENERGY SAVING
