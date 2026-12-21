@@ -13,8 +13,8 @@ now well beyond the original.
   automatically).
 - **Local quick settings** over the TV's own quick-settings channel (no
   pairing, no cloud): the picture modes of the current input, sound mode and
-  ten quick settings, inputs and home-screen apps opened locally, and the app's
-  icon as the media image. With IP Control, a Frame works day to day without
+  ten quick settings, inputs and home-screen apps opened locally, the app's
+  icon as the media image, and the ambient light level. With IP Control, a Frame works day to day without
   SmartThings.
 - **Art Mode** on a Frame: browse and upload artwork, mattes, slideshow,
   brightness and colour temperature, a gallery card and an upload card, uploads

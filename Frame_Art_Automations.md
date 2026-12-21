@@ -93,9 +93,16 @@ Notes:
 - `number.<tv>_art_mode_color_temperature` (−5 warm → +5 cool) does more for
   "looks like a real print" after sunset than brightness alone.
 
-If SmartThings is configured and your Frame publishes its *Light Sensor* child
-device, you also get the TV's own reading as `sensor.*_illuminance`, which is
-useful to compare against the external one.
+The TV's own reading is available too, to compare against the external one:
+
+- **`sensor.<tv>_ambient_light_level`**, read locally (no SmartThings), live
+  in Art Mode too. It is a level from about 0 (dark room) to 10 (bright room),
+  not lux.
+- `sensor.*_illuminance`, in lux, if SmartThings is configured and your Frame
+  publishes its *Light Sensor* child device.
+
+Both come from the same sensor on the panel, so they share its placement
+problem.
 
 ---
 
@@ -311,15 +318,23 @@ app — check whether it has a matte, and if not, let a vision model pick one
 from the TV's catalogue.
 
 This uses the [LLM Vision](https://github.com/valentinfrlch/ha-llmvision)
-custom integration, because its action takes a **file path** or a camera,
+custom integration, because its action takes a camera (or a file path),
 while `ai_task` / `openai_conversation` expect a media-source attachment and
 the thumbnail is not a media source.
 
-Since 9.6.0 the file is in the integration's private folder,
-`/config/.storage/samsungtv_smart/frame_art/<ENTRY_ID>/current.jpg` (it used to
-be under `www/`). You can also drop the path and give LLM Vision the camera
-instead: replace `image_file: '{{ thumbnail }}'` with
-`image_entity: [camera.<tv>_current_artwork]`.
+Give LLM Vision the integration's **`camera.<tv>_current_artwork`** entity.
+Do not pass a path to `current.jpg`: since 9.6.0 that file lives in the
+integration's private folder (`/config/.storage/samsungtv_smart/...`), and a
+script still pointing at the old `/config/www/frame_art/...` path fails with
+"File ... does not exist".
+
+The script reads the colours from the TV itself (the options of
+`select.<tv>_matte_color`) and gives the model each colour's exact value on the
+panel, so it matches the artwork against real colours rather than names. It
+keeps to the two types that fit any artwork: `flexible` and `shadowbox`. The
+others (`modern*`, `panoramic`, `triptych`, `mix`, `squares`) only compose
+when the image matches the panel's size or ratio exactly, and the TV quietly
+ignores them otherwise.
 
 ```yaml
 script:
@@ -330,7 +345,7 @@ script:
     fields:
       tv_entity: {name: Frame TV, required: true, selector: {entity: {domain: media_player}}}
       art_sensor: {name: Frame Art sensor, required: true, selector: {entity: {domain: sensor}}}
-      thumbnail: {name: current.jpg path, required: true, selector: {text: }}
+      camera: {name: Current artwork camera, required: true, selector: {entity: {domain: camera}}}
       provider: {name: LLM Vision provider id, required: true, selector: {text: }}
       model: {name: Model, required: true, selector: {text: }}
       force: {name: Force, required: false, default: false, selector: {boolean: }}
@@ -338,6 +353,35 @@ script:
       - variables:
           content_id: "{{ state_attr(art_sensor, 'current_content_id') }}"
           matte_now: "{{ (state_attr(art_sensor, 'current_matte_id') or 'none') | lower }}"
+          # Exact panel colours of the Frame mattes (from the TV's art app).
+          palette:
+            black: '#222221'
+            neutral: '#898886'
+            antique: '#E0DBD2'
+            warm: '#E7E7DF'
+            polar: '#E8E6E7'
+            sand: '#A49171'
+            seafoam: '#5A6865'
+            sage: '#AAB08D'
+            burgandy: '#62272E'
+            navy: '#27354A'
+            apricot: '#EFBC60'
+            byzantine: '#885689'
+            lavender: '#B6ABB1'
+            redorange: '#DB6742'
+            skyblue: '#69C0D3'
+            turquoise: '#2E968D'
+          # The colours this TV offers, as its matte colour select lists them.
+          color_select: >-
+            {{ art_sensor | replace('sensor.', 'select.')
+               | replace('_frame_art', '_matte_color') }}
+          colors: >-
+            {% set ok = (state_attr(color_select, 'options') or [])
+                        | select('in', palette) | list %}
+            {{ ok if ok else palette | list }}
+          color_lines: |-
+            {% for c in colors %}- {{ c }} ({{ palette[c] }})
+            {% endfor %}
 
       # The TV reports "none", "none_none" or nothing at all when there is no
       # matte, and may upper-case the id (SHADOWBOX_POLAR).
@@ -350,7 +394,7 @@ script:
         data:
           provider: '{{ provider }}'
           model: '{{ model }}'
-          image_file: '{{ thumbnail }}'
+          image_entity: ['{{ camera }}']
           include_filename: false
           target_width: 640
           # The answer is 3 tokens, but a reasoning model counts its thinking
@@ -360,23 +404,27 @@ script:
           message: >-
             Pick a matte for this artwork on a Samsung The Frame TV.
             Answer ONLY with a type_colour identifier, lower case, no prose.
-            Types: modernthin, modern, modernwide, flexible, shadowbox,
-            panoramic, triptych, mix, squares.
-            Colours: black, neutral, antique, warm, polar, sand, seafoam, sage,
-            burgandy, navy, apricot, byzantine, lavender, redorange, skyblue,
-            turquoise.
-            The colour must complement the artwork's dominant tone without
-            competing with it. Keep the type plain (flexible, modern or
-            shadowbox) unless the framing calls for panoramic or triptych.
+
+            Types: shadowbox (deep frame, for modern images), flexible (flat
+            mat, for classical paintings).
+
+            Colours (identifier and the matte's exact colour on the panel):
+
+            {{ color_lines }}
+
+            Compare the artwork's colours with these values. The colour must
+            complement the artwork without competing with it: a neutral or
+            muted tone for a very colourful work, a tone taken from the image
+            for a sober one. polar, warm and antique are three almost
+            identical whites: pick one only when the work really calls for
+            white.
             Example of a valid answer: flexible_sage
         response_variable: ai
 
       - variables:
-          types: [modernthin, modern, modernwide, flexible, shadowbox, panoramic, triptych, mix, squares]
-          colors: [black, neutral, antique, warm, polar, sand, seafoam, sage, burgandy,
-                   navy, apricot, byzantine, lavender, redorange, skyblue, turquoise]
+          types: [flexible, shadowbox]
           # Never trust the raw answer: extract the first word_word pattern and
-          # validate both halves against the catalogue.
+          # validate both halves against the lists.
           guess: >-
             {{ ((ai.response_text | default('')) | lower
                 | regex_findall('[a-z]+_[a-z]+') | first | default('')) }}
@@ -430,7 +478,7 @@ automation:
     max_exceeded: silent
     triggers:
       # Doubles as a debounce and as a settle delay: the integration needs a
-      # moment to finish writing current.jpg.
+      # moment to fetch the new artwork's thumbnail.
       - trigger: state
         entity_id: sensor.<tv>_frame_art
         attribute: current_content_id
@@ -447,7 +495,7 @@ automation:
           variables:
             tv_entity: <media_player>
             art_sensor: sensor.<tv>_frame_art
-            thumbnail: /config/.storage/samsungtv_smart/frame_art/<ENTRY_ID>/current.jpg
+            camera: camera.<tv>_current_artwork
             provider: <LLM_VISION_PROVIDER_ID>
             model: gpt-4o-mini
 ```
@@ -665,13 +713,13 @@ Everything below cost a debugging round while building these recipes.
 - **`shell_command` has no shell.** The rendered line is split and exec'd, so
   `>`, `|` and `&&` do not work. It also never raises on a non-zero exit:
   capture `response_variable` and check `returncode` yourself.
-- **The `folder` platform names its sensor after the last path component**, and
-  its entities have no `unique_id` — they never enter the entity registry and
-  **cannot be renamed**. Two directories called `selection` give you
-  `sensor.selection` and `sensor.selection_2`, with the suffix depending on
-  startup order. Give each directory a distinct name instead.
-- **A `folder` sensor is only created if the directory exists at startup**, and
-  the directory must be inside `allowlist_external_dirs`.
+- **A Folder sensor is named after the last path component.** Folder is set up
+  in the UI on current Home Assistant (Settings → Devices & services → Add
+  integration → Folder), and its sensors can be renamed there; the old
+  `platform: folder` YAML ones could not. Two directories called `selection` still start out as
+  `sensor.selection` and `sensor.selection_2`, so give each a distinct name.
+- **The Folder form refuses a directory that does not exist** or is outside
+  `allowlist_external_dirs`.
 - **`rstrip` is not a Jinja filter**, it is a string method:
   `{{ (x | string).rstrip('/') }}`, not `{{ x | rstrip('/') }}`.
 - **A `{% set %}` inside `{% if %}` does not survive the block.** Use
@@ -692,7 +740,7 @@ Everything below cost a debugging round while building these recipes.
 - **`number.<tv>_art_mode_brightness` and `_art_mode_color_temperature` are
   `unavailable` unless art is actually on screen.** Outside Art Mode the TV
   either refuses the read or answers with defaults, so the entities go
-  unavailable on purpose. The TV scale is 1–10, hence the 10% step.
+  unavailable on purpose. The TV scale is 0–10, hence the 10% step.
 - **`art_change_matte` does not refresh the panel.** Re-select the artwork with
   `show: true` after a ~1 s settle, and only while art is displaying.
 - **The art services return `{"error": ...}` instead of raising.** Use
@@ -719,3 +767,4 @@ Everything below cost a debugging round while building these recipes.
 
 - **[Frame Art Guide](Frame_Art.md)** - Complete service documentation
 - **[Frame Art Gallery Guide](Frame_Art_Gallery.md)** - Interactive Lovelace galleries
+- **[A whole Frame page](examples/frame_art/lovelace-sections.yaml)** - These recipes put together in one sections dashboard

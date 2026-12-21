@@ -10,7 +10,7 @@ Create interactive artwork galleries in Home Assistant with click-to-display fun
 - [Requirements](#requirements)
 - [Quick Start](#quick-start)
 - [Folder Gallery Card](#folder-gallery-card-recommended)
-- [Media Gallery (Upload from HA)](#media-gallery-upload-from-ha)
+- [Art library: upload your own collection](#art-library-upload-your-own-collection)
 - [Auto-Entities Gallery](#auto-entities-gallery)
 - [Template Sensors](#template-sensors)
 - [Advanced Layouts](#advanced-layouts)
@@ -48,8 +48,9 @@ Frame Art Gallery transforms your Home Assistant dashboard into an interactive a
 >   (`sensor.<tv_name>_personal`, `_store`, `_other`). They publish a
 >   `file_urls` attribute, which the card uses. **Do not set `folder:` to a
 >   `/local/frame_art/...` URL**: there is nothing there any more.
-> - **Remove core `folder` sensors** (`platform: folder`) you declared on
->   `/config/www/frame_art/...`, and any `allowlist_external_dirs` entry for it.
+> - **Remove core Folder sensors** you added on `/config/www/frame_art/...`
+>   (a Folder entry in Settings → Devices & services, or `platform: folder` in
+>   older YAML), and any `allowlist_external_dirs` entry for it.
 > - **Template sensors that built `/local/frame_art/...` paths** must take the
 >   URL from `file_urls` instead — see [Template Sensors](#template-sensors).
 >
@@ -144,8 +145,8 @@ folder_sensor: sensor.mastertv_store
 (No `folder:` line needed — see [the note below](#basic-configuration) on what
 `folder:` is actually for.)
 
-A core `folder` sensor (`platform: folder`) still works for a directory of
-your own under `/config/www/` (see [Media Gallery](#media-gallery-upload-from-ha)),
+A core **Folder** sensor (added in the UI) still works for a directory of
+your own under `/config/www/` (see [Art library](#art-library-upload-your-own-collection)),
 but not for the Frame Art thumbnails: they are no longer under `www`.
 
 ### Step 4: Use the Gallery Card
@@ -202,8 +203,8 @@ action:
 
 > **What does `folder:` actually do? (usually: nothing you need to set)**
 >
-> The **image list** always comes from the `folder_sensor` / `sensor` (a
-> `platform: folder` sensor) or from `image_list`. A browser can't list a
+> The **image list** always comes from the `folder_sensor` / `sensor` (the
+> integration's sensors or a core Folder sensor) or from `image_list`. A browser can't list a
 > directory from a URL, so `folder:` is *only* the base URL prepended to each
 > filename to build the thumbnail `<img>` src — it never produces the list
 > itself.
@@ -272,7 +273,7 @@ When the card has more than one folder, it shows a **dropdown** above the grid
 so you can switch between them — no `input_select` + conditional cards needed
 (added in 8.11). There are two ways to set it up.
 
-**1. An explicit list of folders** — one `platform: folder` sensor per theme
+**1. An explicit list of folders** — one core Folder sensor per theme
 (the integration auto-creates `sensor.<tv>_personal` / `_store` / `_other`;
 add your own for custom themes):
 
@@ -290,7 +291,8 @@ Each entry takes the same source keys as the card itself (`folder_sensor`,
 `sensor`, `folder`, `image_list`); `name` is the dropdown label.
 
 **2. Auto-detected sub-folders of one sensor** — point a single folder sensor
-at a tree and let it recurse (set the sensor's `folder` filter to `**/*`), then:
+at a tree and let it recurse (set its filter to `**/*`: **Configure** on the
+Folder entry), then:
 
 ```yaml
 type: custom:folder-gallery-card
@@ -326,7 +328,7 @@ falls back to **All**.
 |--------|------|---------|-------------|
 | `title` | string | - | Card title |
 | `folder_sensor` | string | - | Sensor that lists the images: a folder sensor (`file_list`, plus `file_urls` for the integration's), or, since 9.6.1, a sensor with an `images` / `thumbnails` / `items` attribute, as `sensor` accepts |
-| `folder` | string | *(auto)* | Base **URL** for thumbnails (e.g., `/local/media/Monet`). Optional — not needed with the integration's folder sensors (they give `file_urls`), and auto-derived from a core folder sensor's `path` when under `/config/www/`. Does **not** provide the image list (a sensor or `image_list` does). A `/config/www/...` value is accepted and mapped to `/local/...`. |
+| `folder` | string | *(auto)* | Base **URL** for thumbnails (e.g., `/local/art_library/Monet`). Optional — not needed with the integration's folder sensors (they give `file_urls`), and auto-derived from a core folder sensor's `path` when under `/config/www/`. Does **not** provide the image list (a sensor or `image_list` does). A `/config/www/...` value is accepted and mapped to `/local/...`. |
 | `folders` | list | - | A list of selectable folders, shown as a dropdown. Each entry has a `name` (the label) and the same source keys as the card (`folder_sensor` / `sensor` / `folder` / `image_list`). |
 | `group_by_subfolder` | boolean | `false` | With a single (recursive) `folder_sensor`, show a dropdown of its sub-folders (**All** + one per sub-folder) instead of a flat list. |
 | `default_folder` | string | *(All)* | Which folder/sub-folder the card opens on, by name (case-insensitive; a nested path like `nature/trees` also works). Requires `group_by_subfolder` or a `folders:` list. The dropdown still switches freely and **All** stays available. No match → opens on **All**. |
@@ -344,6 +346,10 @@ falls back to **All**.
 | `double_tap_action` | object | - | Action on double tap (e.g. select the artwork directly). When set, a single tap is delayed slightly to detect the double tap. |
 | `hold_action` | object | - | Action on long press |
 | `action` | object | - | Default action (used by lightbox Select button) |
+| `frame_tv_entity` | string | *(auto)* | The Frame TV the lightbox buttons (Select, Delete, Unfavourite, Upload) act on. Alias: `tv_entity`. Optional: by default it is taken from the `target` of `action`, `double_tap_action` or `hold_action`. |
+| `entity` | string | - | Entity whose dialog a `more-info` tap opens. |
+| `sensor` | string | - | Older name of `folder_sensor`, still accepted. |
+| `image_list` | list | - | A fixed list of images instead of a sensor: URLs (`/local/...` or `/api/...`), or objects with `path`/`url`, and optionally `name`, `content_id`. |
 
 ### Tap Action Options
 
@@ -414,8 +420,8 @@ Use these in your action data:
 |----------|-------------|
 | `{{content_id}}` | Artwork content ID (extracted from filename, e.g. `SAM-S1234`, `MY_F0001`) |
 | `{{filename}}` | Full filename with extension |
-| `{{image_path}}` | Web path to the image (e.g. `/local/media/Monet/water_lilies.jpg`, or the integration's `/api/samsungtv_smart/art/...` URL for Frame Art thumbnails) |
-| `{{file_path}}` | Filesystem path to the image (e.g. `/config/www/media/Monet/water_lilies.jpg`) — use this for upload actions |
+| `{{image_path}}` | Web path to the image (e.g. `/local/art_library/Monet/water_lilies.jpg`, or the integration's `/api/samsungtv_smart/art/...` URL for Frame Art thumbnails) |
+| `{{file_path}}` | Filesystem path to the image (e.g. `/config/www/art_library/Monet/water_lilies.jpg`) — use this for upload actions |
 | `{{name}}` | Artwork name (filename without extension) |
 | `{{index}}` | Image index in gallery |
 
@@ -476,9 +482,12 @@ action:
 
 ---
 
-## Media Gallery (Upload from HA)
+## Art library: upload your own collection
 
-This feature lets you browse images stored on your Home Assistant server and upload them directly to the Frame TV from the Lovelace UI — no Samsung app needed.
+Keep your own artwork files on the Home Assistant server, one sub-folder per
+artist or theme, browse them in a gallery and send any of them to the Frame
+from the dashboard — no Samsung app needed. (This is not Home Assistant's
+*Media* browser: it is a folder of your art, read by a core Folder sensor.)
 
 > **Want to upload a photo straight from your phone instead?** The gallery card
 > shows images that are *already on the HA server*. For picking an image on
@@ -495,69 +504,60 @@ This feature lets you browse images stored on your Home Assistant server and upl
 
 ### How It Works
 
-1. You store your images in `/config/media/<folder>/` (exposed via HA's Media Source)
-2. A `folder` sensor watches each subfolder and lists the files
-3. The `folder-gallery-card` displays them as thumbnails
-4. Clicking an image opens the lightbox — since these images are not yet on the TV, the **⬆ Upload** button appears
-5. Clicking Upload calls `samsungtv_smart.art_upload` with the filesystem path of the image
+1. Your artwork files live in **one folder under `/config/www/`**, with a
+   sub-folder per artist or theme.
+2. **One core Folder sensor** on that folder, with the filter `**/*.jpg`, lists
+   every file, sub-folders included.
+3. The `folder-gallery-card` with `group_by_subfolder: true` shows a dropdown of
+   the sub-folders, and `gallery_type: upload` gives each image an **⬆ Upload**
+   button.
+4. Upload calls `samsungtv_smart.art_upload` with the image's file path.
 
 ### Step 1: Store Your Images
 
-Place your images under `/config/media/` (on your HA server). You can organize them in subfolders:
-
 ```
-/config/media/
-├── Monet/
-│   ├── Monet_1872_Impression_Sunrise.jpg
-│   └── Monet_1877_Gare_Saint-Lazare.jpg
-├── Van_Gogh/
-│   └── Van_Gogh_1889_Starry_Night.jpg
+/config/www/art_library/
+├── Claude_Monet/
+│   ├── Impression_Sunrise.jpg
+│   └── Gare_Saint-Lazare.jpg
+├── Vincent_van_Gogh/
+│   └── Starry_Night.jpg
 └── ...
 ```
 
-> On a Synology NAS with Docker, this corresponds to `/volume1/docker/homeassistant/media/`.
+> On a Synology NAS with Docker, this is `/volume1/docker/homeassistant/www/art_library/`.
+>
+> Anything under `/config/www/` can be downloaded **without login** by anyone
+> who reaches your Home Assistant: only put pictures there that you are happy
+> to share. The folder has to be under `www` for the gallery to show
+> thumbnails of it.
 
-### Step 2: Enable Media Directory (if needed)
+### Step 2: Create the Folder Sensor
 
-If HA does not detect `/config/media/` automatically, add to `configuration.yaml`:
+**Settings → Devices & services → Add integration → Folder**:
 
-```yaml
-homeassistant:
-  media_dirs:
-    local: /config/media
-```
+- **Folder**: `/config/www/art_library`
+- **Filter**: `**/*.jpg` (the `**/` makes it include the sub-folders)
 
-Restart HA. The folder will appear under **Media → My media** in the sidebar.
+The sensor is named after the folder: `sensor.art_library`. Its `file_list`
+attribute holds every file path. New files are picked up on the next update;
+the filter can be changed later with **Configure** on the entry.
 
-### Step 3: Create Folder Sensors
-
-One sensor per subfolder. With many subfolders, use a dedicated `sensors/` directory:
-
-```yaml
-# sensors/gallery.yaml
-- platform: folder
-  folder: /config/www/media/Monet
-  filter: "*.jpg"
-- platform: folder
-  folder: /config/www/media/Van_Gogh
-  filter: "*.jpg"
-```
-
-> **Note:** Images must also be accessible via the web server, so copy or symlink them to `/config/www/media/` in addition to `/config/media/`.
-> Anything under `/config/www/` can be downloaded **without login** by anyone who reaches your Home Assistant: only put pictures there that you are happy to share.
-
-For many subfolders, generate sensors automatically with a script — see the [automation section](#automate-with-a-script) below.
-
-### Step 4: Configure the Card
+### Step 3: Configure the Card
 
 ```yaml
 type: custom:folder-gallery-card
-title: 🎨 Monet
-folder_sensor: sensor.monet
-folder: /local/media/Monet
-columns: 4
+title: Art library
+folder_sensor: sensor.art_library
+group_by_subfolder: true     # dropdown: All + one entry per sub-folder
+default_folder: Claude_Monet # optional: the sub-folder it opens on
+gallery_type: upload         # the preview shows ⬆ Upload
+columns: 5
 aspect_ratio: "1"
+show_filename: true
 tap_action: lightbox
+server_thumbnails: true      # small thumbnails for the grid, originals on upload
+frame_tv_entity: media_player.samsung_frame
 action:
   perform_action: samsungtv_smart.art_upload
   target:
@@ -565,18 +565,23 @@ action:
   data:
     file_path: "{{file_path}}"
     file_type: jpg
+    matte_id: shadowbox_polar
 ```
 
 **Key points:**
-- `folder` uses the `/local/media/` web path so thumbnails display correctly
-- `action.data.file_path` uses `{{file_path}}` (not `{{image_path}}`) — this gives the filesystem path `/config/www/media/Monet/filename.jpg` that the upload service needs
-- The lightbox will show the **⬆ Upload** button for these images since their filenames don't start with `SAM-` or `MY-`
+- `{{file_path}}` is the file's path on the server
+  (`/config/www/art_library/Claude_Monet/Impression_Sunrise.jpg`), which is
+  what `art_upload` needs. No `folder:` line is needed.
+- The complete page in
+  [examples/frame_art/lovelace-sections.yaml](examples/frame_art/lovelace-sections.yaml)
+  has this card in its *Art library* section.
 
-### Step 5: Upload an Image
+### Step 4: Upload an Image
 
-1. Click any thumbnail → lightbox opens
-2. Click **⬆ Upload** → the image is sent to the Frame TV
-3. Once uploaded, the TV assigns a `MY_Fxxxx` content ID — the artwork is now accessible from the Frame TV's personal gallery
+1. Pick a sub-folder in the dropdown, tap a thumbnail → the preview opens
+2. Tap **⬆ Upload** → the image is sent to the Frame TV
+3. Once uploaded, the TV assigns a `MY_Fxxxx` content ID — the artwork is now in
+   the Frame's personal gallery (`sensor.<tv>_personal`)
 
 ### Uploading with Multiple Frame TVs
 
@@ -621,12 +626,19 @@ You can keep the `entity_id` in your card's `action.target` — it remains the
 fallback for single-Frame installs and is overridden per upload when the chooser
 is used.
 
+### Alternative: one sensor and one card per folder
+
+Instead of one recursive sensor, you can add one Folder sensor per sub-folder
+(`/config/www/art_library/Claude_Monet` → `sensor.claude_monet`, filter
+`*.jpg`) and one card per sensor, each with `folder_sensor:` set to it. With
+many sub-folders, the script below generates the cards.
+
 ### Automate with a Script
 
-With many subfolders (e.g. one per painter), generate all sensors and cards automatically:
+With many subfolders (e.g. one per painter), generate all the cards automatically. Add one **Folder** sensor per subfolder in the UI first (**Settings → Devices & services → Add integration → Folder**): the script prints the list to add.
 
 ```bash
-# On your NAS/server — generates gallery_sensors.yaml and gallery_cards.yaml
+# On your NAS/server — prints the Folder paths to add, writes gallery_cards.yaml
 python3 gen_cards.py
 ```
 
@@ -635,7 +647,7 @@ Example `gen_cards.py`:
 ```python
 import os
 
-MEDIA_DIR = "/volume1/docker/homeassistant/www/media"
+MEDIA_DIR = "/volume1/docker/homeassistant/www/art_library"
 OUTPUT_DIR = "/volume1/docker/homeassistant"
 TV_ENTITY = "media_player.samsung_frame"
 
@@ -645,15 +657,10 @@ folders = sorted([
     and not f.startswith("@")  # exclude Synology system folders
 ])
 
-# Sensors (save to sensors/gallery.yaml)
-sensors = ""
+# Folder sensors: add each of these in Settings -> Devices & services ->
+# Add integration -> Folder (filter *.jpg). Folder is configured in the UI.
 for folder in folders:
-    sensors += f"- platform: folder\n"
-    sensors += f"  folder: /config/www/media/{folder}\n"
-    sensors += f"  filter: \"*.jpg\"\n"
-
-with open(f"{OUTPUT_DIR}/sensors/gallery.yaml", "w") as f:
-    f.write(sensors)
+    print(f"/config/www/art_library/{folder}")
 
 # Cards
 cards = ""
@@ -662,7 +669,7 @@ for folder in folders:
     cards += f"- type: custom:folder-gallery-card\n"
     cards += f"  title: \"{folder}\"\n"
     cards += f"  folder_sensor: sensor.{safe_name}\n"
-    cards += f"  folder: /local/media/{folder}\n"
+    cards += f"  folder: /local/art_library/{folder}\n"
     cards += f"  columns: 4\n"
     cards += f"  aspect_ratio: \"1\"\n"
     cards += f"  tap_action: lightbox\n"
@@ -1051,13 +1058,13 @@ ls -lh /config/.storage/samsungtv_smart/frame_art/<entry_id>/store/
 **Solution:** Make sure you use `{{file_path}}` (not `{{image_path}}`) in the upload action. `{{file_path}}` automatically maps the web path to the filesystem path:
 
 ```
-/local/media/Monet/painting.jpg  →  /config/www/media/Monet/painting.jpg
+/local/art_library/Monet/painting.jpg  →  /config/www/art_library/Monet/painting.jpg
 ```
 
 Also verify the file actually exists at that filesystem path:
 
 ```bash
-ls /config/www/media/Monet/
+ls /config/www/art_library/Monet/
 ```
 
 ### Click Not Working

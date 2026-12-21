@@ -319,7 +319,9 @@ Or by hand:
 > interval when on at **0** the `hours on` term becomes one call per power-on:
 > on 0 and off 300 is about 7,300 calls a month, both at 0 a few dozen.
 > Separate SmartThings child sensors (the Frame light sensor) and the power
-> sensors follow the same two intervals.
+> sensors follow the same two intervals. Since 9.19.0 the power sensors reuse
+> the media player's status read of the TV instead of making their own, so
+> they add no call while the TV is on.
 >
 > **Use ST status info** and **Use ST channel info** decide whether the polled
 > data is *used*, not whether SmartThings is *called*: turning them off does
@@ -773,9 +775,9 @@ The **Requires** column below says what each one needs.
 | `select.<tv_name>_color_tone` | Select | **IP Control** | Colour tone / white balance preset |
 | `number.<tv_name>_backlight` | Number | **IP Control** | Panel backlight level. The TV keeps one per picture mode (and per SDR/HDR), so it is read again about 6 s after a picture mode change: after a mode set from Home Assistant, or, for a change made with the remote, once the picture mode sensor has noticed it (10 s by default) |
 | `number.<tv_name>_contrast` / `_brightness` / `_sharpness` / … | Number | **IP Control** | Expert picture calibration sliders (normal viewing only) |
-| `button.<tv_name>_reboot` | Button | **IP Control** | Reboot the TV |
+| `button.<tv_name>_reboot_tv` | Button | **IP Control** | Reboot the TV |
 | `select.<tv_name>_sound_mode_ip_control` | Select | **IP Control** | Sound mode, for setups without SmartThings where the quick-settings sound mode is not offered (it is on 2024+ sets, hence the "(IP Control)" suffix). Offers Standard and Amplify; any other mode the TV reports (Movie, Music, Adaptive Sound on models that have them) is learned and offered from then on. Its current value is also in the sound mode sensor. **Disabled by default.** Normal viewing only |
-| `switch.<tv_name>_auto_hdr_remastering` / `_brightness_optimization` / `_motion_lighting` / `_auto_power_saving` / `_energy_saving_solution`, `select.<tv_name>_auto_motion_plus` / `_apply_picture_settings` / `_peak_brightness` / `_contrast_enhancer` / `_hdr_tone_mapping`, `number.<tv_name>_gamma_bt_1886` | Switch / Select / Number | **IP Control** | Expert picture and eco settings, each accepted live on a 2025 Frame (QN55LS03FAFXZA), a 2026 S95H (TQ65S95HFTXXC) or a 2026 S99H (QE65S99HATXXU). HDR tone mapping (Active / Static) is measured with HDR content playing only. Energy saving solution is the quick-settings tile that caps the backlight and makes backlight writes fail with `-32002` while it is on — switch it off from here if your backlight automation stops applying. Two of them are also reachable as quick settings on 2024+ sets, so the IP Control ones are shown as "Contrast enhancer (IP Control)" and "Energy saving solution (IP Control)" to keep the two apart. **Disabled by default** — enable the ones you want. Normal viewing only (unavailable in Art Mode or while off). Picture size, gamma mode, white balance and the IP Control app list are left out on purpose: the TV refused their writes, offered one usable value, has no known safe ranges, or lists apps without ids it can launch |
+| `switch.<tv_name>_auto_hdr_remastering` / `_brightness_optimization` / `_motion_lighting` / `_auto_power_saving` / `_energy_saving_solution_ip_control`, `select.<tv_name>_auto_motion_plus` / `_apply_picture_settings` / `_peak_brightness` / `_contrast_enhancer` / `_hdr_tone_mapping`, `number.<tv_name>_gamma_bt_1886` | Switch / Select / Number | **IP Control** | Expert picture and eco settings, each accepted live on a 2025 Frame (QN55LS03FAFXZA), a 2026 S95H (TQ65S95HFTXXC) or a 2026 S99H (QE65S99HATXXU). HDR tone mapping (Active / Static) is measured with HDR content playing only. Energy saving solution is the quick-settings tile that caps the backlight and makes backlight writes fail with `-32002` while it is on — switch it off from here if your backlight automation stops applying. Two of them are also reachable as quick settings on 2024+ sets, so the IP Control ones are shown as "Contrast enhancer (IP Control)" and "Energy saving solution (IP Control)" to keep the two apart. **Disabled by default** — enable the ones you want. Normal viewing only (unavailable in Art Mode or while off). Picture size, gamma mode, white balance and the IP Control app list are left out on purpose: the TV refused their writes, offered one usable value, has no known safe ranges, or lists apps without ids it can launch |
 | `switch.<tv_name>_art_mode` | Switch | Frame TV | Toggle Art Mode on/off |
 | `sensor.<tv_name>_frame_art` | Sensor | Frame TV | Currently displayed artwork info |
 | `sensor.<tv_name>_personal` / `_store` / `_other` | Sensor | Frame TV | Thumbnail folder size (MB) per subdirectory, with a `file_list` attribute for gallery cards (auto-created in v7) |
@@ -787,7 +789,7 @@ The **Requires** column below says what each one needs.
 | `sensor.<tv_name>_art_metadata` | Sensor | Frame TV + [Artwork Identification](#artwork-identification) | Title, artist and description of the current artwork |
 | `sensor.<tv_name>_power` / `_energy` / `_energy_difference` / `_power_energy` / `_energy_saved` | Sensor | SmartThings (TV reports `powerConsumptionReport`) | Power (W) and energy (kWh), usable in the Energy dashboard. When the TV reports 0 W, *Power* shows the average draw over the last report window (attribute `source` says so); *Energy difference* is the energy of one report window (`total`, `last_reset` = window start, attributes `report_start` / `report_end`). Not polled while the TV is off |
 | `sensor.<light_sensor>_illuminance` / `_brightness_intensity` | Sensor | SmartThings (Frame with a light sensor) | Ambient light in lux and the TV's brightness level, on the light sensor's own SmartThings child device; stay live while the TV is off |
-| `sensor.<tv_name>_ambient_light` | Sensor | Local (TV reports it) | Ambient-light level read locally over the quick-settings channel — no SmartThings. A device-specific index (roughly 0–10: 0 in the dark, higher in a lit room), **not lux**, so it has no unit. Updates on its own without polling. Only while the TV is in normal viewing (not off, not Art Mode); unavailable on a TV that does not report it. Diagnostic |
+| `sensor.<tv_name>_ambient_light_level` | Sensor | Local (TV reports it) | Ambient-light level read locally over the quick-settings channel — no SmartThings. A device-specific index (roughly 0–10: 0 in the dark, higher in a lit room), **not lux**, so it has no unit. Updates on its own without polling. Live whenever the TV is on, Art Mode included; unavailable while it is off and on a TV that does not report it. Diagnostic. Named `_ambient_light` if it was created by 9.18.0 |
 | `sensor.<tv_name>_input_source` / `_picture_mode` / `_sound_mode` / `_picture_size` / `_mute` / `_volume` | Sensor | **IP Control** | Read-only TV state from one shared IP Control poll; unavailable while the TV is off |
 
 Where:
@@ -1147,7 +1149,7 @@ These services require a Samsung **Frame TV** with Art Mode. They are called on 
 | `samsungtv_smart.art_delete` | Delete a user-uploaded artwork (MY-* IDs only) |
 | `samsungtv_smart.art_get_thumbnail` | Download a single artwork thumbnail |
 | `samsungtv_smart.art_get_thumbnails_batch` | Batch-download thumbnails for multiple artworks |
-| `samsungtv_smart.art_set_brightness` | Set Art Mode brightness (0–100, mapped to TV scale 1–10). Powers the TV on into Art Mode first, unless `wake: false` |
+| `samsungtv_smart.art_set_brightness` | Set Art Mode brightness (0–100, mapped to the TV scale 0–10). Powers the TV on into Art Mode first, unless `wake: false` |
 | `samsungtv_smart.art_get_brightness` | Get current Art Mode brightness |
 | `samsungtv_smart.art_change_matte` | Change the matte/frame style of an artwork. Powers the TV on into Art Mode first, unless `wake: false` |
 | `samsungtv_smart.art_set_photo_filter` | Apply a photo filter to an artwork |
@@ -1159,6 +1161,7 @@ These services require a Samsung **Frame TV** with Art Mode. They are called on 
 | `samsungtv_smart.art_set_slideshow` | Configure slideshow (duration or `off`, shuffle, category — a My Collection category or an Art Store collection's full id). Reports an error when the TV doesn't acknowledge, and returns the status read back afterwards. Alias of `art_set_auto_rotation` — auto-routed to whichever API the TV speaks. Powers the TV on into Art Mode first, unless `wake: false` |
 | `samsungtv_smart.art_set_auto_rotation` | Configure auto-rotation (duration, shuffle, category). Alias of `art_set_slideshow` — works on older Frames that don't support the slideshow API. Powers the TV on into Art Mode first, unless `wake: false` |
 | `samsungtv_smart.art_restart_app` | Stop and relaunch the TV's built-in Art Mode app. Last resort for a Frame whose art app has stopped answering — see below |
+| `samsungtv_smart.art_recover` | Press `KEY_POWER` once to revive a Frame whose Art Mode channel has wedged (it connects, but every art request times out). Refuses when the TV is off or already in Art Mode, since `KEY_POWER` toggles Art Mode on a Frame. For TVs without IP Control, from your own automation — see below |
 
 #### Service Examples
 
@@ -1477,6 +1480,7 @@ called thanks to the cache. Personal-photo identification is off by default.
 - **[Frame Art Gallery Guide](Frame_Art_Gallery.md)** - Interactive Lovelace galleries
 - **[Frame Art Guide](Frame_Art.md)** - Complete service documentation
 - **[Frame Art Automations Cookbook](Frame_Art_Automations.md)** - Ambient-light brightness, slideshows, AI-chosen mattes, curated selections
+- **[Frame dashboard example](examples/frame_art/lovelace-sections.yaml)** - A complete one-TV page (sections view) built from those recipes
 ---
 
 ## Automations & Tips
@@ -2069,6 +2073,23 @@ data:
 > debug logging on to see the TV's own answer on the control channel. It
 > cannot unstick a wedged IP Control `artModeControl` flag — that is a
 > different fault, covered in the next section.
+
+On some 2020 Frames `art_restart_app` does nothing, and the one thing that
+brings the art app back is a single press of the power key. `art_recover`
+does exactly that, safely: it refuses when the TV is off or already in Art
+Mode (on a Frame, `KEY_POWER` *toggles* Art Mode, so pressing it then would
+turn the panel off), presses once, waits, and returns whether Art Mode came
+back. It is meant for TVs without IP Control, called from your own automation
+when the Frame Art sensor stops updating.
+
+```yaml
+action: samsungtv_smart.art_recover
+target:
+  entity_id: media_player.samsung_frame
+data:
+  delay: 6   # seconds to wait before checking whether Art Mode came back
+response_variable: recovered
+```
 
 If it does not help, in order: power the TV off at the wall for a minute (and
 leave it on afterwards long enough for the Art app to self-update), then

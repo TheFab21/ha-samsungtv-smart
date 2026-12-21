@@ -91,7 +91,7 @@ subdirectory under the per-TV folder. No manual configuration needed.
 `file_list` holds the file paths, as a core `folder` sensor does; `file_urls`
 (9.6.0+) gives the URL of each file, in the same order. The bundled gallery
 card's `folder_sensor` option uses both, so you can build galleries without
-declaring any `folder` platform sensor. See the
+adding any core **Folder** sensor yourself. See the
 [Frame Art Gallery guide](Frame_Art_Gallery.md).
 
 ### Camera: `camera.samsung_*_current_artwork`
@@ -99,6 +99,15 @@ declaring any `folder` platform sensor. See the
 **Auto-created in 9.6.0** for each Frame TV: the artwork on screen, served by
 Home Assistant's camera proxy. Use it in picture cards, notifications and
 HomeKit — see [Show the current artwork on a dashboard](#show-the-current-artwork-on-a-dashboard).
+
+### Sensor: `sensor.samsung_*_ambient_light_level`
+
+Ambient light level, read **locally** over the TV's quick-settings channel (no
+SmartThings). Added in 9.18.0.
+
+**State:** a level from about 0 (dark room) to 10 (bright room), **not lux**,
+so it has no unit. Updates as soon as the TV pushes a new value. Live whenever
+the TV is on, Art Mode included; unavailable only while the TV is off.
 
 ### Sensor: `sensor.samsung_*_illuminance`
 
@@ -116,7 +125,7 @@ Art Mode brightness level.
 
 Interactive slider for Art Mode brightness. Adjustable from the HA UI without writing automations.
 
-**Range:** 0-100 (step 10) — converted internally to the TV's native 1-10 scale
+**Range:** 0-100 (step 10) — converted internally to the TV's native 0-10 scale (0 stays 0, any other value is at least 1)
 
 ### Number: `number.samsung_*_art_mode_color_temperature`
 
@@ -673,12 +682,12 @@ The camera works in notifications too
 ### Folder Sensors
 
 The integration registers `sensor.<tv_name>_personal`, `…_store` and `…_other`
-for each Frame, so you do not need to declare any `folder` sensor yourself:
+for each Frame, so you do not need to add any Folder sensor yourself:
 point the gallery card's `folder_sensor` at one of those.
 
-> **Before 9.6.0** some setups declared core `folder` sensors
-> (`platform: folder`) on `/config/www/frame_art/<entry_id>/...`. That folder is
-> gone. Remove them and use the integration's sensors, which have the same
+> **Before 9.6.0** some setups added core **Folder** sensors (`platform: folder`
+> in YAML then, a Folder entry under Settings → Devices & services now) on
+> `/config/www/frame_art/<entry_id>/...`. That folder is gone. Remove them and use the integration's sensors, which have the same
 > attributes plus `file_urls`.
 >
 > A **Folder Watcher** (set up in the UI) on that folder cannot be pointed
