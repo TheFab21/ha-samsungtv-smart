@@ -10,6 +10,10 @@ pytest==9.0.3
 #pytest-cov==2.9.0
 #pytest-homeassistant
 pytest-homeassistant-custom-component==0.13.375
+# Not pinned by the helper, and habluetooth 10 removed recover_adapter, which
+# the helper's bluetooth fixture patches: every test then errors at setup.
+# Same pin as homeassistant 2026.10.4 (package_constraints.txt).
+habluetooth==7.1.2
 # From our manifest.json for our custom component
 websocket-client!=1.4.0,>=1.9.2
 wakeonlan>=4.0.0
