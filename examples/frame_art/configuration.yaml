@@ -13,8 +13,9 @@
 #   sensor.<tv_name>_personal / _store / _other
 # with `file_list` and `file_urls` attributes. Since 9.6.0 the thumbnails are
 # in /config/.storage/samsungtv_smart/frame_art/<entry_id>/, out of www (which
-# Home Assistant serves without login), so a `platform: folder` sensor on
-# /config/www/frame_art/... finds nothing: remove any you had.
+# Home Assistant serves without login), so a core Folder sensor on
+# /config/www/frame_art/... finds nothing: remove any you had (Settings ->
+# Devices & services -> Folder).
 #
 # The template sensors below take each picture's URL from `file_urls`
 # (those URLs carry a token that changes at each restart, so never build them

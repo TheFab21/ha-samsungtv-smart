@@ -91,7 +91,7 @@ subdirectory under the per-TV folder. No manual configuration needed.
 `file_list` holds the file paths, as a core `folder` sensor does; `file_urls`
 (9.6.0+) gives the URL of each file, in the same order. The bundled gallery
 card's `folder_sensor` option uses both, so you can build galleries without
-declaring any `folder` platform sensor. See the
+adding any core **Folder** sensor yourself. See the
 [Frame Art Gallery guide](Frame_Art_Gallery.md).
 
 ### Camera: `camera.samsung_*_current_artwork`
@@ -106,8 +106,8 @@ Ambient light level, read **locally** over the TV's quick-settings channel (no
 SmartThings). Added in 9.18.0.
 
 **State:** a level from about 0 (dark room) to 10 (bright room), **not lux**,
-so it has no unit. Updates as soon as the TV pushes a new value. Available
-only while the TV is in normal viewing; unavailable in Art Mode and when off.
+so it has no unit. Updates as soon as the TV pushes a new value. Live whenever
+the TV is on, Art Mode included; unavailable only while the TV is off.
 
 ### Sensor: `sensor.samsung_*_illuminance`
 
@@ -682,12 +682,12 @@ The camera works in notifications too
 ### Folder Sensors
 
 The integration registers `sensor.<tv_name>_personal`, `…_store` and `…_other`
-for each Frame, so you do not need to declare any `folder` sensor yourself:
+for each Frame, so you do not need to add any Folder sensor yourself:
 point the gallery card's `folder_sensor` at one of those.
 
-> **Before 9.6.0** some setups declared core `folder` sensors
-> (`platform: folder`) on `/config/www/frame_art/<entry_id>/...`. That folder is
-> gone. Remove them and use the integration's sensors, which have the same
+> **Before 9.6.0** some setups added core **Folder** sensors (`platform: folder`
+> in YAML then, a Folder entry under Settings → Devices & services now) on
+> `/config/www/frame_art/<entry_id>/...`. That folder is gone. Remove them and use the integration's sensors, which have the same
 > attributes plus `file_urls`.
 >
 > A **Folder Watcher** (set up in the UI) on that folder cannot be pointed

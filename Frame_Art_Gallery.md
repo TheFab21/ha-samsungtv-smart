@@ -48,8 +48,9 @@ Frame Art Gallery transforms your Home Assistant dashboard into an interactive a
 >   (`sensor.<tv_name>_personal`, `_store`, `_other`). They publish a
 >   `file_urls` attribute, which the card uses. **Do not set `folder:` to a
 >   `/local/frame_art/...` URL**: there is nothing there any more.
-> - **Remove core `folder` sensors** (`platform: folder`) you declared on
->   `/config/www/frame_art/...`, and any `allowlist_external_dirs` entry for it.
+> - **Remove core Folder sensors** you added on `/config/www/frame_art/...`
+>   (a Folder entry in Settings → Devices & services, or `platform: folder` in
+>   older YAML), and any `allowlist_external_dirs` entry for it.
 > - **Template sensors that built `/local/frame_art/...` paths** must take the
 >   URL from `file_urls` instead — see [Template Sensors](#template-sensors).
 >
@@ -144,7 +145,7 @@ folder_sensor: sensor.mastertv_store
 (No `folder:` line needed — see [the note below](#basic-configuration) on what
 `folder:` is actually for.)
 
-A core `folder` sensor (`platform: folder`) still works for a directory of
+A core **Folder** sensor (added in the UI) still works for a directory of
 your own under `/config/www/` (see [Media Gallery](#media-gallery-upload-from-ha)),
 but not for the Frame Art thumbnails: they are no longer under `www`.
 
@@ -202,8 +203,8 @@ action:
 
 > **What does `folder:` actually do? (usually: nothing you need to set)**
 >
-> The **image list** always comes from the `folder_sensor` / `sensor` (a
-> `platform: folder` sensor) or from `image_list`. A browser can't list a
+> The **image list** always comes from the `folder_sensor` / `sensor` (the
+> integration's sensors or a core Folder sensor) or from `image_list`. A browser can't list a
 > directory from a URL, so `folder:` is *only* the base URL prepended to each
 > filename to build the thumbnail `<img>` src — it never produces the list
 > itself.
@@ -272,7 +273,7 @@ When the card has more than one folder, it shows a **dropdown** above the grid
 so you can switch between them — no `input_select` + conditional cards needed
 (added in 8.11). There are two ways to set it up.
 
-**1. An explicit list of folders** — one `platform: folder` sensor per theme
+**1. An explicit list of folders** — one core Folder sensor per theme
 (the integration auto-creates `sensor.<tv>_personal` / `_store` / `_other`;
 add your own for custom themes):
 
@@ -290,7 +291,8 @@ Each entry takes the same source keys as the card itself (`folder_sensor`,
 `sensor`, `folder`, `image_list`); `name` is the dropdown label.
 
 **2. Auto-detected sub-folders of one sensor** — point a single folder sensor
-at a tree and let it recurse (set the sensor's `folder` filter to `**/*`), then:
+at a tree and let it recurse (set its filter to `**/*`: **Configure** on the
+Folder entry), then:
 
 ```yaml
 type: custom:folder-gallery-card
@@ -535,22 +537,21 @@ Restart HA. The folder will appear under **Media → My media** in the sidebar.
 
 ### Step 3: Create Folder Sensors
 
-One sensor per subfolder. With many subfolders, use a dedicated `sensors/` directory:
+One sensor per subfolder. The core **Folder** integration is set up in the UI
+(on current Home Assistant it is set up in the UI, not in YAML): **Settings → Devices & services → Add integration → Folder**, then
 
-```yaml
-# sensors/gallery.yaml
-- platform: folder
-  folder: /config/www/media/Monet
-  filter: "*.jpg"
-- platform: folder
-  folder: /config/www/media/Van_Gogh
-  filter: "*.jpg"
-```
+- **Folder**: `/config/www/media/Monet`
+- **Filter**: `*.jpg`
+
+Repeat for each subfolder. The sensor is named after the last part of the path
+(`sensor.monet`), and the filter can be changed later with **Configure** on the
+entry. The folder must exist and be inside `allowlist_external_dirs` (or
+`/config/www`), or the form refuses it.
 
 > **Note:** Images must also be accessible via the web server, so copy or symlink them to `/config/www/media/` in addition to `/config/media/`.
 > Anything under `/config/www/` can be downloaded **without login** by anyone who reaches your Home Assistant: only put pictures there that you are happy to share.
 
-For many subfolders, generate sensors automatically with a script — see the [automation section](#automate-with-a-script) below.
+For many subfolders, the script in the [automation section](#automate-with-a-script) below generates the cards; the Folder sensors are still added in the UI, one per subfolder.
 
 ### Step 4: Configure the Card
 
@@ -627,10 +628,10 @@ is used.
 
 ### Automate with a Script
 
-With many subfolders (e.g. one per painter), generate all sensors and cards automatically:
+With many subfolders (e.g. one per painter), generate all the cards automatically. Add one **Folder** sensor per subfolder in the UI first (**Settings → Devices & services → Add integration → Folder**): the script prints the list to add.
 
 ```bash
-# On your NAS/server — generates gallery_sensors.yaml and gallery_cards.yaml
+# On your NAS/server — prints the Folder paths to add, writes gallery_cards.yaml
 python3 gen_cards.py
 ```
 
@@ -649,15 +650,10 @@ folders = sorted([
     and not f.startswith("@")  # exclude Synology system folders
 ])
 
-# Sensors (save to sensors/gallery.yaml)
-sensors = ""
+# Folder sensors: add each of these in Settings -> Devices & services ->
+# Add integration -> Folder (filter *.jpg). Folder is configured in the UI.
 for folder in folders:
-    sensors += f"- platform: folder\n"
-    sensors += f"  folder: /config/www/media/{folder}\n"
-    sensors += f"  filter: \"*.jpg\"\n"
-
-with open(f"{OUTPUT_DIR}/sensors/gallery.yaml", "w") as f:
-    f.write(sensors)
+    print(f"/config/www/media/{folder}")
 
 # Cards
 cards = ""

@@ -2591,10 +2591,11 @@ class SamsungTVAmbientLightSensor(SensorEntity):
     The TV reports a ``LUXL`` index in its display registers (0 in the dark,
     higher in a lit room). It is a device-specific level, NOT lux, so the
     sensor carries no unit or device class. Local only, no SmartThings; the
-    value comes from the MobileBFF channel, which exists only while the TV is
-    in normal viewing (not off, not Art Mode). Diagnostic, because the scale is
-    undocumented and not every model reports it; enabled by default, and simply
-    unavailable on a TV that never reports the field.
+    value comes from the MobileBFF channel, so it is live whenever the TV is on,
+    Art Mode included (seen on a 2024 Frame), and unavailable while it is off.
+    Diagnostic, because the scale is undocumented and not every model reports
+    it; enabled by default, and simply unavailable on a TV that never reports
+    the field.
     """
 
     _attr_has_entity_name = True

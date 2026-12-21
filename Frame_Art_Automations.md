@@ -95,10 +95,9 @@ Notes:
 
 The TV's own reading is available too, to compare against the external one:
 
-- **`sensor.<tv>_ambient_light_level`**, read locally (no SmartThings). It is
-  a level from about 0 (dark room) to 10 (bright room), not lux, and only
-  while the TV is in normal viewing: it is unavailable in Art Mode, so it
-  cannot drive this automation.
+- **`sensor.<tv>_ambient_light_level`**, read locally (no SmartThings), live
+  in Art Mode too. It is a level from about 0 (dark room) to 10 (bright room),
+  not lux.
 - `sensor.*_illuminance`, in lux, if SmartThings is configured and your Frame
   publishes its *Light Sensor* child device.
 
@@ -714,13 +713,13 @@ Everything below cost a debugging round while building these recipes.
 - **`shell_command` has no shell.** The rendered line is split and exec'd, so
   `>`, `|` and `&&` do not work. It also never raises on a non-zero exit:
   capture `response_variable` and check `returncode` yourself.
-- **The `folder` platform names its sensor after the last path component**, and
-  its entities have no `unique_id` — they never enter the entity registry and
-  **cannot be renamed**. Two directories called `selection` give you
-  `sensor.selection` and `sensor.selection_2`, with the suffix depending on
-  startup order. Give each directory a distinct name instead.
-- **A `folder` sensor is only created if the directory exists at startup**, and
-  the directory must be inside `allowlist_external_dirs`.
+- **A Folder sensor is named after the last path component.** Folder is set up
+  in the UI on current Home Assistant (Settings → Devices & services → Add
+  integration → Folder), and its sensors can be renamed there; the old
+  `platform: folder` YAML ones could not. Two directories called `selection` still start out as
+  `sensor.selection` and `sensor.selection_2`, so give each a distinct name.
+- **The Folder form refuses a directory that does not exist** or is outside
+  `allowlist_external_dirs`.
 - **`rstrip` is not a Jinja filter**, it is a string method:
   `{{ (x | string).rstrip('/') }}`, not `{{ x | rstrip('/') }}`.
 - **A `{% set %}` inside `{% if %}` does not survive the block.** Use

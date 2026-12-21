@@ -44,7 +44,8 @@
 # The card can show a dropdown to switch between folders, instead of a manual
 # input_select + conditional cards. Two ways:
 #
-#  1. An explicit list of folders (one platform: folder sensor per theme):
+#  1. An explicit list of folders (one core Folder sensor per theme, added in
+#     Settings -> Devices & services -> Add integration -> Folder):
 #
 #      - type: custom:folder-gallery-card
 #        title: "🎨 Themes"
@@ -54,8 +55,8 @@
 #          - name: Abstract
 #            folder_sensor: sensor.samsung_frame_abstract
 #
-#  2. Auto-detected from one recursive sensor's sub-folders. Set the folder
-#     sensor to recurse (filter: "**/*") so file_list carries sub-paths, then:
+#  2. Auto-detected from one recursive sensor's sub-folders. Set the Folder
+#     entry's filter to "**/*" (Configure) so file_list carries sub-paths, then:
 #
 #      - type: custom:folder-gallery-card
 #        title: "🎨 My Art"

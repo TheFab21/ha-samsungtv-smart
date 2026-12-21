@@ -20,7 +20,7 @@ Ready-to-use configuration files for Frame Art integration.
 > `/config/.storage/samsungtv_smart/frame_art/{entry_id}/` (they were in
 > `/config/www/frame_art/{entry_id}/`, which Home Assistant serves without
 > login). They are moved automatically. `/local/frame_art/...` URLs and
-> `platform: folder` sensors on the old folder no longer work.
+> core Folder sensors on the old folder no longer work.
 >
 > The integration creates `sensor.<tv_name>_personal` / `_store` / `_other`
 > with `file_list` and `file_urls` attributes, and
