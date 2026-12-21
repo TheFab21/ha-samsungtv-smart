@@ -22,10 +22,12 @@
 #   - My selection: the selection sensors and the `frame_art_selection_toggle`
 #     script (cookbook: "A curated selection"). Long-press a gallery tile to
 #     add it, long-press it in My selection to remove it.
-#   - Local media: a core Folder sensor on your own pictures (Settings →
-#     Devices & services → Add integration → Folder, e.g. /config/www/media
-#     with filter **/*.jpg). Anything under /config/www can be downloaded
-#     without login: only put pictures there you are happy to share.
+#   - Art library: your own artwork files, one sub-folder per artist or theme,
+#     under /config/www/art_library, read by one core Folder sensor (Settings
+#     → Devices & services → Add integration → Folder, filter **/*.jpg) →
+#     sensor.art_library. See "Art library" in Frame_Art_Gallery.md. Anything
+#     under /config/www can be downloaded without login: only put pictures
+#     there you are happy to share.
 # ============================================
 
 button_card_templates:
@@ -386,18 +388,20 @@ views:
         column_span: 3
         cards:
           - type: heading
-            heading: Local media
-            icon: mdi:folder-multiple-image
+            heading: Art library
+            icon: mdi:bookshelf
           - type: markdown
             text_only: true
             content: >-
-              Tap for a preview, then **Upload** to send it to the Frame.
-              With two Frames on, the card asks which one.
+              Your own artwork, one folder per artist or theme. Pick a folder,
+              tap a picture for a preview, then **Upload** to send it to the
+              Frame. With two Frames on, the card asks which one.
             grid_options: {columns: full, rows: auto}
-          # sensor.media = a core Folder sensor on /config/www/media with the
-          # filter **/*.jpg; group_by_subfolder adds a sub-folder dropdown.
+          # sensor.art_library = a core Folder sensor on /config/www/art_library
+          # with the filter **/*.jpg; group_by_subfolder adds a dropdown of its
+          # sub-folders.
           - type: custom:folder-gallery-card
-            folder_sensor: sensor.media
+            folder_sensor: sensor.art_library
             group_by_subfolder: true
             gallery_type: upload
             columns: 5

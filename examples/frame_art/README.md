@@ -9,7 +9,7 @@ Ready-to-use configuration files for Frame Art integration.
 - **[configuration.yaml](configuration.yaml)** - Sensors, template sensors, input helpers
 - **[scripts.yaml](scripts.yaml)** - 15+ utility scripts
 - **[automations.yaml](automations.yaml)** - 20+ automation examples
-- **[lovelace-sections.yaml](lovelace-sections.yaml)** - Modern one-TV page (sections view): artwork on screen with its identification, Art Mode and matte controls, slideshow, upload, gallery, curated selection, local media
+- **[lovelace-sections.yaml](lovelace-sections.yaml)** - Modern one-TV page (sections view): artwork on screen with its identification, Art Mode and matte controls, slideshow, upload, gallery, curated selection, art library (your own folders to upload)
 - **[lovelace-folder-gallery.yaml](lovelace-folder-gallery.yaml)** - Gallery card configurations (folders, sub-folders, actions)
 - **[lovelace.yaml](lovelace.yaml)** - Older gallery dashboard (auto-entities)
 - **[slideshow-duration-input-select.yaml](slideshow-duration-input-select.yaml)** - Dropdown helper + automation to set the slideshow duration (including "Off", which stops the slideshow but keeps Art Mode on)
