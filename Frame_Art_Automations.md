@@ -767,3 +767,4 @@ Everything below cost a debugging round while building these recipes.
 
 - **[Frame Art Guide](Frame_Art.md)** - Complete service documentation
 - **[Frame Art Gallery Guide](Frame_Art_Gallery.md)** - Interactive Lovelace galleries
+- **[A whole Frame page](examples/frame_art/lovelace-sections.yaml)** - These recipes put together in one sections dashboard

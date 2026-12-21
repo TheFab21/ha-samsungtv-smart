@@ -1,0 +1,416 @@
+# ============================================
+# Frame Art - one-TV dashboard (sections view)
+# ============================================
+# A complete Frame page built from the integration's own entities and the
+# recipes in Frame_Art_Automations.md. Paste it in a dashboard's raw
+# configuration editor (⋮ → Edit dashboard → ⋮ → Raw configuration editor).
+#
+# Replace `samsung_frame` with your TV's entity prefix, and check the entity
+# ids in Settings → Entities: they follow your language when the TV was added
+# (camera.<tv>_current_artwork is camera.<tv>_oeuvre_affichee in French).
+#
+# What each section needs:
+#   - Current artwork, Art Mode, Matte, Info, Upload, Gallery: the integration
+#     only (the upload and gallery cards are bundled).
+#   - Artwork info card: the custom:button-card frontend card, and Artwork
+#     Identification enabled (sensor.<tv>_art_metadata). Delete the card
+#     otherwise; the template is at the top of this file.
+#   - "Random artwork" tile: the `frame_art_random_artwork` script
+#     (cookbook: "Random artwork from favourites and personal photos").
+#   - Slideshow section: the three helpers and the `frame_art_slideshow`
+#     automation (cookbook: "Slideshow with a selectable source").
+#   - My selection: the selection sensors and the `frame_art_selection_toggle`
+#     script (cookbook: "A curated selection"). Long-press a gallery tile to
+#     add it, long-press it in My selection to remove it.
+#   - Local media: a core Folder sensor on your own pictures (Settings →
+#     Devices & services → Add integration → Folder, e.g. /config/www/media
+#     with filter **/*.jpg). Anything under /config/www can be downloaded
+#     without login: only put pictures there you are happy to share.
+# ============================================
+
+button_card_templates:
+  # Title, artist, date, biography and description of the artwork on screen,
+  # in the Home Assistant UI language when the sensor has that translation.
+  art_metadata:
+    show_icon: false
+    show_name: false
+    show_label: false
+    show_entity_picture: false
+    custom_fields:
+      info: |
+        [[[
+          const e = entity;
+          if (!e || !e.attributes) {
+            return `<div style="opacity:.7;font-style:italic">Metadata sensor not available</div>`;
+          }
+          const a = e.attributes;
+          const raw = hass.language || 'en';
+          const short = raw.split('-')[0];
+          const L = {
+            notid: {en: 'Artwork not identified', fr: 'Œuvre non identifiée',
+                    es: 'Obra no identificada', it: 'Opera non identificata',
+                    'pt-BR': 'Obra não identificada'},
+            by: {en: 'by', fr: 'par', es: 'por', it: 'di', 'pt-BR': 'por'},
+            conf: {en: 'confidence', fr: 'confiance', es: 'confianza',
+                   it: 'affidabilità', 'pt-BR': 'confiança'},
+          };
+          const pick = (obj) =>
+            obj[raw] ? raw : obj[short] ? short : short === 'pt' ? 'pt-BR' : 'en';
+          if (!a.identified) {
+            return `<div style="opacity:.7;font-style:italic">${L.notid[pick(L.notid)]}</div>`;
+          }
+          const tr = a.translations || {};
+          const t = tr[pick(tr)] || tr.en || {};
+          const conf = a.confidence != null ? Math.round(a.confidence * 100) + '%' : '';
+          let h = `<div style="font-size:1.35em;font-weight:700;line-height:1.2;margin-bottom:4px">${t.title || ''}</div>`;
+          h += `<div style="opacity:.85;margin:0 0 12px">`;
+          if (a.artist) h += `${L.by[pick(L.by)]} <b>${a.artist}</b>`;
+          if (a.date) h += ` · ${a.date}`;
+          if (conf) h += ` · ${conf} ${L.conf[pick(L.conf)]}`;
+          h += `</div>`;
+          if (t.artist_biography) h += `<div style="margin-bottom:12px">${t.artist_biography}</div>`;
+          if (t.artwork_description) h += `<div style="opacity:.9">${t.artwork_description}</div>`;
+          return h;
+        ]]]
+    styles:
+      card:
+        - padding: 12px
+        - border-radius: 16px
+        - height: auto
+      grid:
+        - grid-template-areas: '"info"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: auto
+      custom_fields:
+        info:
+          - justify-self: stretch
+          - text-align: left
+          - font-size: 14px
+          - line-height: 1.45
+          - white-space: normal
+          - overflow-wrap: break-word
+
+views:
+  - type: sections
+    title: Frame
+    path: frame
+    icon: mdi:image-frame
+    max_columns: 3
+    dense_section_placement: true
+    badges:
+      - type: entity
+        entity: switch.samsung_frame_art_mode
+      - type: entity
+        entity: sensor.samsung_frame_ambient_light_level
+    sections:
+      # ---------------------------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Current artwork
+            icon: mdi:palette
+          - type: picture-glance
+            camera_image: camera.samsung_frame_current_artwork
+            camera_view: auto
+            fit_mode: cover
+            entities: []
+            grid_options: {columns: full}
+          - type: custom:button-card
+            template: art_metadata
+            entity: sensor.samsung_frame_art_metadata
+            # Redraw when the artwork changes, not only when the text does.
+            triggers_update:
+              - sensor.samsung_frame_art_metadata
+              - sensor.samsung_frame_frame_art
+            grid_options: {columns: full, rows: auto}
+          - type: tile
+            entity: media_player.samsung_frame
+            name: Random artwork
+            icon: mdi:shuffle-variant
+            color: accent
+            hide_state: true
+            # A tile needs an entity; send both the tap and the icon tap to the
+            # script, or tapping the icon opens the media player instead.
+            tap_action: &random
+              action: perform-action
+              perform_action: script.turn_on
+              target: {entity_id: script.frame_art_random_artwork}
+              data:
+                variables:
+                  tv_entity: media_player.samsung_frame
+                  store_sensor: sensor.samsung_frame_store
+                  personal_sensor: sensor.samsung_frame_personal
+            icon_tap_action: *random
+            grid_options: {columns: full}
+
+      # ---------------------------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Art Mode
+            icon: mdi:television-ambient-light
+          - type: tile
+            entity: switch.samsung_frame_art_mode
+            features: [{type: toggle}]
+            grid_options: {columns: 6}
+          - type: tile
+            entity: switch.samsung_frame_power
+            features: [{type: toggle}]
+            grid_options: {columns: 6}
+          # The TV's own light sensor: turn it off before driving the
+          # brightness from an automation, or it overwrites it.
+          - type: tile
+            entity: select.samsung_frame_brightness_sensor
+            features: [{type: select-options}]
+            grid_options: {columns: 6}
+          - type: tile
+            entity: button.samsung_frame_art_mode_brightness_reset
+            name: Reset brightness
+            hide_state: true
+            tap_action: &reset
+              action: perform-action
+              perform_action: button.press
+              target: {entity_id: button.samsung_frame_art_mode_brightness_reset}
+            icon_tap_action: *reset
+            grid_options: {columns: 6}
+          # Both are unavailable unless art is on screen (on purpose: outside
+          # Art Mode the TV answers with defaults).
+          - type: tile
+            entity: number.samsung_frame_art_mode_brightness
+            features: [{type: numeric-input, style: slider}]
+            grid_options: {columns: full}
+          - type: tile
+            entity: number.samsung_frame_art_mode_color_temperature
+            features: [{type: numeric-input, style: slider}]
+            grid_options: {columns: full}
+          - type: heading
+            heading: Matte
+            heading_style: subtitle
+            icon: mdi:border-all-variant
+          # The integration's selects redisplay the artwork after a change;
+          # the bare art_change_matte action does not.
+          - type: tile
+            entity: select.samsung_frame_matte_type
+            features: [{type: select-options}]
+            grid_options: {columns: full}
+          - type: tile
+            entity: select.samsung_frame_matte_color
+            features: [{type: select-options}]
+            grid_options: {columns: full}
+
+      # ---------------------------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Info
+            icon: mdi:information-outline
+          - type: entities
+            show_header_toggle: false
+            entities:
+              - entity: sensor.samsung_frame_frame_art
+              - type: attribute
+                entity: sensor.samsung_frame_frame_art
+                attribute: current_content_id
+                name: Content id
+              - type: attribute
+                entity: sensor.samsung_frame_frame_art
+                attribute: current_matte_id
+                name: Matte
+              - type: attribute
+                entity: sensor.samsung_frame_frame_art
+                attribute: artwork_count
+                name: Artworks on the TV
+              - type: divider
+              - type: attribute
+                entity: sensor.samsung_frame_store
+                attribute: number_of_files
+                name: Favourites downloaded
+              - type: attribute
+                entity: sensor.samsung_frame_personal
+                attribute: number_of_files
+                name: Personal photos downloaded
+              - entity: sensor.samsung_frame_ambient_light_level
+            grid_options: {columns: full}
+
+      # ---------------------------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Slideshow
+            icon: mdi:play-box-multiple
+            badges:
+              - type: entity
+                entity: input_boolean.slideshow
+                state_content: state
+          - type: tile
+            entity: input_boolean.slideshow
+            features: [{type: toggle}]
+            grid_options: {columns: full}
+          - type: tile
+            entity: input_select.slideshow_interval
+            name: Interval (min)
+            features: [{type: select-options}]
+            grid_options: {columns: full}
+          - type: tile
+            entity: input_select.slideshow_source
+            name: Source
+            features: [{type: select-options}]
+            grid_options: {columns: full}
+          - type: markdown
+            text_only: true
+            content: >
+              {% set src = states('input_select.slideshow_source') %}
+              {% set fav = state_attr('sensor.samsung_frame_store', 'number_of_files') | int(0) %}
+              {% set perso = state_attr('sensor.samsung_frame_personal', 'number_of_files') | int(0) %}
+              {% set sel = states('sensor.frame_selection_samsung_frame') | int(0) %}
+              {% set n = sel if src == 'Selection' else fav if src == 'Favourites'
+                         else perso if src == 'Personal' else fav + perso %}
+              {% if is_state('input_boolean.slideshow', 'on') %}
+              🔄 Every **{{ states('input_select.slideshow_interval') }}** min ·
+              🎨 **{{ src }}** · 🖼️ **{{ n }}** artworks
+              {% else %}
+              ⏸️ Stopped — source **{{ src }}** ({{ n }} artworks)
+              {% endif %}
+            grid_options: {columns: full, rows: auto}
+          # Next = run the slideshow automation now, skipping its conditions.
+          - type: tile
+            entity: automation.frame_art_slideshow
+            name: Next
+            icon: mdi:skip-next
+            color: accent
+            hide_state: true
+            tap_action: &next
+              action: perform-action
+              perform_action: automation.trigger
+              target: {entity_id: automation.frame_art_slideshow}
+              data: {skip_condition: true}
+            icon_tap_action: *next
+            grid_options: {columns: 6}
+          - type: tile
+            entity: input_boolean.slideshow
+            name: Stop
+            icon: mdi:stop
+            color: red
+            hide_state: true
+            tap_action: &stop
+              action: perform-action
+              perform_action: input_boolean.turn_off
+              target: {entity_id: input_boolean.slideshow}
+            icon_tap_action: *stop
+            grid_options: {columns: 6}
+
+      # ---------------------------------------------------------------
+      - type: grid
+        column_span: 2
+        cards:
+          - type: heading
+            heading: Send a picture
+            icon: mdi:cloud-upload
+          - type: custom:samsung-art-upload-card
+            entity: media_player.samsung_frame
+            matte: shadowbox_polar
+            grid_options: {columns: full, rows: auto}
+
+      # ---------------------------------------------------------------
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Gallery
+            icon: mdi:view-grid
+          - type: custom:folder-gallery-card
+            frame_tv_entity: media_player.samsung_frame
+            folders:
+              - name: Personal
+                folder_sensor: sensor.samsung_frame_personal
+              - name: Favourites
+                folder_sensor: sensor.samsung_frame_store
+              - name: Other
+                folder_sensor: sensor.samsung_frame_other
+            columns: 5
+            aspect_ratio: '1'
+            # Tap = preview with Select / Delete buttons, double tap = show it.
+            tap_action: lightbox
+            double_tap_action:
+              perform_action: samsungtv_smart.art_select_image
+              target: {entity_id: media_player.samsung_frame}
+              data: {content_id: '{{content_id}}'}
+            # Long press = add to My selection.
+            hold_action:
+              perform_action: script.turn_on
+              target: {entity_id: script.frame_art_selection_toggle}
+              data:
+                variables:
+                  content_id: '{{content_id}}'
+                  selection: samsung_frame
+            grid_options: {columns: full, rows: auto}
+
+      # ---------------------------------------------------------------
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: My selection
+            icon: mdi:playlist-star
+            badges:
+              - type: entity
+                entity: sensor.frame_selection_samsung_frame
+          - type: markdown
+            text_only: true
+            content: >-
+              Long-press a tile in the **Gallery** to add it here, long-press
+              it here to remove it. Pick **Selection** as the slideshow source
+              to show only these.
+            grid_options: {columns: full, rows: auto}
+          - type: custom:folder-gallery-card
+            sensor: sensor.frame_selection_images_samsung_frame
+            frame_tv_entity: media_player.samsung_frame
+            columns: 5
+            aspect_ratio: '1'
+            tap_action: lightbox
+            double_tap_action:
+              perform_action: samsungtv_smart.art_select_image
+              target: {entity_id: media_player.samsung_frame}
+              data: {content_id: '{{content_id}}'}
+            hold_action:
+              perform_action: script.turn_on
+              target: {entity_id: script.frame_art_selection_toggle}
+              data:
+                variables:
+                  content_id: '{{content_id}}'
+                  selection: samsung_frame
+            grid_options: {columns: full, rows: auto}
+
+      # ---------------------------------------------------------------
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Local media
+            icon: mdi:folder-multiple-image
+          - type: markdown
+            text_only: true
+            content: >-
+              Tap for a preview, then **Upload** to send it to the Frame.
+              With two Frames on, the card asks which one.
+            grid_options: {columns: full, rows: auto}
+          # sensor.media = a core Folder sensor on /config/www/media with the
+          # filter **/*.jpg; group_by_subfolder adds a sub-folder dropdown.
+          - type: custom:folder-gallery-card
+            folder_sensor: sensor.media
+            group_by_subfolder: true
+            gallery_type: upload
+            columns: 5
+            aspect_ratio: '1'
+            show_filename: true
+            tap_action: lightbox
+            server_thumbnails: true
+            frame_tv_entity: media_player.samsung_frame
+            action:
+              perform_action: samsungtv_smart.art_upload
+              target: {entity_id: media_player.samsung_frame}
+              data:
+                file_path: '{{file_path}}'
+                file_type: jpg
+                matte_id: shadowbox_polar
+            grid_options: {columns: full, rows: auto}
