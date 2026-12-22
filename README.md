@@ -701,10 +701,13 @@ not serve an app list). When you do enter apps by hand:
 - prefer the **Tizen application id** (e.g. `LBUAQX1exg.Hulu`) over a numeric Samsung
   content id, which drifts between firmwares and silently stops launching when it no
   longer matches (both WebSocket launch methods are fire-and-forget);
-- append `@run_app_rest` to an app on a set that accepts the WebSocket launch and ignores
-  it (`Hulu: 'LBUAQX1exg.Hulu@run_app_rest'`), or set **App launch method → REST** for the
-  whole TV;
+- on a set that accepts the WebSocket launch and ignores it, set **App launch method →
+  REST** for the whole TV, or launch that one app with the `@run_app_rest` suffix in
+  `play_media`. Do not put the suffix in the list itself (see
+  [above](#launching-one-app-with-a-different-method));
 - find an app's current id from its REST status, or the TV's `ms.application.get`.
+
+[docs/App_list.md](docs/App_list.md) has the format, known ids and how to check one.
 
 A TV that serves an auto list needs **no** manual entries — selecting the app from the
 dropdown launches it by the TV's own id. Keep a manual entry only for an app that is not
@@ -1007,6 +1010,23 @@ data:
 
 `browser` goes straight to the TV's browser: IP Control first (`directAccessControl`, the route that loads the URL on 2023–2024 Frames, Tizen 9), then the WebSocket launch, which older sets still take. When neither passes the URL (IP Control not paired, or refused), the browser is opened on its home page and a notification says why and what to do. `url` is meant for a **media file**: it is offered to the TV's DLNA player first, and reaches the browser only if the TV refuses it. Measured on a 2023 Frame, the TV refused a web page and the browser opened it, but a TV whose DLNA player accepts any address would try to play the page as a video, so prefer `browser` for web pages. On some 2025 Tizen 10 sets the TV refuses the browser launch over IP Control and the WebSocket launch does not pass the URL; there is no other local way to open a URL there yet ([#525](https://github.com/TheFab21/ha-samsungtv-smart/issues/525)).
 
+**Playing a YouTube video:** use `media_content_type: url` **with `enqueue`**. The
+integration then opens the YouTube app and starts the video in it.
+
+```yaml
+action: media_player.play_media
+target:
+  entity_id: media_player.samsung_tv
+data:
+  media_content_type: url
+  media_content_id: https://www.youtube.com/watch?v=VIDEO_ID
+  enqueue: play   # or next, add, replace
+```
+
+Without `enqueue`, the address is treated like any other `url` (see above) and the
+YouTube app is not used. Give the full `youtube.com` address, not a short
+`youtu.be` one. YouTube has to be among the TV's sources.
+
 ### Driving the TV like a remote (D-pad, Home, Back…)
 
 Everything the on-screen Samsung remote does is available as a service call, so
@@ -1041,7 +1061,8 @@ The keys for the navigation cluster:
 | Channel list | `KEY_CH_LIST` |
 
 The full key list is in
-[Key_codes.md](https://github.com/jaruba/ha-samsungtv-tizen/blob/master/Key_codes.md).
+[docs/Key_codes.md](docs/Key_codes.md), and known key sequences are in
+[docs/Key_chaining.md](docs/Key_chaining.md).
 Not every key exists on every model — a key the TV does not know is simply
 ignored.
 

@@ -1,33 +1,78 @@
-# HomeAssistant - SamsungTV Smart Component
+# SamsungTV Smart - the application list
 
-***app_list guide***
----------------
+**You probably do not need one.** Leave **Configure → Advanced options →
+Configure Applications** empty and the integration takes the apps from the TV:
 
-**Note:** Although this is an optional value, **it is highly recommended to set it manually**, even if in some (rare) cases the app list can be gotten from the TV successfully.
+- on newer sets (about 2024 and later, some earlier), from the home-screen tiles
+  of the TV's quick-settings channel;
+- on older sets, from the TV's installed-app list, when the TV answers it.
 
-The `app_list` is used to set apps that you have installed on your TV. The app names can be associated with 2 types of IDs that Samsung TVs support: numerical IDs and alphanumerical IDs.
+They then appear as sources and launch by the id the TV itself uses. The README
+says [where the app list comes from](../README.md#where-the-app-list-comes-from-and-why-older-tvs-may-show-none)
+in more detail.
 
-An application normally has both a numerical ID and an alphanumerical ID associated with it.
+Fill the list yourself only when the source list shows no apps, or when an app
+you want is missing. **A list you fill in replaces the automatic one**: put in it
+every app you want as a source, or empty it to go back to the TV's own list.
 
-Here are some known lists of app IDs: [List 1](https://github.com/tavicu/homebridge-samsung-tizen/issues/26#issuecomment-447424879), [List 2](https://github.com/Ape/samsungctl/issues/75#issuecomment-404941201)
+## Format
 
-(Another way of finding the alphanumerical ID is by enabling the [SmartThings API](https://github.com/ollo69/ha-samsungtv-smart/blob/master/docs/Smartthings.md) and running an app on the TV, this will show the alphanumerical ID as `media_title` in the component)
+One `name: id` pair per line:
 
-Here are 3 examples values for `app_list`:
-- `'{"Netflix": "3201907018807", "Prime Video": "3201910019365", "Spotify": "3201606009684"}'`
-- `'{"Netflix": "org.tizen.netflix-app", "Prime Video": "org.tizen.primevideo", "Spotify": "3201606009684"}'`
-- `'{"Netflix": "3201907018807/org.tizen.netflix-app", "Prime Video": "3201910019365/org.tizen.primevideo", "Spotify": "3201606009684"}'`
-(the last one is the prefered method, which includes both numerical and alphanumerical IDs, for increased support of this component)
+```yaml
+Netflix: 3201907018807
+Prime Video: 3201910019365
+YouTube: 111299001912
+```
 
-In order to understand these example values, you must first understand what these IDs are used for.
+The name is yours: it is what appears in the source list.
 
-An app ID is used to start the app on the TV and also to identify the running app on the TV.
+## Which id
 
-To run the app on the TV, both numerical and alphanumerical IDs can be used.
+Most apps have two ids, and both belong to the same app. They are not an "old"
+and a "new" one:
 
-To get the running app from the TV, two different ways are used:
-- one works only with numerical IDs by doing HTTP polling on the TV (1 request for each app in `app_list`), this is a lengthy task that should be avoided if possible (this can be completely avoided by setting `scan_app_http` to `False` in your component's config)
-- another works only with the alphanumerical IDs by getting the running app from the SmartThings API (requires SmartThings API enabled in your component's config)
+| App | Numeric id | Package id |
+|---|---|---|
+| YouTube | `111299001912` | `9Ur5IzDKqV.TizenYouTube` |
+| Netflix (recent) | `3201907018807` | `org.tizen.netflix-app` |
+| Netflix (older) | `11101200001` | `RN1MCdNq8t.Netflix` |
+| Prime Video (recent) | `3201910019365` | `org.tizen.primevideo` |
+| Prime Video (older) | `3201512006785` | `org.tizen.ignition` |
+| Disney+ | `3201901017640` | `MCmYXNxgcu.DisneyPlus` |
+| Paramount+ | `3202110025305` | `rJyOSqC6Up.PPlusIntl` |
+| Spotify | `3201606009684` | `rJeHak5zRg.Spotify` |
+| Plex | `3201512006963` | `kIciSQlYEM.plex` |
+| DAZN | `3201806016390` | `yu1NM3vHsU.DAZN` |
 
-**Note:** There is one rare case, for a few apps (like "Prime Video") where the numerical ID will work to start the app, but not to identify the running app, while it's alphanumerical ID will work to get the running app but not run the app. It is for this case that we also allow setting both numerical and alphanumerical IDs at the same time (separated by "/") which will allow this component to correctly handle this rare case too.
+These are the pairs the integration knows. Ids can differ by model, region and
+firmware.
 
+**To check an id on your TV**, open this address in a browser on the same
+network, with the TV on:
+
+```
+http://<TV_IP>:8001/api/v2/applications/3201907018807
+```
+
+A known id answers with the app's `name` and whether it is `running`; an unknown
+one answers `404`.
+
+Each kind has a weak point. A numeric id can stop launching after a firmware
+update, without an error. A package id is steadier, but some TVs answer the
+check above only for the numeric one, and then cannot tell the integration that
+the app is running. If a launch does nothing with one id, try the other, then the
+[App launch method](../README.md#app-launch-method-an-option--app-launching-only)
+option.
+
+## Two ids at once (SmartThings only)
+
+`Prime Video: 3201910019365/org.tizen.primevideo` gives both: the first launches
+the app and is the one the TV is asked about locally, the second is matched
+against the running app SmartThings reports. This is only useful with
+SmartThings, and only for an app missing from the table above: for those, the
+integration already knows the second id.
+
+Do not add `@run_app_rest` or another launch suffix to an id in this list. The
+stored value is also what the TV is asked about to know which app is running, so
+the app would never show as the current source.

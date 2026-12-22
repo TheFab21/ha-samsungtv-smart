@@ -35,17 +35,43 @@ To identify your TV device ID use the following steps:
 
 
 
-***Benefits of Enabling SmartThings***
+***What SmartThings adds***
 ---------------
 
-- Better states for running apps (read [app_list guide](https://github.com/ollo69/ha-samsungtv-smart/blob/master/docs/App_list.md) for more information)
-- New keys available (read more below about [SmartThings Keys](https://github.com/ollo69/ha-samsungtv-smart/blob/master/docs/Smartthings.md#smartthings-keys))
-- Shows TV channel names
-- Shows accurate states for HDMI or TV input sources
+Power, volume, sources, apps, picture and sound modes and Art Mode work locally.
+How much of that a TV offers depends on its model and on
+[IP Control](../README.md#reconfigure) being paired. SmartThings is the only
+source for:
+
+- power and energy metering, when the TV reports it;
+- ambient light in **lux** on a Frame with a light sensor (its 0-10 *level* is
+  read locally);
+- Hue Sync;
+- TV channel **names** reported by the TV. Without SmartThings, IP Control gives
+  the channel number and you can map
+  [numbers to names](../README.md#channel-names-and-logos-without-smartthings)
+  yourself.
+
+It is also a fallback for the picture mode, the sound mode and the input on TVs
+where the local channels do not give them, and it adds the
+[SmartThings keys](#smartthings-keys) below.
+
+Every call counts against your SmartThings plan:
+[SmartThings API usage & polling](SmartThings_API_Usage.md) lists what is read
+from where and how to reduce it.
 
 
-***SmartThings Keys***
----------------
+## SmartThings Keys
+
+Usable as a source in **Configure → Advanced options → Configure Sources**, or in
+`media_player.play_media` with `media_content_type: send_key`. They go through
+the cloud and count as SmartThings calls.
+
+When SmartThings is not configured or not available, `ST_TV`, `ST_HDMI<n>`,
+`ST_CHUP`, `ST_CHDOWN`, `ST_VOLUP` and `ST_VOLDOWN` fall back to the matching
+local key. The others have no local equivalent. For source switching that never
+needs the cloud, see
+[Which channel a source key uses](../README.md#which-channel-a-source-key-uses).
 
 *Input Keys*
 ____________
@@ -78,7 +104,8 @@ ST_CH3|Channel3
 ______________
 Key|Description
 ---|-----------
-ST_MUTE|Mute/Unmute
+ST_MUTE|Mute (on, not a toggle)
+ST_UNMUTE|Unmute
 ST_VOLUP|VolumeUp
 ST_VOLDOWN|VolumeDown
 ST_VOL1|VolumeLevel1
