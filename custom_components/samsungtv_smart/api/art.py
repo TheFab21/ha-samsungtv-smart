@@ -407,6 +407,9 @@ class SamsungTVAsyncArt:
         # channel drop can expire on its own (ART_WS_STATE_RETENTION).
         self._art_mode: bool | None = None
         self._art_mode_retained_until: float | None = None
+        # Orientation carried by the last rotation_changed broadcast, until the
+        # art-content callback takes it.
+        self._rotation_broadcast: str | None = None
         # art_mode_changed broadcasts, numbered as they arrive, and the number
         # of the latest one per state. The switch's write guard confirms a
         # write by a broadcast of the requested state that arrived AFTER the
@@ -1280,6 +1283,10 @@ class SamsungTVAsyncArt:
             # new content locally — that is when an Art Store (SAM-S*)
             # thumbnail finally becomes fetchable, so refreshing here retries
             # the thumbnail that was skipped while the content was uncached.
+            if sub_event == "rotation_changed":
+                self._rotation_broadcast = _ROTATION_STATUS.get(
+                    str(data.get("current_rotation_status"))
+                )
             self._fire_art_content_event()
 
         # Check for error
@@ -2837,6 +2844,11 @@ class SamsungTVAsyncArt:
         if not isinstance(data, dict):
             return None
         return _ROTATION_STATUS.get(str(data.get("current_rotation_status")))
+
+    def take_rotation_broadcast(self) -> str | None:
+        """Return the orientation of a new rotation_changed broadcast, once."""
+        rotation, self._rotation_broadcast = self._rotation_broadcast, None
+        return rotation
 
     async def get_art_picture_mode(self) -> int | None:
         """Return the Art Mode picture type (platform value, 0 when unreadable)."""

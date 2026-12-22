@@ -507,6 +507,7 @@ async def async_setup_entry(  # noqa: C901
             # refresh — so drop the cached count rather than guess which
             # broadcast resized the library.
             coordinator.invalidate_artwork_count()
+            coordinator.apply_rotation_broadcast()
             hass.async_create_task(coordinator.async_request_refresh())
 
         art_api.register_art_content_callback(_on_art_content)
@@ -866,6 +867,16 @@ class FrameArtCoordinator(DataUpdateCoordinator):
         """
         self._artwork_count_at = None
         self._art_extras_at = None
+
+    def apply_rotation_broadcast(self) -> None:
+        """Take the orientation a rotation_changed broadcast carries.
+
+        get_current_rotation is asked in Art Mode only, so outside it this is
+        the only way the sensor can follow a TV on a rotating mount. It costs
+        no request. In Art Mode the refresh that follows still reads the TV.
+        """
+        if (rotation := self._art_api.take_rotation_broadcast()) is not None:
+            self._art_rotation = rotation
 
     async def _refresh_art_extras(self) -> None:
         """Re-read the art-app extras when the throttle window has expired."""
@@ -2150,8 +2161,8 @@ class FrameArtFolderSensor(SensorEntity):
 class FrameArtOrientationSensor(ChangedCoordinatorEntity, SensorEntity):
     """Panel orientation reported by the art-app (landscape / portrait).
 
-    Read with get_current_rotation by the Frame Art coordinator; a
-    rotation_changed broadcast forces a re-read.
+    Read with get_current_rotation by the Frame Art coordinator in Art Mode,
+    and taken from the rotation_changed broadcast whenever the TV sends one.
     """
 
     _attr_has_entity_name = True
