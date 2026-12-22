@@ -2,7 +2,14 @@
 
 ***Key Codes***
 ---------------
-If [SmartThings API](https://github.com/ollo69/ha-samsungtv-smart/blob/master/docs/Smartthings.md) was enabled by setting `api_key`, then these codes are also supported: `ST_TV`, `ST_HDMI1`, `ST_HDMI2`, `ST_HDMI3`, etc. (see the [entire list of SmartThings keys](https://github.com/ollo69/ha-samsungtv-smart/blob/master/docs/Smartthings.md#smartthings-keys))
+Send a key with `remote.send_command`, or with `media_player.play_media` and
+`media_content_type: send_key`. Both are shown in the README under
+[Driving the TV like a remote](../README.md#driving-the-tv-like-a-remote-d-pad-home-back).
+To send several keys in a row, see [Key chaining](./Key_chaining.md).
+
+With [SmartThings](./Smartthings.md) configured, `ST_TV`, `ST_HDMI1`, `ST_HDMI2`
+and the other [SmartThings keys](./Smartthings.md#smartthings-keys) are accepted
+too.
 
 The list of accepted keys may vary depending on the TV model, but the following list has some common key codes and their descriptions.
 
