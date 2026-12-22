@@ -67,8 +67,16 @@ class IPSetting:
     max_value: int | None = None
     # select: a value the TV reports that is not in ``options`` is added to
     # them, so a mode this model has but no measured TV had is offered once
-    # seen (and written back as the TV reported it).
+    # seen (and written back as the TV reported it). Learned values are kept
+    # across restarts and reloads.
     learn: bool = False
+    # select with ``learn``: values that come together. The TV reporting any
+    # value that starts with ``linked_prefix`` offers all of ``linked``.
+    linked_prefix: str | None = None
+    linked: tuple[str, ...] = ()
+    # select with ``learn``: the getTVStates field with the same value, read by
+    # the shared state poll more often than this entity reads the TV.
+    state_field: str | None = None
 
 
 IP_SELECTS = (
@@ -117,6 +125,10 @@ IP_SELECTS = (
     # Standard and Amplify are on nearly every TV. The 2025 Frame also took
     # Movie and Music and refused the menu label "Adaptive Sound", whose
     # internal name is not known, so any other mode is learned when reported.
+    # A soundbar on HDMI ARC has modes of its own under External* names, and
+    # Standard is then refused with -32002. All six below were set and read
+    # back on a QN65LS03AAFXZA with a B6 soundbar (#555). They are offered only
+    # once the TV reports one: a TV without a soundbar has none of them.
     IPSetting(
         "ip_sound_mode",
         "soundModeControl",
@@ -124,6 +136,16 @@ IP_SELECTS = (
         "mdi:surround-sound",
         options={"standard": "Standard", "amplify": "Amplify"},
         learn=True,
+        linked_prefix="External",
+        linked=(
+            "ExternalStandard",
+            "External3DSurround",
+            "ExternalDTSVirtualX",
+            "ExternalBassBoost",
+            "ExternalGame",
+            "ExternalAdaptive",
+        ),
+        state_field="soundMode",
     ),
 )
 

@@ -460,7 +460,13 @@
         "name": "Hangmód (IP Control)",
         "state": {
           "standard": "Normál",
-          "amplify": "Erősítés"
+          "amplify": "Erősítés",
+          "externalstandard": "Hangprojektor: Normál",
+          "external3dsurround": "Hangprojektor: 3D térhangzás",
+          "externaldtsvirtualx": "Hangprojektor: DTS Virtual:X",
+          "externalbassboost": "Hangprojektor: Bass Boost",
+          "externalgame": "Hangprojektor: Játék",
+          "externaladaptive": "Hangprojektor: Adaptív"
         }
       },
       "ip_color_tone": {
