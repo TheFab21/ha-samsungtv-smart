@@ -549,7 +549,13 @@
         "name": "Режим на звука (IP Control)",
         "state": {
           "standard": "Стандартен",
-          "amplify": "Усилване"
+          "amplify": "Усилване",
+          "externalstandard": "Саундбар: Стандартен",
+          "external3dsurround": "Саундбар: 3D съраунд",
+          "externaldtsvirtualx": "Саундбар: DTS Virtual:X",
+          "externalbassboost": "Саундбар: Bass Boost",
+          "externalgame": "Саундбар: Игра",
+          "externaladaptive": "Саундбар: Адаптивен"
         }
       },
       "ip_color_tone": {

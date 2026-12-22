@@ -139,7 +139,13 @@
         "name": "Tonmodus (IP Control)",
         "state": {
           "standard": "Standard",
-          "amplify": "Verstärken"
+          "amplify": "Verstärken",
+          "externalstandard": "Soundbar: Standard",
+          "external3dsurround": "Soundbar: 3D-Surround",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Spiel",
+          "externaladaptive": "Soundbar: Adaptiv"
         }
       },
       "ip_color_tone": {

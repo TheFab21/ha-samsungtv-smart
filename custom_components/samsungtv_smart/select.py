@@ -8,7 +8,7 @@ import json
 import logging
 import re
 import time
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from homeassistant.components.select import SCAN_INTERVAL, SelectEntity
 from homeassistant.config_entries import ConfigEntry
@@ -29,6 +29,11 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import (
     async_track_state_change_event,
     async_track_time_interval,
+)
+from homeassistant.helpers.restore_state import (
+    ExtraStoredData,
+    RestoredExtraData,
+    RestoreEntity,
 )
 from homeassistant.helpers.storage import Store
 
@@ -3277,8 +3282,15 @@ class SamsungTVSourceSelect(SelectEntity):
 # ══════════════════════════════════════════════════════════════════════════
 
 
-class SamsungTVIPSettingSelect(IPSettingEntity, SelectEntity):
-    """An IP Control enum setting (Auto Motion Plus, apply-to-all-sources)."""
+# Key of the learned TV values in the select's restore data.
+LEARNED_VALUES = "learned_values"
+
+
+class SamsungTVIPSettingSelect(IPSettingEntity, SelectEntity, RestoreEntity):
+    """An IP Control enum setting (Auto Motion Plus, sound mode...)."""
+
+    _state_coordinator: Any | None = None
+    _state_unsub: Callable[[], None] | None = None
 
     def __init__(self, *args, **kwargs) -> None:
         """Initialize the select."""
@@ -3289,15 +3301,95 @@ class SamsungTVIPSettingSelect(IPSettingEntity, SelectEntity):
         self._attr_options = list(self._to_tv)
         self._attr_current_option = None
 
-    def _apply(self, value) -> None:
-        if value and value not in self._from_tv and self._setting.learn:
-            # A mode this model has beyond the base list (a sound mode such as
-            # Adaptive Sound): offered from now on, written back verbatim.
-            key = re.sub(r"[^a-z0-9]+", "_", str(value).lower()).strip("_")
-            if key and key not in self._to_tv:
-                self._to_tv[key] = value
-                self._from_tv[value] = key
+    @property
+    def extra_restore_state_data(self) -> ExtraStoredData | None:
+        """Keep the learned values: the TV has no call that lists them."""
+        if not self._setting.learn:
+            return None
+        base = self._setting.options or {}
+        return RestoredExtraData(
+            {LEARNED_VALUES: [tv for key, tv in self._to_tv.items() if key not in base]}
+        )
+
+    async def async_added_to_hass(self) -> None:
+        """Offer the values learned before the restart or reload."""
+        await super().async_added_to_hass()
+        if not self._setting.learn:
+            return
+        if (stored := await self.async_get_last_extra_data()) is not None:
+            values = stored.as_dict().get(LEARNED_VALUES)
+            for value in values if isinstance(values, list) else ():
+                if isinstance(value, str):
+                    self._learn(value)
+        self._bind_state_poll()
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Stop following the shared state poll."""
+        if self._state_unsub is not None:
+            self._state_unsub()
+            self._state_unsub = None
+        self._state_coordinator = None
+        await super().async_will_remove_from_hass()
+
+    async def async_update(self) -> None:
+        """Read the setting, and follow the shared poll once it exists."""
+        self._bind_state_poll()
+        await super().async_update()
+
+    def _bind_state_poll(self) -> None:
+        """Follow the shared state poll; it may be set up after this entity."""
+        if self._setting.state_field is None:
+            return
+        coordinator = state_coordinator(self.hass, self._entry_id)
+        if coordinator is self._state_coordinator:
+            return
+        if self._state_unsub is not None:
+            self._state_unsub()
+            self._state_unsub = None
+        self._state_coordinator = coordinator
+        if coordinator is not None:
+            self._state_unsub = coordinator.async_add_listener(self._state_poll_updated)
+
+    @callback
+    def _state_poll_updated(self) -> None:
+        """Take the value from the shared poll, which reads the TV more often."""
+        reading = shared_field(self._state_coordinator, self._setting.state_field)
+        if reading is None or not _tv_normal_viewing(self.hass, self._entry_id):
+            return
+        value, observed_at = reading
+        if not isinstance(value, str) or not value.strip():
+            return
+        before = (self._attr_options, self._attr_current_option)
+        self._learn(value)
+        # A poll sent before this entity's own last read or write is older.
+        if self._live and observed_at > (self._last_read or 0.0):
+            self._attr_current_option = self._from_tv.get(value)
+        if before != (self._attr_options, self._attr_current_option):
+            self.async_write_ha_state()
+
+    def _learn(self, value: str) -> None:
+        """Offer a value this model has beyond the base list, from now on."""
+        if value.strip().casefold() in {"", "unknown", "unavailable", "none", "null"}:
+            return  # not a mode, and it would be kept for good
+        setting = self._setting
+        values = [value]
+        if setting.linked_prefix and value.startswith(setting.linked_prefix):
+            values = [*setting.linked, value]
+        for tv_value in values:
+            if tv_value in self._from_tv:
+                continue
+            key = re.sub(r"[^a-z0-9]+", "_", tv_value.lower()).strip("_")
+            if not key:
+                continue
+            if key not in self._to_tv:
+                # Written back verbatim, as the TV reported it.
+                self._to_tv[key] = tv_value
                 self._attr_options = [*self._attr_options, key]
+            self._from_tv[tv_value] = key
+
+    def _apply(self, value) -> None:
+        if value and self._setting.learn:
+            self._learn(str(value))
         self._attr_current_option = self._from_tv.get(value) if value else None
 
     async def async_select_option(self, option: str) -> None:

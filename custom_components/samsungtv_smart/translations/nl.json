@@ -139,7 +139,13 @@
         "name": "Geluidsmodus (IP Control)",
         "state": {
           "standard": "Standaard",
-          "amplify": "Versterken"
+          "amplify": "Versterken",
+          "externalstandard": "Soundbar: Standaard",
+          "external3dsurround": "Soundbar: 3D-surround",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Game",
+          "externaladaptive": "Soundbar: Adaptief"
         }
       },
       "ip_color_tone": {

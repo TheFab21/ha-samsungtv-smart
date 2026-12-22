@@ -460,7 +460,13 @@
         "name": "Modalità audio (IP Control)",
         "state": {
           "standard": "Standard",
-          "amplify": "Amplifica"
+          "amplify": "Amplifica",
+          "externalstandard": "Soundbar: Standard",
+          "external3dsurround": "Soundbar: Surround 3D",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Gioco",
+          "externaladaptive": "Soundbar: Adattivo"
         }
       },
       "ip_color_tone": {
