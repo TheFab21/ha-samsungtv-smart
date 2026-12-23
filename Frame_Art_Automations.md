@@ -996,8 +996,10 @@ automation:
 ```
 
 Existing files are skipped, so a pass with nothing new is short. A fixed time
-at night with a "TV is on" condition looks tidier but rarely runs: the TV is
-usually off then, and an off TV cannot send its list.
+at night with a "TV is on" condition looks tidier but rarely runs, since the TV
+is usually off then. A Frame in standby may still answer (both of ours did, about
+three hours after being turned off), so dropping that condition can work too. If
+the TV does not answer, nothing is deleted.
 
 ---
 
