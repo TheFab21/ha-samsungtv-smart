@@ -59,6 +59,8 @@
 # ============================================
 # AUTO-UPDATE THUMBNAILS
 # ============================================
+# These only run if the TV is on at that hour. To refresh whenever art is on
+# screen instead, see "Keep the gallery up to date" in Frame_Art_Automations.md.
 
 # Daily thumbnail update - smart caching
 - id: frame_art_auto_update
@@ -171,7 +173,8 @@
     # Rate limit: don't change more than once per hour
     - condition: template
       value_template: >
-        {{ (as_timestamp(now()) - as_timestamp(state_attr('automation.frame_art_motion_random', 'last_triggered')) | default(0)) > 3600 }}
+        {% set last = this.attributes.last_triggered %}
+        {{ last is none or as_timestamp(now()) - as_timestamp(last) > 3600 }}
   action:
     - service: script.frame_art_random_favorite
 
@@ -333,11 +336,12 @@
     - service: samsungtv_smart.art_get_thumbnails_batch
       target:
         entity_id: media_player.samsung_frame_tv
-      response_variable: batch
+      response_variable: result
     - service: persistent_notification.create
       data:
         title: "Frame Art: Thumbnails"
         message: >
+          {% set batch = result['media_player.samsung_frame_tv'] %}
           {% if batch.error is defined %}
             Download failed: {{ batch.error }}
           {% else %}

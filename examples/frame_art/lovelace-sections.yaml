@@ -17,6 +17,8 @@
 #     otherwise; the template is at the top of this file.
 #   - "Random artwork" tile: the `frame_art_random_artwork` script
 #     (cookbook: "Random artwork from favourites and personal photos").
+#   - Scenes and thumbnails: four scripts from scripts.yaml, next to this file
+#     (morning / evening routine, download personal / favourites).
 #   - Slideshow section: the three helpers and the `frame_art_slideshow`
 #     automation (cookbook: "Slideshow with a selectable source").
 #   - My selection: the selection sensors and the `frame_art_selection_toggle`
@@ -28,6 +30,9 @@
 #     sensor.art_library. See "Art library" in Frame_Art_Gallery.md. Anything
 #     under /config/www can be downloaded without login: only put pictures
 #     there you are happy to share.
+#
+# Two Frames: duplicate the view and replace the prefix everywhere, including
+# in each gallery's actions. See "Two Frames" in Frame_Art_Automations.md.
 # ============================================
 
 button_card_templates:
@@ -233,6 +238,58 @@ views:
                 name: Personal photos downloaded
               - entity: sensor.samsung_frame_ambient_light_level
             grid_options: {columns: full}
+
+      # ---------------------------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Scenes and thumbnails
+            icon: mdi:play-circle-outline
+          - type: tile
+            entity: script.frame_art_morning_routine
+            name: Morning
+            icon: mdi:weather-sunny
+            hide_state: true
+            tap_action: &morning_routine
+              action: perform-action
+              perform_action: script.turn_on
+              target: {entity_id: script.frame_art_morning_routine}
+            icon_tap_action: *morning_routine
+            grid_options: {columns: 6}
+          - type: tile
+            entity: script.frame_art_evening_routine
+            name: Evening
+            icon: mdi:weather-night
+            hide_state: true
+            tap_action: &evening_routine
+              action: perform-action
+              perform_action: script.turn_on
+              target: {entity_id: script.frame_art_evening_routine}
+            icon_tap_action: *evening_routine
+            grid_options: {columns: 6}
+          # Fetch what was added on the TV since the last download.
+          - type: tile
+            entity: script.frame_art_download_personal
+            name: Get photos
+            icon: mdi:download
+            hide_state: true
+            tap_action: &download_personal
+              action: perform-action
+              perform_action: script.turn_on
+              target: {entity_id: script.frame_art_download_personal}
+            icon_tap_action: *download_personal
+            grid_options: {columns: 6}
+          - type: tile
+            entity: script.frame_art_download_favorites
+            name: Get favourites
+            icon: mdi:star-outline
+            hide_state: true
+            tap_action: &download_favorites
+              action: perform-action
+              perform_action: script.turn_on
+              target: {entity_id: script.frame_art_download_favorites}
+            icon_tap_action: *download_favorites
+            grid_options: {columns: 6}
 
       # ---------------------------------------------------------------
       - type: grid
