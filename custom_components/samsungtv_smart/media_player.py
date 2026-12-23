@@ -8914,7 +8914,7 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         set may be silently ignored by the TV.
 
         ``category_id`` is either a My Collection number (2 = My Photos,
-        4 = Favourites, 8 = purchased/Store) or a full Art-app category
+        4 = Favourites) or a full Art-app category
         id — together with ``sub_category_id`` that plays an Art Store
         collection, which is what the TV's own "Display All" does.
 

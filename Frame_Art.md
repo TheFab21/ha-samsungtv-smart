@@ -410,7 +410,7 @@ Configure artwork slideshow.
 |-----------|------|----------|---------|-------------|
 | `duration` | string | Yes | - | Rotation interval |
 | `shuffle` | boolean | No | `true` | Randomize order |
-| `category_id` | integer or string | No | `2` | My Collection number (2=My Photos, 4=Favourites, 8=Purchased/Store), or a full Art-app category id for an Art Store collection |
+| `category_id` | integer or string | No | `2` | My Collection number (2=My Photos, 4=Favourites), or the full category id of an Art Store collection |
 | `sub_category_id` | string | No | - | Passed through as the Art app's `sub_category_id`. Not needed on a 2025 Frame (pass the full collection id as `category_id`) |
 
 **Duration Options:** `3min`, `15min`, `1h`, `12h`, `1d`, `7d`, `off` — or any
@@ -421,6 +421,12 @@ The response reports what the TV says **after** the write (`status`: `value`,
 `category_id`, `sub_category_id`, `type`), and an `error` when the TV did not
 acknowledge the request — so a source the TV accepted but does not play shows
 up instead of a bare `success: true`.
+
+**When the TV refuses (`INVALID_PARAMETER (-7)`)**, it does not offer the
+interval, or the category is empty or unknown to it. The 2025 art app accepts
+`15min`, `1h`, `12h`, `1d` and `7d`, plus `3min` on Frames with more than 8 GB
+of storage (`tv_flash_size` in the Frame Art sensor's `art_device_info`).
+"Recently shown" (`MY-C0008`) cannot be used as a slideshow source.
 
 **Playing an Art Store collection ("Display All" from HA).** Pass the
 collection's full id as `category_id` — the `current_category_id` attribute of
@@ -435,6 +441,9 @@ data:
   duration: "15min"
   category_id: "STORE22_C0003_SC_477"
 ```
+
+Some Frames name these categories with a plain number, such as `1921` on a 2022
+Frame. Pass it as it is (since 9.20.3; not confirmed on that model yet).
 
 Verified on a 2025 Frame (QE43LS03FAUXXH): the TV confirmed
 `category_id: STORE22_C0003_SC_477`, `type: shuffleslideshow` in the read-back

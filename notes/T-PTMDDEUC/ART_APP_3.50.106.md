@@ -35,9 +35,29 @@ else:                GetContentList(categoryID)
 - Consequences before the fix: the unfiltered list counted every recently set artwork twice (once as
   MY-C0008), and any category other than MY-C0001/2/4/8 came back empty after client-side filtering —
   which `art_get_thumbnails_batch` with `cleanup_orphans` then treated as "delete every cached thumbnail".
-- Categories referenced by the app: `MY-C0001` default artworks, `MY-C0002` My Photos, `MY-C0004`
-  Favorites, `MY-C0008` / `MY-C0009` recently set. Store collections pass their own category id through
+- Categories referenced by the app: `MY-C0001` purchased artworks (`Purchased = "Y"`; the default artworks
+  are `DEFAULT_CATEGORY`), `MY-C0002` My Photos, `MY-C0004` Favorites, `MY-C0008` / `MY-C0009` recently shown
+  ("History"). Store collections pass their own category id through
   `GetContentList`. MY-C0008 is **not** "All".
+
+## `set_slideshow_status`: what is refused
+
+`MobileSetSlideshowStatusCommand::Execute`, in this order:
+
+1. `type` other than `slideshow` / `shuffleslideshow` (or none) becomes `slideshow`.
+2. `value` empty: `-7`. `off` cancels the slideshow and answers.
+3. `value` × 60 not in the duration list: `-7`. The list is 900, 3600, 43200, 86400, 604800 s, plus 180 s
+   unless `Config.Is8GFlash`. So `15`, `60`, `720`, `1440`, `10080`, and `3` on sets with more than 8 GB.
+4. `category_id` empty, not in the app's `Category` table, or with no content: `-7`.
+5. Otherwise the app relaunches itself in slideshow mode with `sub_category_id` when it is given, else
+   `category_id`. Only `category_id` was checked. (Live, a 2025 Frame acknowledged a parent category with a
+   sub-category but never played it.)
+
+The table is seeded from `res/data/default_json/Frame_*.json`: `DEFAULT_CATEGORY`, `MY-C0002`, `MY-C0004`,
+`MY-C0009` and a few parents. `MY-C0001` and `MY-C0008` are not in it, so a slideshow of `MY-C0008` is refused
+unless the server adds that row. Store collections are added from the server.
+
+The 2023 Frame differs: it ignores an interval it does not offer instead of answering `-7`.
 
 ## `set_artmode_status`: when the TV does not answer
 

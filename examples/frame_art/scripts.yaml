@@ -285,7 +285,7 @@ frame_art_slideshow_personal:
     - service: samsungtv_smart.art_set_slideshow
       data:
         entity_id: media_player.samsung_frame_tv
-        category_id: 2  # 2 = My Photos, 4 = Favourites, 8 = Art Store
+        category_id: 2  # 2 = My Photos, 4 = Favourites, or a Store category id
         duration: 15min
         shuffle: true
 

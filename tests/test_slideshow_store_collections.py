@@ -16,6 +16,7 @@ exec'd from source.
 """
 
 import asyncio
+import json
 from pathlib import Path
 import textwrap
 import unittest
@@ -66,14 +67,31 @@ class CategoryTest(unittest.TestCase):
     def test_my_collection_numbers_keep_their_old_ids(self):
         self.assertEqual(category_id(2), "MY-C0002")
         self.assertEqual(category_id(4), "MY-C0004")
-        self.assertEqual(category_id("8"), "MY-C0008")
 
     def test_two_digit_numbers_are_padded_not_appended(self):
         self.assertEqual(category_id(12), "MY-C0012")
 
+    def test_a_longer_number_is_a_store_category(self):
+        # A 2022 Frame reports current_category_id "1921" for a Store work.
+        # It was sent as MY-C1921 (#559).
+        self.assertEqual(category_id("1921"), "1921")
+        self.assertEqual(category_id(1921), "1921")
+
     def test_full_ids_pass_through(self):
         self.assertEqual(category_id("STORE22_C0013"), "STORE22_C0013")
         self.assertEqual(category_id(" MY-C0004 "), "MY-C0004")
+
+
+class OfferedCategoriesTest(unittest.TestCase):
+    def test_the_recently_shown_list_is_not_offered(self):
+        # MY-C0008 was offered as "Purchased / Store artworks"; the art app
+        # has no such slideshow category and refuses it (#559).
+        services = (ROOT / "services.yaml").read_text(encoding="utf-8")
+        self.assertNotIn('- "8"', services)
+        for file in [ROOT / "strings.json", *ROOT.glob("translations/*.json")]:
+            selectors = json.loads(file.read_text(encoding="utf-8")).get("selector", {})
+            if options := selectors.get("art_category", {}).get("options"):
+                self.assertEqual(sorted(options), ["2", "4"], file.name)
 
 
 class RequestTest(unittest.TestCase):
@@ -262,8 +280,20 @@ class WriteAcceptedTest(unittest.TestCase):
         art = _Art()
         data = {"event": "error", "error_code": -7}
         self.assertFalse(write_accepted(art, "set_slideshow_status", data))
+        args = art._log.warnings[0]
+        self.assertEqual(args[1:3], ("set_slideshow_status", "described(-7)"))
+        text = args[0] % args[1:]
+        self.assertIn("interval", text)  # the two reasons the art app has
+        self.assertIn("category", text)
+
+    def test_the_hint_is_only_for_an_invalid_parameter(self):
+        art = _Art()
+        data = {"event": "error", "error_code": "-10"}
+        self.assertFalse(write_accepted(art, "set_slideshow_status", data))
+        args = art._log.warnings[0]
         self.assertEqual(
-            art._log.warnings[0][1:], ("set_slideshow_status", "described(-7)")
+            args[0] % args[1:],
+            "Art API: the TV refused set_slideshow_status: described(-10)",
         )
 
     def test_no_answer_is_not_accepted(self):
