@@ -128,18 +128,20 @@ def slideshow_category_id(category: int | str) -> str:
     """Return the Art-app category_id string for a slideshow source.
 
     ``category`` is either the short My Collection number the services have
-    always taken (2 = My Photos, 4 = Favourites, 8 = purchased/Store) or a
-    full Art-app category id passed through untouched — e.g. an Art Store
-    collection such as ``STORE22_C0013`` (the TV's ``set_slideshow_status``
-    takes ``category_id`` + ``sub_category_id`` for those; see
+    always taken (2 = My Photos, 4 = Favourites) or a full Art-app category id
+    passed through untouched — e.g. an Art Store collection such as
+    ``STORE22_C0013`` (the TV's ``set_slideshow_status`` takes ``category_id``
+    + ``sub_category_id`` for those; see
     notes/QN55LS03FAFXZA/ART_MODE_DECOMPILED.md, "Slideshow Commands").
 
-    Numbers are zero-padded to four digits, so 10+ no longer becomes
-    ``MY-C00010``.
+    My Collection numbers have one or two digits and are zero-padded to four.
+    A longer number is a full id: a 2022 Frame (LS03B) names its Art Store
+    categories with a bare number such as ``1921`` (#559).
     """
-    if isinstance(category, int) or str(category).strip().isdigit():
-        return f"MY-C{int(category):04d}"
-    return str(category).strip()
+    text = str(category).strip()
+    if text.isdigit() and len(text) <= 2:
+        return f"MY-C{int(text):04d}"
+    return text
 
 
 def build_slideshow_request(
@@ -1916,7 +1918,7 @@ class SamsungTVAsyncArt:
         """Get list of available artwork.
 
         category: 'MY-C0002' for my pictures, 'MY-C0004' for favourites,
-        'MY-C0001' for the default artworks, 'MY-C0008' for recently set.
+        'MY-C0001' for purchased artworks, 'MY-C0008' for recently shown.
 
         The art-app reads ``category_id`` (decompiled 3.50.106); ``category``
         is what older clients sent and is kept for firmware that may still
@@ -2886,10 +2888,20 @@ class SamsungTVAsyncArt:
         if data is None:
             return False
         if isinstance(data, dict) and data.get("event") == "error":
+            code = data.get("error_code")
+            # What the art app (3.50.106) checks before it answers -7; see
+            # notes/T-PTMDDEUC/ART_APP_3.50.106.md.
+            hint = (
+                " - the TV does not offer this interval (Frames with 8 GB of "
+                "storage have no 3min), or the category is empty or unknown to it"
+                if str(code) == "-7"
+                else ""
+            )
             self._log.warning(
-                "Art API: the TV refused %s: %s",
+                "Art API: the TV refused %s: %s%s",
                 request,
-                _describe_art_error(data.get("error_code")),
+                _describe_art_error(code),
+                hint,
             )
             return False
         return True

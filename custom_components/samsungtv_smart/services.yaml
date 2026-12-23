@@ -323,7 +323,7 @@ art_get_thumbnails_batch:
   fields:
     category_id:
       name: Category ID
-      description: Optional category filter (MY-C0002=My Photos, MY-C0004=Favorites, MY-C0008=All). Leave empty for all artworks.
+      description: Optional category filter (MY-C0002=My Photos, MY-C0004=Favorites, MY-C0001=Purchased, MY-C0008=Recently shown). Leave empty for all artworks.
       required: false
       example: "MY-C0002"
       selector:
@@ -672,7 +672,6 @@ art_set_slideshow:
           options:
             - "2"
             - "4"
-            - "8"
     sub_category_id:
       name: Sub-category
       description: >-
@@ -749,7 +748,6 @@ art_set_auto_rotation:
           options:
             - "2"
             - "4"
-            - "8"
     sub_category_id:
       name: Sub-category
       description: >-

@@ -776,7 +776,7 @@
       "fields": {
         "category_id": {
           "name": "ID de categoría",
-          "description": "Filtro de categoría opcional (MY-C0002=Mis fotos, MY-C0004=Favoritos, MY-C0008=Todas). Déjalo vacío para todas las obras."
+          "description": "Filtro de categoría opcional (MY-C0002=Mis fotos, MY-C0004=Favoritos, MY-C0001=Compradas, MY-C0008=Mostradas recientemente). Déjalo vacío para todas las obras."
         },
         "favorites_only": {
           "name": "Solo favoritos",
@@ -994,8 +994,7 @@
     "art_category": {
       "options": {
         "2": "Mis fotos",
-        "4": "Favoritos",
-        "8": "Obras compradas / de la tienda"
+        "4": "Favoritos"
       }
     },
     "photo_filter": {
