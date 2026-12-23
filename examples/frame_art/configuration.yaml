@@ -24,89 +24,64 @@
 # ===== TEMPLATE SENSORS =====
 template:
   - sensor:
-      # Personal Photo Gallery
+      # Personal photos
       - name: "Frame Art Personal Gallery"
         unique_id: frame_art_personal_gallery
         state: >
-          {% set list = state_attr('sensor.samsung_frame_art_list', 'content_list') or [] %}
-          {% set personal = list | selectattr('category_id', 'eq', 'MY-C0002') | list %}
-          {{ personal | length }}
+          {{ state_attr('sensor.samsung_frame_personal', 'file_urls') | default([], true) | count }}
         attributes:
           images: >
-            {% set urls = (state_attr('sensor.samsung_frame_personal', 'file_urls') or [])
-               + (state_attr('sensor.samsung_frame_store', 'file_urls') or [])
-               + (state_attr('sensor.samsung_frame_other', 'file_urls') or []) %}
             {% set ns = namespace(images=[]) %}
-            {% for item in state_attr('sensor.samsung_frame_art_list', 'content_list') or [] %}
-              {% if item.category_id == 'MY-C0002' %}
-                {% set url = urls | select('search', '/' ~ item.content_id ~ '\\.jpg\\?') | first | default('') %}
-                {% if url %}
-                {% set ns.images = ns.images + [{
-                  'path': url,
-                  'filename': item.content_id ~ '.jpg',
-                  'name': item.content_id,
-                  'content_id': item.content_id
-                }] %}
-                {% endif %}
-              {% endif %}
+            {% for url in state_attr('sensor.samsung_frame_personal', 'file_urls') | default([], true) %}
+              {% set name = url.split('?')[0].split('/')[-1] %}
+              {% set id = name.rsplit('.', 1)[0] %}
+              {% set ns.images = ns.images + [{
+                'path': url,
+                'filename': name,
+                'name': id,
+                'content_id': id
+              }] %}
             {% endfor %}
             {{ ns.images }}
 
-      # Art Store Gallery
+      # Art Store works
       - name: "Frame Art Store Gallery"
         unique_id: frame_art_store_gallery
         state: >
-          {% set list = state_attr('sensor.samsung_frame_art_list', 'content_list') or [] %}
-          {% set store = list | selectattr('content_id', 'match', '^SAM-') | list %}
-          {{ store | length }}
+          {{ state_attr('sensor.samsung_frame_store', 'file_urls') | default([], true) | count }}
         attributes:
           images: >
-            {% set urls = (state_attr('sensor.samsung_frame_personal', 'file_urls') or [])
-               + (state_attr('sensor.samsung_frame_store', 'file_urls') or [])
-               + (state_attr('sensor.samsung_frame_other', 'file_urls') or []) %}
             {% set ns = namespace(images=[]) %}
-            {% for item in state_attr('sensor.samsung_frame_art_list', 'content_list') or [] %}
-              {% if item.content_id.startswith('SAM-') %}
-                {% set url = urls | select('search', '/' ~ item.content_id ~ '\\.jpg\\?') | first | default('') %}
-                {% if url %}
-                {% set ns.images = ns.images + [{
-                  'path': url,
-                  'filename': item.content_id ~ '.jpg',
-                  'name': item.content_id,
-                  'content_id': item.content_id
-                }] %}
-                {% endif %}
-              {% endif %}
+            {% for url in state_attr('sensor.samsung_frame_store', 'file_urls') | default([], true) %}
+              {% set name = url.split('?')[0].split('/')[-1] %}
+              {% set id = name.rsplit('.', 1)[0] %}
+              {% set ns.images = ns.images + [{
+                'path': url,
+                'filename': name,
+                'name': id,
+                'content_id': id
+              }] %}
             {% endfor %}
             {{ ns.images }}
-      
-      # Favorites Gallery
+
+      # Favourites: the same folder. Download with favorites_only and
+      # cleanup_orphans, and it holds only your Art Store favourites.
       - name: "Frame Art Favorites Gallery"
         unique_id: frame_art_favorites_gallery
         state: >
-          {% set list = state_attr('sensor.samsung_frame_art_list', 'content_list') or [] %}
-          {% set favorites = list | selectattr('category_id', 'eq', 'MY-C0004') | list %}
-          {{ favorites | length }}
+          {{ state_attr('sensor.samsung_frame_store', 'file_urls') | default([], true) | count }}
         attributes:
           images: >
-            {% set urls = (state_attr('sensor.samsung_frame_personal', 'file_urls') or [])
-               + (state_attr('sensor.samsung_frame_store', 'file_urls') or [])
-               + (state_attr('sensor.samsung_frame_other', 'file_urls') or []) %}
             {% set ns = namespace(images=[]) %}
-            {% for item in state_attr('sensor.samsung_frame_art_list', 'content_list') or [] %}
-              {% if item.category_id == 'MY-C0004' %}
-                {% set subdir = 'personal' if item.content_id.startswith('MY_F') else ('store' if item.content_id.startswith('SAM-') else 'other') %}
-                {% set url = urls | select('search', '/' ~ item.content_id ~ '\\.jpg\\?') | first | default('') %}
-                {% if url %}
-                {% set ns.images = ns.images + [{
-                  'path': url,
-                  'filename': item.content_id ~ '.jpg',
-                  'name': item.content_id,
-                  'content_id': item.content_id,
-                  'subdirectory': subdir
-                }] %}
-                {% endif %}
-              {% endif %}
+            {% for url in state_attr('sensor.samsung_frame_store', 'file_urls') | default([], true) %}
+              {% set name = url.split('?')[0].split('/')[-1] %}
+              {% set id = name.rsplit('.', 1)[0] %}
+              {% set ns.images = ns.images + [{
+                'path': url,
+                'filename': name,
+                'name': id,
+                'content_id': id
+              }] %}
             {% endfor %}
             {{ ns.images }}
 

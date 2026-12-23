@@ -151,6 +151,8 @@ frame_art_night_mode:
 # ============================================
 # ARTWORK SELECTION
 # ============================================
+# A response is filed under the entity id of the TV: when you change
+# media_player.samsung_frame_tv, change it inside the templates too.
 
 # Random artwork from personal photos
 frame_art_random_image:
@@ -169,7 +171,7 @@ frame_art_random_image:
       data:
         entity_id: media_player.samsung_frame_tv
         content_id: >
-          {{ (artwork_list.artwork | random).content_id }}
+          {{ (artwork_list['media_player.samsung_frame_tv'].artwork | random).content_id }}
         show: true
 
 # Random artwork from favorites
@@ -187,7 +189,7 @@ frame_art_random_favorite:
       data:
         entity_id: media_player.samsung_frame_tv
         content_id: >
-          {{ (artwork_list.artwork | random).content_id }}
+          {{ (artwork_list['media_player.samsung_frame_tv'].artwork | random).content_id }}
         show: true
 
 # Random artwork from Art Store
@@ -204,8 +206,9 @@ frame_art_random_store:
       data:
         entity_id: media_player.samsung_frame_tv
         content_id: >
-          {% set store_items = artwork_list.artwork | selectattr('content_id', 'match', '^SAM-') | list %}
-          {{ (store_items | random).content_id if store_items else artwork_list.artwork[0].content_id }}
+          {% set artwork = artwork_list['media_player.samsung_frame_tv'].artwork %}
+          {% set store_items = artwork | selectattr('content_id', 'match', '^SAM-') | list %}
+          {{ (store_items | random).content_id if store_items else artwork[0].content_id }}
         show: true
 
 # ============================================

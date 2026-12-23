@@ -785,6 +785,10 @@ input_select:
 
 ## Automation Examples
 
+More complete recipes (presence, music, day and night brightness, slideshow,
+AI matte, two Frames) are in the
+[automations cookbook](Frame_Art_Automations.md#how-do-i).
+
 ### Sync Favorites Thumbnails
 
 ```yaml
@@ -803,7 +807,7 @@ actions:
       seconds: 2
   - action: homeassistant.update_entity
     target:
-      entity_id: sensor.store
+      entity_id: sensor.samsung_frame_store
 mode: single
 ```
 
@@ -831,6 +835,10 @@ mode: single
 ```
 
 ### Sync Matte from TV
+
+Only for a dashboard built on your own `input_select` helpers.
+`select.samsung_*_matte_type` and `select.samsung_*_matte_color` already follow
+the TV, and choosing an option there applies it: no helper, no automation.
 
 ```yaml
 alias: "Frame Art: Sync Matte from TV"
@@ -874,9 +882,12 @@ max: 5
 ```yaml
 alias: "Frame Art: Adaptive Brightness"
 triggers:
-  - trigger: numeric_state
-    entity_id: sun.sun
-    attribute: elevation
+  - trigger: time_pattern
+    minutes: "/15"
+conditions:
+  - condition: state
+    entity_id: switch.samsung_frame_frame_art_mode
+    state: "on"
 actions:
   - action: samsungtv_smart.art_set_brightness
     target:

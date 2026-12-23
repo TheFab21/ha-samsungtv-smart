@@ -312,7 +312,7 @@ After installation:
 1. 📖 Read [Frame Art Guide](../../Frame_Art.md)
 2. 🖼️ Read [Gallery Guide](../../Frame_Art_Gallery.md)
 3. 🎨 Customize to your preferences
-4. 🤖 Add your own automations
+4. 🤖 Pick more recipes in the [automations cookbook](../../Frame_Art_Automations.md#how-do-i)
 
 ---
 
@@ -324,4 +324,4 @@ After installation:
 
 ---
 
-**All examples are tested and working!** 🎨✨
+Something here does not work on your TV? [Open an issue](https://github.com/TheFab21/ha-samsungtv-smart/issues). 🎨

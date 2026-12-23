@@ -25,14 +25,248 @@ Every recipe uses placeholders you must replace:
 
 ---
 
+## How do I…?
+
+| I want to… | Recipe |
+|---|---|
+| show art when someone is home, and turn the Frame off when the house is empty | [Art Mode when someone is home](#art-mode-when-someone-is-home) |
+| show art while the amplifier plays music | [Art Mode while music plays](#art-mode-while-music-plays) |
+| dim the art in the evening, with no extra sensor | [Brightness by day and by night](#brightness-by-day-and-by-night) |
+| match the brightness to the room | [Ambient light sensor drives Art Mode brightness](#ambient-light-sensor-drives-art-mode-brightness) |
+| run a slideshow at any interval, from any source | [Slideshow with a selectable source](#slideshow-with-a-selectable-source) |
+| draw one artwork at random from a button, also from my own selection | [Random artwork from favourites and personal photos](#random-artwork-from-favourites-and-personal-photos) |
+| pick my own list of artworks by long-pressing them | [A curated selection](#a-curated-selection) |
+| let an AI choose the matte | [AI-chosen matte after every artwork change](#ai-chosen-matte-after-every-artwork-change) |
+| see new favourites and photos in the gallery | [Keep the gallery up to date](#keep-the-gallery-up-to-date) |
+| do all this with two Frames | [Two Frames](#two-frames) |
+| get a complete dashboard page | [lovelace-sections.yaml](examples/frame_art/lovelace-sections.yaml) |
+| upload my own collection, sorted in folders | [Art library](Frame_Art_Gallery.md#art-library-upload-your-own-collection) |
+
+---
+
 ## Table of Contents
 
+- [Art Mode when someone is home](#art-mode-when-someone-is-home)
+- [Art Mode while music plays](#art-mode-while-music-plays)
+- [Brightness by day and by night](#brightness-by-day-and-by-night)
 - [Ambient light sensor drives Art Mode brightness](#ambient-light-sensor-drives-art-mode-brightness)
 - [Slideshow with a selectable source](#slideshow-with-a-selectable-source)
 - [Random artwork from favourites and personal photos](#random-artwork-from-favourites-and-personal-photos)
 - [AI-chosen matte after every artwork change](#ai-chosen-matte-after-every-artwork-change)
 - [A curated selection](#a-curated-selection)
+- [Keep the gallery up to date](#keep-the-gallery-up-to-date)
+- [Two Frames](#two-frames)
 - [Platform pitfalls](#platform-pitfalls)
+
+---
+
+## Art Mode when someone is home
+
+Shows art during the hours you choose while somebody is home, and turns the
+Frame off when the house is empty.
+
+```yaml
+automation:
+  - alias: 'Frame Art: Art Mode when someone is home'
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: /20
+      - trigger: state
+        entity_id: [person.alice, person.bob]
+        to: home
+    conditions:
+      - condition: or
+        conditions:
+          - {condition: state, entity_id: person.alice, state: home}
+          - {condition: state, entity_id: person.bob, state: home}
+      # Both: with the "Report media player off in Art Mode" option on, the
+      # media player is also `off` while art is on screen.
+      - condition: state
+        entity_id: <media_player>
+        state: 'off'
+      - condition: state
+        entity_id: switch.<tv>_art_mode
+        state: 'off'
+      - condition: or
+        conditions:
+          - condition: time
+            after: '07:00:00'
+            before: '20:00:00'
+            weekday: [mon, tue, wed, thu, fri]
+          - condition: time
+            after: '10:00:00'
+            before: '20:00:00'
+            weekday: [sat, sun]
+    actions:
+      - variables:
+          artwork: >-
+            {{ state_attr('sensor.<tv>_frame_art', 'current_content_id')
+               | default('', true) }}
+      - choose:
+          # Show the last artwork again: this also turns the TV on and
+          # switches it to Art Mode.
+          - conditions:
+              - condition: template
+                value_template: "{{ artwork not in ['', 'unknown', 'unavailable'] }}"
+            sequence:
+              - action: samsungtv_smart.art_select_image
+                target:
+                  entity_id: <media_player>
+                data:
+                  content_id: '{{ artwork }}'
+                  show: true
+        # No artwork known yet, e.g. Home Assistant restarted with the TV off.
+        default:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.<tv>_art_mode
+
+  - alias: 'Frame Art: off when nobody is home'
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: [person.alice, person.bob]
+      - trigger: time_pattern
+        minutes: /20
+    conditions:
+      # `unknown` is not "away": right after a restart it must not turn
+      # the TV off.
+      - condition: template
+        value_template: >-
+          {{ states('person.alice') not in ['home', 'unknown', 'unavailable']
+             and states('person.bob') not in ['home', 'unknown', 'unavailable'] }}
+      # Only while art is on screen: never cuts a programme.
+      - condition: state
+        entity_id: switch.<tv>_art_mode
+        state: 'on'
+    actions:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.<tv>_power
+```
+
+- **Turning the TV off by hand does not last**: the next pass turns it back on.
+  To be able to say no, add a toggle helper and a condition on it.
+- Use `switch.<tv>_power` to turn the panel off. Turning
+  `switch.<tv>_art_mode` off goes back to the TV picture.
+- A lamp or a plug can keep the same hours: copy the automation, replace the
+  actions with `switch.turn_on`, and the two TV conditions with one on the plug.
+
+---
+
+## Art Mode while music plays
+
+When the amplifier plays music and nothing is on the TV, show art.
+
+```yaml
+automation:
+  - alias: 'Frame Art: Art Mode while music plays'
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: media_player.<amplifier>
+        attribute: media_title
+        for: '00:01:00'        # a track that stays, not a skipped one
+    conditions:
+      - condition: state
+        entity_id: media_player.<amplifier>
+        attribute: media_content_type
+        state: music
+      - condition: state
+        entity_id: switch.<tv>_art_mode
+        state: 'off'
+        for: '00:00:10'
+      # Leave a programme alone: remove this one to switch to art anyway.
+      - condition: state
+        entity_id: <media_player>
+        state: 'off'
+      # At most once every 5 minutes, whatever the playlist does.
+      - condition: template
+        value_template: >-
+          {% set last = this.attributes.last_triggered %}
+          {{ last is none or as_timestamp(now()) - as_timestamp(last) > 300 }}
+    actions:
+      - variables:
+          artwork: >-
+            {{ state_attr('sensor.<tv>_frame_art', 'current_content_id')
+               | default('', true) }}
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ artwork not in ['', 'unknown', 'unavailable'] }}"
+            sequence:
+              - action: samsungtv_smart.art_select_image
+                target:
+                  entity_id: <media_player>
+                data:
+                  content_id: '{{ artwork }}'
+                  show: true
+        default:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.<tv>_art_mode
+```
+
+`media_title` rather than the `playing` state: a web radio stays `playing` all
+day, while its title changes with each track. If your amplifier reports no
+title or content type, check its attributes in Developer tools → States and
+trigger on what it does publish.
+
+---
+
+## Brightness by day and by night
+
+Two levels, one for the day and one for the evening, with no light sensor.
+
+```yaml
+automation:
+  - alias: 'Frame Art: day and night brightness'
+    mode: single
+    triggers:
+      # Each time art comes on: some Frames start Art Mode at another
+      # brightness. The 10 seconds let the TV finish.
+      - trigger: state
+        entity_id: switch.<tv>_art_mode
+        from: 'off'
+        to: 'on'
+        for: '00:00:10'
+      - trigger: sun
+        event: sunrise
+        offset: '01:00:00'
+      - trigger: sun
+        event: sunset
+        offset: '-00:30:00'
+    conditions:
+      - condition: state
+        entity_id: switch.<tv>_art_mode
+        state: 'on'
+    actions:
+      - choose:
+          - conditions:
+              - condition: sun
+                after: sunrise
+                after_offset: '01:00:00'
+                before: sunset
+                before_offset: '-00:30:00'
+            sequence:
+              - action: number.set_value
+                target:
+                  entity_id: number.<tv>_art_mode_brightness
+                data:
+                  value: 20
+        default:
+          - action: number.set_value
+            target:
+              entity_id: number.<tv>_art_mode_brightness
+            data:
+              value: 10
+```
+
+Set `select.<tv>_brightness_sensor` to `off` first, or the TV's own sensor
+overwrites these values. Use multiples of 10: the TV has 10 real steps. Do not
+run this together with the lux recipe below, they would fight.
 
 ---
 
@@ -134,7 +368,11 @@ automation:
         entity_id: input_boolean.slideshow
         to: 'on'
       - trigger: state
-        entity_id: input_select.slideshow_source   # apply a source change at once
+        # Apply a change of source or interval at once, instead of after the
+        # current delay.
+        entity_id:
+          - input_select.slideshow_source
+          - input_select.slideshow_interval
     conditions:
       - condition: state
         entity_id: input_boolean.slideshow
@@ -190,6 +428,15 @@ automation:
                 # Only the first pick may wake the TV (8.14.1+); later ones
                 # are skipped unless Art Mode is already on screen.
                 wake: '{{ repeat.first }}'
+              response_variable: result
+            # Optional: write in the logbook what was shown, or skipped.
+            - action: logbook.log
+              data:
+                name: Frame Art slideshow
+                message: >-
+                  {% set r = result['<media_player>'] | default({}) %}
+                  {{ 'skipped, Art Mode is off' if r.skipped | default(false)
+                     else r.error | default(r.content_id | default('?')) }}
             - delay:
                 minutes: "{{ states('input_select.slideshow_interval') | int(60) }}"
 ```
@@ -214,8 +461,25 @@ Why it is built this way:
 - `mode: restart` is what makes a **Next** button work: calling
   `automation.trigger` with `skip_condition: true` restarts the sequence, which
   interrupts the `delay` and picks a new artwork immediately.
-- The source trigger needs the `conditions` block, otherwise changing the
-  source while the slideshow is off would wake the TV.
+- The source and interval triggers need the `conditions` block, otherwise
+  changing them while the slideshow is off would wake the TV.
+
+To **end the slideshow when art leaves the screen** instead of letting it wait
+for the next Art Mode, add:
+
+```yaml
+automation:
+  - alias: 'Frame Art: stop the slideshow with Art Mode'
+    triggers:
+      - trigger: state
+        entity_id: switch.<tv>_art_mode
+        from: 'on'
+        to: 'off'
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.slideshow
+```
 
 A **Next** button, for a dashboard:
 
@@ -238,6 +502,10 @@ tap_action:
 
 A dashboard button cannot evaluate Jinja — a `tap_action` only passes fixed
 values. The draw therefore has to live in a script.
+
+By default it draws from the favourites and the personal photos. Give it the
+slideshow's source dropdown and it draws from whatever is chosen there,
+[your own selection](#a-curated-selection) included.
 
 ```yaml
 script:
@@ -264,13 +532,38 @@ script:
         selector:
           entity:
             domain: sensor
+      source_select:
+        name: Source dropdown (optional)
+        description: Favourites, Personal, Both or Selection. Both without it.
+        required: false
+        selector:
+          entity:
+            domain: input_select
+      selection_sensor:
+        name: Selection sensor (only for the Selection source)
+        required: false
+        selector:
+          entity:
+            domain: sensor
     sequence:
       - variables:
           content_ids: >
-            {% set ns = namespace(ids=[]) %}
-            {% set files = (state_attr(store_sensor, 'file_list') | default([], true))
-                         + (state_attr(personal_sensor, 'file_list') | default([], true)) %}
-            {% for file in files %}
+            {% set chosen = states(source_select) if source_select | default('') else '' %}
+            {% set src = chosen if chosen in ['Favourites', 'Personal', 'Selection'] else 'Both' %}
+            {% set ns = namespace(ids=[], files=[]) %}
+            {% if src == 'Selection' and selection_sensor | default('') %}
+              {% set ns.ids = state_attr(selection_sensor, 'content_ids')
+                 | default([], true) | list %}
+            {% endif %}
+            {% if src in ['Favourites', 'Both'] %}
+              {% set ns.files = ns.files
+                 + (state_attr(store_sensor, 'file_list') | default([], true)) %}
+            {% endif %}
+            {% if src in ['Personal', 'Both'] %}
+              {% set ns.files = ns.files
+                 + (state_attr(personal_sensor, 'file_list') | default([], true)) %}
+            {% endif %}
+            {% for file in ns.files %}
               {% set filename = file.split('/')[-1] if '/' in file else file %}
               {% set content_id = filename.replace('.jpg', '').replace('.JPG', '').replace('.jpeg', '').replace('.JPEG', '').strip() %}
               {% if content_id.startswith('SAM-') or content_id.startswith('MY') %}
@@ -306,8 +599,14 @@ Call it from a tile. Note `data.variables`, not `data`:
         tv_entity: <media_player>
         store_sensor: sensor.<tv>_store
         personal_sensor: sensor.<tv>_personal
+        # Optional: follow the source chosen for the slideshow.
+        source_select: input_select.slideshow_source
+        selection_sensor: sensor.frame_selection_<tv>
   icon_tap_action: *random
 ```
+
+With an empty folder or selection the script stops at its condition, and the
+artwork on screen stays.
 
 ---
 
@@ -682,13 +981,79 @@ recursively, including inside `data.variables`.
 
 `Selection` then works as a slideshow source (see
 [Slideshow with a selectable source](#slideshow-with-a-selectable-source)),
-which reads `content_ids` directly.
+which reads `content_ids` directly, and for the
+[random artwork button](#random-artwork-from-favourites-and-personal-photos).
 
 An artwork deleted from the TV disappears from the selection gallery on its
 own: it no longer has a thumbnail, so the second sensor skips it. Its id stays
 in `content_ids` until you toggle it again. The slideshow would still try to
 pick it, and the TV ignores an unknown id. To clean the list up, fire
 `frame_art_selection_toggle` with that id.
+
+---
+
+## Keep the gallery up to date
+
+The integration fetches the thumbnail of the artwork on screen and of what it
+uploads itself. Photos sent from the Samsung app and favourites added on the TV
+need `art_get_thumbnails_batch`. Run it when art has been on for a while:
+
+```yaml
+automation:
+  - alias: 'Frame Art: refresh the gallery'
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: <media_player>
+        attribute: art_mode_status
+        to: 'on'
+        for: '00:05:00'
+    actions:
+      - action: samsungtv_smart.art_get_thumbnails_batch
+        target:
+          entity_id: <media_player>
+        data:
+          personal_only: true
+          cleanup_orphans: true     # also drops what was removed from the TV
+      - delay: '00:00:30'
+      - action: samsungtv_smart.art_get_thumbnails_batch
+        target:
+          entity_id: <media_player>
+        data:
+          favorites_only: true
+          cleanup_orphans: true
+      - delay: '00:00:02'
+      - action: homeassistant.update_entity
+        target:
+          entity_id:
+            - sensor.<tv>_personal
+            - sensor.<tv>_store
+```
+
+Existing files are skipped, so a pass with nothing new is short. A fixed time
+at night with a "TV is on" condition looks tidier but rarely runs, since the TV
+is usually off then. A Frame in standby may still answer (both of ours did, about
+three hours after being turned off), so dropping that condition can work too. If
+the TV does not answer, nothing is deleted.
+
+---
+
+## Two Frames
+
+| Once for all TVs | Once per TV |
+|---|---|
+| `script.frame_art_random_artwork`, `script.frame_art_auto_matte`, `script.frame_art_selection_toggle`: they receive the TV as a parameter | the automations: presence, music, brightness, slideshow, matte, gallery refresh |
+| the `button_card_templates` of the dashboard | the slideshow helpers, the two selection sensors, one dashboard view |
+
+- **An artwork id only exists on its own TV.** `MY_F0012` is another picture, or
+  nothing, on the second Frame. Never list the artworks of one TV and send the
+  result to the other: use the same `<tv>` everywhere in a copy.
+- For the second view, duplicate the first one and replace the entity prefix.
+  In the galleries, change `frame_tv_entity`, the `target` of each action and
+  `selection:` too: a missed one acts on the wrong TV.
+- The *Art library* page can be shared: with two Frames on, its card asks which
+  one to send to.
 
 ---
 
@@ -745,6 +1110,8 @@ Everything below cost a debugging round while building these recipes.
   `show: true` after a ~1 s settle, and only while art is displaying.
 - **The art services return `{"error": ...}` instead of raising.** Use
   `response_variable` if you want to know whether the TV accepted anything.
+- **A response is filed under the TV's entity id**, as for any entity action:
+  `result['media_player.my_frame'].artwork`, not `result.artwork`.
 - **An unsupported `matte_id` is a silent no-op.** The 10 types × 16 colours
   listed here are the integration's fallback catalogue; your model may accept
   fewer. Ask it with `art_get_matte_list`.
