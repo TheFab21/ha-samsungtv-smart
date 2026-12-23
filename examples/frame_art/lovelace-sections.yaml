@@ -147,6 +147,9 @@ views:
                   tv_entity: media_player.samsung_frame
                   store_sensor: sensor.samsung_frame_store
                   personal_sensor: sensor.samsung_frame_personal
+                  # Follow the slideshow's source, My selection included.
+                  source_select: input_select.slideshow_source
+                  selection_sensor: sensor.frame_selection_samsung_frame
             icon_tap_action: *random
             grid_options: {columns: full}
 

@@ -34,7 +34,7 @@ Every recipe uses placeholders you must replace:
 | dim the art in the evening, with no extra sensor | [Brightness by day and by night](#brightness-by-day-and-by-night) |
 | match the brightness to the room | [Ambient light sensor drives Art Mode brightness](#ambient-light-sensor-drives-art-mode-brightness) |
 | run a slideshow at any interval, from any source | [Slideshow with a selectable source](#slideshow-with-a-selectable-source) |
-| draw one artwork at random from a button | [Random artwork from favourites and personal photos](#random-artwork-from-favourites-and-personal-photos) |
+| draw one artwork at random from a button, also from my own selection | [Random artwork from favourites and personal photos](#random-artwork-from-favourites-and-personal-photos) |
 | pick my own list of artworks by long-pressing them | [A curated selection](#a-curated-selection) |
 | let an AI choose the matte | [AI-chosen matte after every artwork change](#ai-chosen-matte-after-every-artwork-change) |
 | see new favourites and photos in the gallery | [Keep the gallery up to date](#keep-the-gallery-up-to-date) |
@@ -503,6 +503,10 @@ tap_action:
 A dashboard button cannot evaluate Jinja — a `tap_action` only passes fixed
 values. The draw therefore has to live in a script.
 
+By default it draws from the favourites and the personal photos. Give it the
+slideshow's source dropdown and it draws from whatever is chosen there,
+[your own selection](#a-curated-selection) included.
+
 ```yaml
 script:
   frame_art_random_artwork:
@@ -528,13 +532,38 @@ script:
         selector:
           entity:
             domain: sensor
+      source_select:
+        name: Source dropdown (optional)
+        description: Favourites, Personal, Both or Selection. Both without it.
+        required: false
+        selector:
+          entity:
+            domain: input_select
+      selection_sensor:
+        name: Selection sensor (only for the Selection source)
+        required: false
+        selector:
+          entity:
+            domain: sensor
     sequence:
       - variables:
           content_ids: >
-            {% set ns = namespace(ids=[]) %}
-            {% set files = (state_attr(store_sensor, 'file_list') | default([], true))
-                         + (state_attr(personal_sensor, 'file_list') | default([], true)) %}
-            {% for file in files %}
+            {% set chosen = states(source_select) if source_select | default('') else '' %}
+            {% set src = chosen if chosen in ['Favourites', 'Personal', 'Selection'] else 'Both' %}
+            {% set ns = namespace(ids=[], files=[]) %}
+            {% if src == 'Selection' and selection_sensor | default('') %}
+              {% set ns.ids = state_attr(selection_sensor, 'content_ids')
+                 | default([], true) | list %}
+            {% endif %}
+            {% if src in ['Favourites', 'Both'] %}
+              {% set ns.files = ns.files
+                 + (state_attr(store_sensor, 'file_list') | default([], true)) %}
+            {% endif %}
+            {% if src in ['Personal', 'Both'] %}
+              {% set ns.files = ns.files
+                 + (state_attr(personal_sensor, 'file_list') | default([], true)) %}
+            {% endif %}
+            {% for file in ns.files %}
               {% set filename = file.split('/')[-1] if '/' in file else file %}
               {% set content_id = filename.replace('.jpg', '').replace('.JPG', '').replace('.jpeg', '').replace('.JPEG', '').strip() %}
               {% if content_id.startswith('SAM-') or content_id.startswith('MY') %}
@@ -570,8 +599,14 @@ Call it from a tile. Note `data.variables`, not `data`:
         tv_entity: <media_player>
         store_sensor: sensor.<tv>_store
         personal_sensor: sensor.<tv>_personal
+        # Optional: follow the source chosen for the slideshow.
+        source_select: input_select.slideshow_source
+        selection_sensor: sensor.frame_selection_<tv>
   icon_tap_action: *random
 ```
+
+With an empty folder or selection the script stops at its condition, and the
+artwork on screen stays.
 
 ---
 
@@ -946,7 +981,8 @@ recursively, including inside `data.variables`.
 
 `Selection` then works as a slideshow source (see
 [Slideshow with a selectable source](#slideshow-with-a-selectable-source)),
-which reads `content_ids` directly.
+which reads `content_ids` directly, and for the
+[random artwork button](#random-artwork-from-favourites-and-personal-photos).
 
 An artwork deleted from the TV disappears from the selection gallery on its
 own: it no longer has a thumbnail, so the second sensor skips it. Its id stays
