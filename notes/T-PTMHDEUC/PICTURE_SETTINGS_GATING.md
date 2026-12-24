@@ -15,7 +15,8 @@ instead of guessing.
 - **C** — a static constant table.
 - **H** — hypothesis.
 
-Everything below is **S2/C at best — none of it is T yet.** It comes from static
+Everything below is **S2/C at best** unless marked T. The first live results, on a
+2024 Frame, are in `../QE55LS03DAUXXN/IPCONTROL_LIVE.md`. The rest comes from static
 analysis of Tizen 10 firmware `T-PTMHDEUC-0100` (`avocd`, `libavoc.so`, the menu
 enable/visibility checkers). The proprietary binaries and their disassembly are
 **not** committed here. The per-model/per-state truth has to be confirmed with
@@ -97,9 +98,15 @@ accepted values must come from `scripts/picture_probe.py` on a real TV, per stat
 surfaces a contextual refusal as `SamsungIPControlModeLockedError`, does not
 latch).
 
-## Still needed before shipping any of these
+## Live results so far (T)
 
-- **T data** from `scripts/picture_probe.py` on the 2023 QE32LS03C (FHD) and 2024
-  QE55LS03D (UHD), in several states: HDMI SDR, HDMI HDR, different picture modes,
-  and AMP = Custom. That gives the real accepted values and confirms the gates.
-- Only settings that pass live go into the 10.0.0-beta.
+On a QE55LS03DAUXXN, seven runs (`../QE55LS03DAUXXN/IPCONTROL_LIVE.md`):
+
+- Colour space takes `Auto`, `Native` and `Custom` in SDR and HDR.
+- HDR tone mapping takes `Static` and `Active` with HDR content only.
+- Auto Motion Plus, Film Mode and Digital Clean View stayed refused in both picture
+  modes tried, in SDR and HDR. Which state causes it is still open: check whether the
+  TV treats the input as a PC, and try another input.
+
+Still missing: the 2023 QE32LS03C (FHD), another input than HDMI 3, and Auto Motion
+Plus on Custom.

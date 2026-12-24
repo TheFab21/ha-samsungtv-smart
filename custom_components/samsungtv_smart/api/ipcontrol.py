@@ -334,6 +334,7 @@ PICTURE_WRITE_METHODS = frozenset(
         "backlightControl",
         "brightnessControl",
         "colorControl",
+        "colorSpaceControl",
         "colorToneControl",
         "contrastControl",
         "sharpnessControl",

@@ -456,6 +456,14 @@
           "static": "Statikus"
         }
       },
+      "ip_color_space": {
+        "name": "Színtér (IP Control)",
+        "state": {
+          "auto": "Automatikus",
+          "native": "Natív",
+          "custom": "Egyéni"
+        }
+      },
       "ip_sound_mode": {
         "name": "Hangmód (IP Control)",
         "state": {

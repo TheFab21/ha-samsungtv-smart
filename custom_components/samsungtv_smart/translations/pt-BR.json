@@ -456,6 +456,14 @@
           "static": "Estático"
         }
       },
+      "ip_color_space": {
+        "name": "Espaço de cor (IP Control)",
+        "state": {
+          "auto": "Automático",
+          "native": "Nativo",
+          "custom": "Personalizado"
+        }
+      },
       "ip_sound_mode": {
         "name": "Modo de som (IP Control)",
         "state": {

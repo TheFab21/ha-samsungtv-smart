@@ -17,7 +17,15 @@ Donne une etiquette a chaque run, ex. "hdmi sdr standard".
 
 Le jeton reste dans un fichier local prive ; il n'est jamais affiche.
 """
-import http.client, json, os, pathlib, re, ssl, sys, time
+
+import http.client
+import json
+import os
+import pathlib
+import re
+import ssl
+import sys
+import time
 
 # Lecture seule (on releve juste la valeur, on n'ecrit pas) :
 READ_ONLY = [
@@ -45,14 +53,22 @@ PAUSE = 1.0
 
 class Tv:
     def __init__(self, host, port):
-        self.host, self.port, self.token, self.legacy, self.n = host, port, None, False, 0
+        self.host, self.port, self.token, self.legacy, self.n = (
+            host,
+            port,
+            None,
+            False,
+            0,
+        )
 
     def _post(self, body, timeout):
         ctx = ssl.create_default_context()
         ctx.check_hostname, ctx.verify_mode = False, ssl.CERT_NONE
         if self.legacy:
             ctx.set_ciphers("DEFAULT:@SECLEVEL=0")
-        c = http.client.HTTPSConnection(self.host, self.port, timeout=timeout, context=ctx)
+        c = http.client.HTTPSConnection(
+            self.host, self.port, timeout=timeout, context=ctx
+        )
         try:
             c.putrequest("POST", "/", skip_accept_encoding=True)
             c.putheader("Accept", "application/json")
@@ -82,9 +98,13 @@ class Tv:
                 last = type(ex).__name__
                 time.sleep(1.5)
             else:
-                err = d.get("error") or (d if "code" in d and "result" not in d else None)
+                err = d.get("error") or (
+                    d if "code" in d and "result" not in d else None
+                )
                 if err:
-                    return None, str(err.get("code", err) if isinstance(err, dict) else err)
+                    return None, str(
+                        err.get("code", err) if isinstance(err, dict) else err
+                    )
                 r = d.get("result")
                 return (r if isinstance(r, dict) else {"value": r}), None
         return None, f"reseau:{last}"
@@ -106,10 +126,14 @@ def main():
     if store.exists():
         tv.token = store.read_text().strip()
     else:
-        input("Accepte la demande qui va s'afficher sur la TV. Entree pour commencer...")
+        input(
+            "Accepte la demande qui va s'afficher sur la TV. Entree pour commencer..."
+        )
         r, e = tv.call("createAccessToken", timeout=60)
         if e or not r.get("AccessToken"):
-            sys.exit(f"Appairage refuse ou sans reponse ({e}). TV hors Art Mode ? IP Remote actif ?")
+            sys.exit(
+                f"Appairage refuse ou sans reponse ({e}). TV hors Art Mode ? IP Remote actif ?"
+            )
         fd = os.open(store, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(fd, "w") as f:
             f.write(r["AccessToken"])
@@ -119,7 +143,9 @@ def main():
     if e and e.startswith("reseau"):
         sys.exit(f"TV injoignable ({e}).")
     if r and "artModeOn" in r.values():
-        sys.exit("La TV est en Art Mode : mets-la sur une source HDMI ou TV, puis relance.")
+        sys.exit(
+            "La TV est en Art Mode : mets-la sur une source HDMI ou TV, puis relance."
+        )
 
     # --- etat courant, releve automatiquement ---
     st, e = tv.call("getTVStates")
@@ -129,14 +155,14 @@ def main():
     hdr = "HDR" in str(pm)
     gm = (tv.call("gameModeControl")[0] or {}).get("gameMode", "?")
     amp = (tv.call("autoMotionPlusControl")[0] or {}).get("autoMotionPlus", "?")
-    out(f"# ====== ETAT ======")
+    out("# ====== ETAT ======")
     out(f"# etiquette      : {label or '(aucune)'}")
     out(f"# source         : {st.get('inputSource')}")
     out(f"# mode image     : {pm}   (HDR detecte: {'oui' if hdr else 'non'})")
     out(f"# taille image   : {st.get('pictureSize')}")
     out(f"# mode jeu       : {gm}")
     out(f"# auto motion +  : {amp}")
-    out(f"# ==================")
+    out("# ==================")
 
     out("## LECTURE SEULE")
     for method, field in READ_ONLY:
@@ -169,7 +195,9 @@ def main():
                 r, e = tv.call(method, {field: v})
                 time.sleep(PAUSE)
                 got, e2 = tv.call(method)
-                out(f"{'':28}   {v!r:10} ecrit -> {e or 'OK'} ; relu {(got or {}).get(field, e2)!r}")
+                out(
+                    f"{'':28}   {v!r:10} ecrit -> {e or 'OK'} ; relu {(got or {}).get(field, e2)!r}"
+                )
         finally:
             for _ in range(3):
                 tv.call(method, {field: start})
@@ -184,7 +212,9 @@ def main():
     if not_restored:
         out("# A REMETTRE A LA MAIN dans le menu Image : " + ", ".join(not_restored))
 
-    tag = re.sub(r"[^A-Za-z0-9]+", "_", (host.split(".")[-1] + "_" + (label or "run"))).strip("_")
+    tag = re.sub(
+        r"[^A-Za-z0-9]+", "_", (host.split(".")[-1] + "_" + (label or "run"))
+    ).strip("_")
     name = f"picture_probe_{tag}.txt"
     pathlib.Path(name).write_text("\n".join(log) + "\n", encoding="utf-8")
     print(f"\nTermine. Envoie-moi {name}")

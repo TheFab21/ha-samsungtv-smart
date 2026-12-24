@@ -545,6 +545,14 @@
           "static": "Статично"
         }
       },
+      "ip_color_space": {
+        "name": "Цветово пространство (IP Control)",
+        "state": {
+          "auto": "Авто",
+          "native": "Нативно",
+          "custom": "Потребителски"
+        }
+      },
       "ip_sound_mode": {
         "name": "Режим на звука (IP Control)",
         "state": {

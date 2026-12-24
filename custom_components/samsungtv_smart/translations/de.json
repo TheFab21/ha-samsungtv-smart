@@ -135,6 +135,14 @@
           "static": "Statisch"
         }
       },
+      "ip_color_space": {
+        "name": "Farbraum (IP Control)",
+        "state": {
+          "auto": "Automatisch",
+          "native": "Nativ",
+          "custom": "Benutzerdefiniert"
+        }
+      },
       "ip_sound_mode": {
         "name": "Tonmodus (IP Control)",
         "state": {

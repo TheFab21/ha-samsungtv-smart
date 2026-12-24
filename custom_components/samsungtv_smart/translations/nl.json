@@ -135,6 +135,14 @@
           "static": "Statisch"
         }
       },
+      "ip_color_space": {
+        "name": "Kleurruimte (IP Control)",
+        "state": {
+          "auto": "Automatisch",
+          "native": "Native",
+          "custom": "Aangepast"
+        }
+      },
       "ip_sound_mode": {
         "name": "Geluidsmodus (IP Control)",
         "state": {

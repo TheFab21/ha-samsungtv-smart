@@ -4,7 +4,8 @@ Every setting below was accepted, read and written, in normal viewing on a
 QN55LS03FAFXZA (2025 Frame, firmware T-PTMFAKUC-0090-1296.8) - see
 notes/QN55LS03FAFXZA/IPCONTROL_DECOMPILED.md, "Expert Picture Methods" - or on a
 TQ65S95HFTXXC (2026 S95H, Tizen 10) - see notes/TQ65S95HFTXXC/IPCONTROL_LIVE.md -
-or on a QE65S99HATXXU (2026 S99H) - see notes/QE65S99HATXXU/IPCONTROL_LIVE.md.
+or on a QE65S99HATXXU (2026 S99H) - see notes/QE65S99HATXXU/IPCONTROL_LIVE.md -
+or on a QE55LS03DAUXXN (2024 Frame) - see notes/QE55LS03DAUXXN/IPCONTROL_LIVE.md.
 Values a TV rejected are not offered. Like the other IP Control picture
 entities they answer only in normal viewing (not in Art Mode or while off), so
 they poll only then and are unavailable otherwise.
@@ -62,6 +63,9 @@ class IPSetting:
     icon: str
     # select: option key (translated, lowercase) -> the TV's value
     options: dict[str, str] | None = None
+    # select: other spellings the TV reports -> option key. Read only: the
+    # values in ``options`` are the ones written.
+    read_aliases: dict[str, str] | None = None
     # number
     min_value: int | None = None
     max_value: int | None = None
@@ -112,14 +116,25 @@ IP_SELECTS = (
         options={"off": "Off", "low": "Low", "high": "High"},
     ),
     # The menu's two values, accepted on the S99H with HDR content playing.
-    # Off / On / Dynamic are refused. The 2025 Frame's getter reports "0",
-    # which matches no option, so the select stays unknown there.
+    # Off / On / Dynamic are refused. Frames report the menu index instead of
+    # the word: on the 2024 one, writing Static reads back "0" and Active "1".
+    # The setter is refused with -32002 in SDR, where the getter still answers.
     IPSetting(
         "ip_hdr_tone_mapping",
         "HDRToneMappingControl",
         "HDRToneMapping",
         "mdi:chart-bell-curve-cumulative",
         options={"active": "Active", "static": "Static"},
+        read_aliases={"0": "static", "1": "active"},
+    ),
+    # Accepted and read back as words in SDR and HDR on the 2024 Frame, and
+    # accepted on the 2025 one. The menu's fourth value, "Normal", is refused.
+    IPSetting(
+        "ip_color_space",
+        "colorSpaceControl",
+        "colorSpace",
+        "mdi:palette-outline",
+        options={"auto": "Auto", "native": "Native", "custom": "Custom"},
     ),
     # Read by the sound mode sensor through getTVStates, written here (#523).
     # Standard and Amplify are on nearly every TV. The 2025 Frame also took
