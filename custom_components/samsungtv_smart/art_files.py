@@ -53,6 +53,15 @@ def art_dir(hass: HomeAssistant, entry_id: str, *parts: str) -> str:
     return os.path.join(art_root(hass), entry_id, *parts)
 
 
+def art_subdir(content_id: str) -> str:
+    """The subfolder that holds an artwork's thumbnail."""
+    if content_id.startswith("MY_F"):
+        return "personal"
+    if content_id.startswith("SAM-"):
+        return "store"
+    return "other"
+
+
 def art_token(hass: HomeAssistant, entry_id: str) -> str:
     """This run's access token for a TV's Frame Art files."""
     tokens: dict[str, str] = hass.data.setdefault(_TOKENS, {})

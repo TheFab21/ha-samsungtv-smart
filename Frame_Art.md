@@ -567,6 +567,7 @@ Download thumbnail for a specific artwork.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `content_id` | string | Yes | Artwork ID |
+| `force_download` | boolean | No | Download again even if the file exists (default: false) |
 
 ```yaml
 service: samsungtv_smart.art_get_thumbnail

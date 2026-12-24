@@ -672,7 +672,10 @@ async def async_setup_entry(
     )
     platform.async_register_entity_service(
         SERVICE_ART_GET_THUMBNAIL,
-        {vol.Required(ATTR_CONTENT_ID): cv.string},
+        {
+            vol.Required(ATTR_CONTENT_ID): cv.string,
+            vol.Optional("force_download", default=False): cv.boolean,
+        },
         "async_art_get_thumbnail",
         supports_response=SupportsResponse.OPTIONAL,
     )

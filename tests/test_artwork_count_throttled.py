@@ -148,6 +148,9 @@ class _Coordinator(_Holder):
         self._last_content_id = None
         self._store_retry_content_id = None
         self._store_retry_at = None
+        self._current_thumbnail_content_id = None
+        self._placeholder_content_id = None
+        self._thumbnail_fetching = set()
         self._artwork_count = None
         self._artwork_count_at = None
         self._art_device_info = None
@@ -187,6 +190,42 @@ class _Coordinator(_Holder):
     def poll(self):
         self.data = asyncio.run(self._async_update_data())
         return self.data
+
+
+class ThumbnailFetchTest(unittest.TestCase):
+    """What a poll starts when the artwork on screen has no thumbnail yet."""
+
+    def setUp(self):
+        self.c = _Coordinator()
+        self.c._has_thumbnail_for = lambda _content_id: False
+        self.c._follow_with_saved_thumbnail = lambda _content_id: None
+        self.started = []
+
+        def _start(coro, name):
+            coro.close()
+            self.started.append(name)
+
+        self.c.async_create_background_task = _start
+
+    def test_a_poll_starts_one_fetch(self):
+        self.c.poll()
+        self.assertEqual(self.started, ["frame_art_thumbnail_MY_F0006"])
+
+    def test_a_running_fetch_is_left_alone(self):
+        self.c._thumbnail_fetching.add("MY_F0006")
+        self.c.poll()
+        self.assertEqual(self.started, [])
+
+    def test_the_auto_fetch_switch_is_honoured(self):
+        self.c._thumbnail_fetch_enabled = False
+        self.c.poll()
+        self.assertEqual(self.started, [])
+
+    def test_another_artworks_picture_is_not_published(self):
+        self.c._current_thumbnail_content_id = "MY_F0001"
+        self.assertIsNone(self.c.poll()["current_thumbnail_url"])
+        self.c._current_thumbnail_content_id = "MY_F0006"
+        self.assertIn("current.jpg", self.c.poll()["current_thumbnail_url"])
 
 
 class ThrottleTest(unittest.TestCase):
