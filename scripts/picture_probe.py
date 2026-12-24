@@ -48,6 +48,13 @@ WRITE = [
     ("colorSpaceControl", "colorSpace", ["Auto", "Normal", "Native", "Custom"]),
     ("HDRToneMappingControl", "HDRToneMapping", ["Static", "Active"]),
 ]
+# Dependent d'Auto Motion Plus = Personnalise : testes a part, dans cet etat.
+CUSTOM_MOTION = [
+    ("digitalCleanViewControl", "digitalCleanView", ["Off", "Standard", "High"]),
+    ("AMP.blurReductionControl", "AMP.blurReduction", [3, 10]),
+    ("AMP.judderReductionControl", "AMP.judderReduction", [3, 10]),
+    ("AMP.LEDClearMotionControl", "AMP.LEDClearMotion", ["Off", "On"]),
+]
 PAUSE = 1.0
 
 
@@ -174,41 +181,64 @@ def main():
 
     out("## LECTURE + ECRITURE (chaque valeur de depart est remise)")
     not_restored = []
-    for method, field, values in WRITE:
-        r, e = tv.call(method)
+
+    def essaie(tests):
+        for method, field, values in tests:
+            r, e = tv.call(method)
+            if e:
+                out(f"{method:28} lecture REFUSEE {e}")
+                continue
+            start = r.get(field)
+            out(f"{method:28} lecture = {start!r}")
+            if start is None:
+                continue
+            _, e = tv.call(method, {field: start})
+            out(f"{'':28}   reecrit valeur actuelle {start!r} -> {e or 'OK'}")
+            if e:
+                continue
+            time.sleep(PAUSE)
+            try:
+                for v in values:
+                    if v == start:
+                        continue
+                    r, e = tv.call(method, {field: v})
+                    time.sleep(PAUSE)
+                    got, e2 = tv.call(method)
+                    out(
+                        f"{'':28}   {v!r:10} ecrit -> {e or 'OK'} ; relu {(got or {}).get(field, e2)!r}"
+                    )
+            finally:
+                for _ in range(3):
+                    tv.call(method, {field: start})
+                    time.sleep(PAUSE)
+                    got, _e = tv.call(method)
+                    if got and got.get(field) == start:
+                        out(f"{'':28}   remis a {start!r}")
+                        break
+                else:
+                    out(f"{'':28}   !!! PAS REMIS : valeur de depart {start!r}")
+                    not_restored.append(f"{field} = {start}")
+
+    essaie(WRITE)
+    if amp in ("Off", "Auto", "Custom"):
+        out("## AVEC AUTO MOTION PLUS SUR PERSONNALISE (remis ensuite)")
+        _, e = tv.call("autoMotionPlusControl", {"autoMotionPlus": "Custom"})
         if e:
-            out(f"{method:28} lecture REFUSEE {e}")
-            continue
-        start = r.get(field)
-        out(f"{method:28} lecture = {start!r}")
-        if start is None:
-            continue
-        _, e = tv.call(method, {field: start})
-        out(f"{'':28}   reecrit valeur actuelle {start!r} -> {e or 'OK'}")
-        if e:
-            continue
-        time.sleep(PAUSE)
-        try:
-            for v in values:
-                if v == start:
-                    continue
-                r, e = tv.call(method, {field: v})
-                time.sleep(PAUSE)
-                got, e2 = tv.call(method)
-                out(
-                    f"{'':28}   {v!r:10} ecrit -> {e or 'OK'} ; relu {(got or {}).get(field, e2)!r}"
-                )
-        finally:
-            for _ in range(3):
-                tv.call(method, {field: start})
-                time.sleep(PAUSE)
-                got, _e = tv.call(method)
-                if got and got.get(field) == start:
-                    out(f"{'':28}   remis a {start!r}")
-                    break
-            else:
-                out(f"{'':28}   !!! PAS REMIS : valeur de depart {start!r}")
-                not_restored.append(f"{field} = {start}")
+            out(f"Personnalise REFUSE {e} : changement rapide de media actif ?")
+        else:
+            time.sleep(PAUSE)
+            try:
+                essaie(CUSTOM_MOTION)
+            finally:
+                for _ in range(3):
+                    tv.call("autoMotionPlusControl", {"autoMotionPlus": amp})
+                    time.sleep(PAUSE)
+                    got, _e = tv.call("autoMotionPlusControl")
+                    if got and got.get("autoMotionPlus") == amp:
+                        out(f"Auto Motion Plus remis a {amp!r}")
+                        break
+                else:
+                    not_restored.append(f"autoMotionPlus = {amp}")
     if not_restored:
         out("# A REMETTRE A LA MAIN dans le menu Image : " + ", ".join(not_restored))
 

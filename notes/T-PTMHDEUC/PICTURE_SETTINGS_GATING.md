@@ -100,20 +100,22 @@ latch).
 
 ## Live results so far (T)
 
-On a QE55LS03DAUXXN, seven runs (`../QE55LS03DAUXXN/IPCONTROL_LIVE.md`):
+On a QE55LS03DAUXXN, nine runs (`../QE55LS03DAUXXN/IPCONTROL_LIVE.md`):
 
 - Colour space takes `Auto`, `Native` and `Custom` in SDR and HDR.
 - HDR tone mapping takes `Static` and `Active` with HDR content only.
-- Auto Motion Plus, Film Mode and Digital Clean View stayed refused in both picture
-  modes tried, in SDR and HDR. The TV gives **Quick Media Switching** (QMS) as the
-  reason.
+- Auto Motion Plus takes `Off`, `Auto` and `Custom` only once **Quick Media Switching**
+  (QMS) is off for the input. With it on, `Auto` and `Custom` are refused.
+- Film Mode and Digital Clean View stayed refused with QMS on and off, in SDR and HDR,
+  with Auto Motion Plus on `Off` or `Auto`.
 
-QMS in the firmware (S2): `get_disable_text()` in `libpicture-provider.so`, which
-supplies the message shown for a greyed picture setting, tests the QMS state and
-returns "This feature isn't available when using Quick Media Switching". The menu key
-is `menu/system/quick-media-switching` (0 off, 1 on) and `avocd` keeps it per input.
-No IP Control method for it was found, so the integration can neither read nor change
-it: a refusal can only be reported.
+QMS in the firmware (S2): `get_disable_text()` in `libpicture-provider.so` supplies the
+message shown for a greyed picture setting and returns "This feature isn't available
+when using Quick Media Switching" when QMS is on. That text is not specific to the
+setting, so it does not prove the cause. The menu key is
+`menu/system/quick-media-switching` (0 off, 1 on) and `avocd` keeps it per input. No IP
+Control method for it was found, so the integration can neither read nor change it.
 
-Still missing: the same runs with QMS off, the 2023 QE32LS03C (FHD), and another input
-than HDMI 3.
+Still missing: Digital Clean View, blur and judder with Auto Motion Plus on `Custom`;
+Film Mode with another signal (its check compares the signal timing with a fixed list);
+the 2023 QE32LS03C (FHD).
