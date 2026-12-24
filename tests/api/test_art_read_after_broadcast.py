@@ -98,3 +98,23 @@ async def test_a_newer_broadcast_still_wins_over_an_older_one(art_client):
     assert art_client.art_mode is False
     await _read_event(art_client, "on")
     assert art_client.art_mode is False
+
+
+async def test_a_refused_read_is_not_an_off_reading(art_client):
+    # The request id can match even though the TV replied TEMPORARILY_UNAVAILABLE.
+    await _read_event(art_client, "on")
+    art_client._send_art_request = AsyncMock(
+        return_value={"event": "error", "error_code": -10}
+    )
+    assert await art_client.get_artmode() is None
+    assert art_client.art_mode is True
+
+
+async def test_a_late_status_only_read_still_updates_the_cache(art_client):
+    # After the caller times out only the receive loop sees the API 5.x reply.
+    import art
+
+    await art_client._process_event(
+        *_d2d(art, {"event": "get_artmode_status", "status": "on"})
+    )
+    assert art_client.art_mode is True

@@ -1234,10 +1234,10 @@ class SamsungTVAsyncArt:
         # authoritative art_mode_changed broadcast by up to ~13 s, so it
         # overwrote a correct "on" with False and — with no IP Control or
         # SmartThings to re-read — the switch and sensor stuck at off (#264). The
-        # get_artmode_status status report (which does carry 'value') still
-        # matches here; the write's reply is still resolved by request_id below.
+        # get_artmode_status report may use 'status' on API 5.x. Read it just
+        # like get_artmode(), even when the answer arrives after its timeout.
         if "artmode_status" in sub_event and sub_event != "set_artmode_status":
-            self._apply_artmode_read(data.get("value"), log=True)
+            self._apply_artmode_read(data.get("value", data.get("status")), log=True)
         elif sub_event == "art_mode_changed":
             # The broadcast carries 'status'. A 2019 Frame (0.97) answers our
             # set_artmode_status with an art_mode_changed carrying the new
@@ -2436,7 +2436,8 @@ class SamsungTVAsyncArt:
     async def get_artmode(self) -> str | None:
         """Get current art mode status."""
         data = await self._send_art_request({"request": "get_artmode_status"})
-        if data is not None:
+        # A matched error is not evidence that the panel left Art Mode.
+        if data is not None and data.get("event") != "error":
             value = data.get("value", data.get("status", "off"))
             # The receive loop already applied (and logged) this reply.
             state = self._apply_artmode_read(value, log=False)
