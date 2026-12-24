@@ -88,6 +88,16 @@ class ErrorCodeClassificationTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ipcontrol.SamsungIPControlModeLockedError):
             await self._client(-32002, "Failed").async_get_volume()
 
+    async def test_a_refused_read_and_write_raise_the_same_class_with_the_code(self):
+        # The state coordinator tolerates this class for reads, and the setting
+        # entities quote the code to the user for writes.
+        for params in (None, {"colorSpace": "Auto"}):
+            with self.assertRaises(ipcontrol.SamsungIPControlModeLockedError) as ctx:
+                await self._client(-32002, "Failed")._async_request(
+                    "colorSpaceControl" if params else "getTVStates", params
+                )
+            self.assertEqual(ctx.exception.code, -32002)
+
     async def test_not_supported_model_32001_is_unsupported(self):
         with self.assertRaises(ipcontrol.SamsungIPControlUnsupportedError):
             await self._client(-32001, "Not supported model").async_get_volume()

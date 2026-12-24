@@ -93,6 +93,9 @@ SETTING_APPLIED = "applied"
 SETTING_REFUSED = "refused"
 SETTING_UNREPORTED = "unreported"
 
+# Seconds between a change made outside this channel and reading the list again.
+SETTINGS_REFRESH_DELAY = 1.5
+
 
 @dataclass(frozen=True)
 class PictureModeLayer:
@@ -571,6 +574,7 @@ class SamsungMobileBFF:
         self._layer_listeners: list[Callable[[SettingLayer], None]] = []
         self._task: asyncio.Task | None = None
         self._background_tasks: set[asyncio.Task] = set()
+        self._settings_refresh: asyncio.TimerHandle | None = None
         self._ws: aiohttp.ClientWebSocketResponse | None = None
         self._seq = 0
         self._pending: dict[str, asyncio.Future] = {}
@@ -621,6 +625,9 @@ class SamsungMobileBFF:
 
     async def stop(self) -> None:
         task, self._task = self._task, None
+        if self._settings_refresh is not None:
+            self._settings_refresh.cancel()
+            self._settings_refresh = None
         if self._ws is not None and not self._ws.closed:
             await self._ws.close()
         if task is not None:
@@ -935,6 +942,29 @@ class SamsungMobileBFF:
             index,
         )
         return SETTING_UNREPORTED
+
+    def schedule_settings_refresh(self, delay: float = SETTINGS_REFRESH_DELAY) -> None:
+        """Read every quick setting again shortly, once for a burst of calls.
+
+        The TV pushes a change made with the remote or on this channel, but was
+        seen to stay silent for one made over IP Control (Frame 2024).
+        """
+        if self._settings_refresh is not None:
+            self._settings_refresh.cancel()
+        self._settings_refresh = asyncio.get_running_loop().call_later(
+            delay, self._start_settings_refresh
+        )
+
+    def _start_settings_refresh(self) -> None:
+        self._settings_refresh = None
+        if not self.connected:
+            return
+        # _handle applies the answer; the task is kept referenced meanwhile.
+        task = asyncio.get_running_loop().create_task(
+            self._request("get.settings.data")
+        )
+        self._background_tasks.add(task)
+        task.add_done_callback(self._background_tasks.discard)
 
     async def async_launch_source(self, source_id: str) -> bool:
         """Switch to an input; True when the TV accepted it."""

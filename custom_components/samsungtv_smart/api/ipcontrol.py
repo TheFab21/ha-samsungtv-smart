@@ -1253,16 +1253,19 @@ class SamsungIPControl:
                 # family for unrelated reasons, so the picture-mode advice must
                 # not be attached to them.
                 if method in PICTURE_WRITE_METHODS:
-                    raise SamsungIPControlModeLockedError(
-                        f"{method} returned error {code}: {message} — the "
-                        "current picture mode likely blocks this control (e.g. "
-                        "Dynamic/HDR-dynamic); switch to Standard/Movie/"
-                        "Filmmaker and retry"
+                    locked = SamsungIPControlModeLockedError(
+                        f"{method} returned error {code}: {message} — the TV "
+                        "refused it in its current state: the picture mode "
+                        "(e.g. Dynamic/HDR-dynamic), the input, the content or "
+                        "another setting can block it"
                     )
-                raise SamsungIPControlModeLockedError(
-                    f"{method} returned error {code}: {message} — the TV "
-                    "refused it in its current state; usually transient"
-                )
+                else:
+                    locked = SamsungIPControlModeLockedError(
+                        f"{method} returned error {code}: {message} — the TV "
+                        "refused it in its current state; usually transient"
+                    )
+                locked.code = code
+                raise locked
             if code == ERROR_METHOD_NOT_FOUND:
                 unsupported = SamsungIPControlUnsupportedError(
                     f"TV returned error {code}: {message} — this method is not "

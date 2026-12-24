@@ -91,6 +91,9 @@
       "qs_color_space": {
         "name": "Kleurruimte"
       },
+      "qs_picture_size": {
+        "name": "Beeldformaat"
+      },
       "qs_digital_audio_format": {
         "name": "Digitaal audio-uitvoerformaat"
       },

@@ -412,6 +412,9 @@
       "qs_color_space": {
         "name": "Espaço de cor"
       },
+      "qs_picture_size": {
+        "name": "Tamanho da imagem"
+      },
       "qs_digital_audio_format": {
         "name": "Formato de saída de áudio digital"
       },

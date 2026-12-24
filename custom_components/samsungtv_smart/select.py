@@ -389,6 +389,8 @@ async def async_setup_entry(
         key = quick_layers.get(layer.layer_id)
         if key is None or layer.layer_id in added_layers:
             return
+        if not quick_setting_is_choice(layer):
+            return
         added_layers.add(layer.layer_id)
         async_add_entities(
             [
@@ -3005,7 +3007,7 @@ class SamsungTVPictureModeSelect(SelectEntity):
 # Left out: picture mode (its own select), audio language (options all read
 # "Undefined (Unknown)" and change per programme), and the one-element entries
 # that only open a menu (all settings, network, Bluetooth, Multi View,
-# subtitles, picture size, sound output, brightness).
+# subtitles, sound output, brightness).
 QUICK_SETTING_LAYERS = {
     "s/setting.layer.soundmode": "qs_sound_mode",
     "s/setting.layer.aitech": "qs_ai_mode",
@@ -3017,7 +3019,17 @@ QUICK_SETTING_LAYERS = {
     "s/setting.layer.colortone": "qs_color_tone",
     "s/setting.layer.colorspace": "qs_color_space",
     "s/setting.layer.audioformat": "qs_digital_audio_format",
+    "s/setting.layer.picturesize": "qs_picture_size",
 }
+
+# Layers that are a choice on some inputs and a plain menu link, with a single
+# element, on others: offered only while there is something to choose.
+MENU_WHEN_SINGLE = frozenset({"s/setting.layer.picturesize"})
+
+
+def quick_setting_is_choice(layer: SettingLayer) -> bool:
+    """False for a layer that only opens a menu at the moment."""
+    return layer.layer_id not in MENU_WHEN_SINGLE or len(layer.elements) > 1
 
 
 def quick_setting_options(layer: SettingLayer) -> list[str]:
@@ -3079,6 +3091,7 @@ class SamsungTVQuickSettingSelect(SelectEntity):
         return (
             self._mobilebff.connected
             and layer is not None
+            and quick_setting_is_choice(layer)
             and not all(element.dim for element in layer.elements)
         )
 

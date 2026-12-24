@@ -37,7 +37,9 @@ class ExceptionContractTest(unittest.TestCase):
         # Both the picture-write branch and the fallback raise the same class;
         # only the message differs. If that ever changes, the coordinator's
         # tolerance silently stops applying to reads.
-        self.assertEqual(block.count("raise SamsungIPControlModeLockedError("), 2)
+        self.assertEqual(block.count("locked = SamsungIPControlModeLockedError("), 2)
+        self.assertEqual(block.count("raise "), 1)
+        self.assertIn("raise locked", block)
         self.assertIn("usually transient", block)
 
     def test_the_coordinator_imports_that_exception(self):

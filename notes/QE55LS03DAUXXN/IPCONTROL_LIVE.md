@@ -47,3 +47,16 @@ TV accepted its current value written back; every value was put back afterwards.
 - **Local dimming and peak brightness look model dependent**: refused in every run.
 - The reason the TV shows is no proof: it also gave QMS for HDR tone mapping, which it
   accepts with QMS on as long as HDR content is playing.
+
+## From Home Assistant (10.0.0-beta.1)
+
+Same TV and input, SDR, QMS off. Color space, Auto Motion Plus, noise reduction, blur,
+judder and LED Clear Motion were each written from their entity and read back.
+
+- **LED Clear Motion on makes the TV set blur to 0 and judder to 10.** With blur 3 and
+  judder 4 written, both were still there 31 s later with LED Clear Motion off, and read
+  0 and 10 once it was on.
+- **The quick-settings channel does not announce a change made over IP Control**: its
+  Picture clarity and Color space tiles kept their old value for the length of the test.
+- The quick settings list Picture size with three choices on this input (16:9 standard,
+  Custom, 4:3). Setting it on that channel has not been tried yet.

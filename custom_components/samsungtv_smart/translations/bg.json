@@ -504,6 +504,9 @@
       "qs_color_space": {
         "name": "Цветово пространство"
       },
+      "qs_picture_size": {
+        "name": "Размер на картината"
+      },
       "qs_digital_audio_format": {
         "name": "Формат на цифровия аудиоизход"
       },

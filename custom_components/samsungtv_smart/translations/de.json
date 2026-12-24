@@ -91,6 +91,9 @@
       "qs_color_space": {
         "name": "Farbraum"
       },
+      "qs_picture_size": {
+        "name": "Bildformat"
+      },
       "qs_digital_audio_format": {
         "name": "Digitales Audioausgabeformat"
       },
