@@ -3092,7 +3092,7 @@ class SamsungTVQuickSettingSelect(SelectEntity):
             self._mobilebff.connected
             and layer is not None
             and quick_setting_is_choice(layer)
-            and not all(element.dim for element in layer.elements)
+            and not layer.greyed_out
         )
 
     def _refresh(self) -> bool:

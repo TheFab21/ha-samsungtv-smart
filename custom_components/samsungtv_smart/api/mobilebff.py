@@ -96,6 +96,10 @@ SETTING_UNREPORTED = "unreported"
 # Seconds between a change made outside this channel and reading the list again.
 SETTINGS_REFRESH_DELAY = 1.5
 
+# When to read the list again after the channel opens or a setting turns grey:
+# the TV announces the greying, but not always its end.
+SETTINGS_RECHECK_DELAYS = (15, 60)
+
 
 @dataclass(frozen=True)
 class PictureModeLayer:
@@ -245,6 +249,11 @@ class SettingLayer:
     layer_id: str
     elements: tuple[SettingElement, ...]
     current: int | None
+
+    @property
+    def greyed_out(self) -> bool:
+        """True when no option can be chosen at the moment."""
+        return all(element.dim for element in self.elements)
 
     @property
     def current_element(self) -> SettingElement | None:
@@ -575,6 +584,7 @@ class SamsungMobileBFF:
         self._task: asyncio.Task | None = None
         self._background_tasks: set[asyncio.Task] = set()
         self._settings_refresh: asyncio.TimerHandle | None = None
+        self._settings_rechecks: list[asyncio.TimerHandle] = []
         self._ws: aiohttp.ClientWebSocketResponse | None = None
         self._seq = 0
         self._pending: dict[str, asyncio.Future] = {}
@@ -628,6 +638,7 @@ class SamsungMobileBFF:
         if self._settings_refresh is not None:
             self._settings_refresh.cancel()
             self._settings_refresh = None
+        self._cancel_rechecks()
         if self._ws is not None and not self._ws.closed:
             await self._ws.close()
         if task is not None:
@@ -720,7 +731,14 @@ class SamsungMobileBFF:
         if kind == "get.settings.data":
             self._apply_layers(response, replace=True)
         elif kind == "event.setting.update" and isinstance(response, dict):
+            before = self.layers
             self._apply_layers(response.get("updateElement"), replace=False)
+            if any(
+                layer.greyed_out and before[layer_id].greyed_out is False
+                for layer_id, layer in self.layers.items()
+                if layer_id in before
+            ):
+                self.schedule_settings_rechecks()
         elif kind == "get.extsources":
             sources = parse_sources(response)
             if sources is not None and sources != self.sources:
@@ -804,6 +822,7 @@ class SamsungMobileBFF:
             await self._send("get.settings.data")
             await self._send("get.extsources")
             await self._send("get.apptiles")
+            self.schedule_settings_rechecks()
             # Read the display registers once; this also subscribes us to its
             # pushes, so the ambient-light level follows the room on its own.
             await self._send(VCONF_READ_STRING, {"key": POWER_VCONF_KEY})
@@ -954,6 +973,26 @@ class SamsungMobileBFF:
         self._settings_refresh = asyncio.get_running_loop().call_later(
             delay, self._start_settings_refresh
         )
+
+    def schedule_settings_rechecks(self) -> None:
+        """Read the list again a little later, in case a greyed setting is back.
+
+        Seen after a restart on a Frame 2024: Picture size was pushed as greyed
+        three seconds after the first read, and nothing was sent when it could
+        be chosen again. A read never schedules another one, so a setting that
+        stays grey costs two reads.
+        """
+        self._cancel_rechecks()
+        loop = asyncio.get_running_loop()
+        self._settings_rechecks = [
+            loop.call_later(delay, self._start_settings_refresh)
+            for delay in SETTINGS_RECHECK_DELAYS
+        ]
+
+    def _cancel_rechecks(self) -> None:
+        for handle in self._settings_rechecks:
+            handle.cancel()
+        self._settings_rechecks = []
 
     def _start_settings_refresh(self) -> None:
         self._settings_refresh = None

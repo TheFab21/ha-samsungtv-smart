@@ -58,5 +58,13 @@ judder and LED Clear Motion were each written from their entity and read back.
   0 and 10 once it was on.
 - **The quick-settings channel does not announce a change made over IP Control**: its
   Picture clarity and Color space tiles kept their old value for the length of the test.
-- The quick settings list Picture size with three choices on this input (16:9 standard,
-  Custom, 4:3). Setting it on that channel has not been tried yet.
+
+With 10.0.0-beta.2:
+
+- Reading the quick-settings list again after an IP Control write returns the new value:
+  both tiles followed 5 to 7 s after the write.
+- **Picture size can be set on the quick-settings channel**: Custom, then 16:9 standard.
+  The `pictureSize` read over IP Control confirmed it (`16:9`, then `Unknown`, then
+  `16:9`). The choices vary: 4:3 was listed earlier that day and not during this test.
+- The TV pushed Picture size as greyed out three seconds after the first read and sent
+  nothing when it could be chosen again. The next full read showed it.
