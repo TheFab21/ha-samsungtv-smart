@@ -426,6 +426,14 @@
           "custom": "Personalizzato"
         }
       },
+      "ip_digital_clean_view": {
+        "name": "Riduzione del rumore",
+        "state": {
+          "off": "Disattivato",
+          "standard": "Standard",
+          "high": "Alto"
+        }
+      },
       "ip_apply_picture_settings": {
         "name": "Applica impostazioni immagine",
         "state": {
@@ -509,6 +517,9 @@
       "ip_motion_lighting": {
         "name": "Illuminazione a rilevamento movimento"
       },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
+      },
       "ip_auto_power_saving": {
         "name": "Risparmio energetico automatico"
       },
@@ -585,6 +596,12 @@
     "number": {
       "ip_gamma_bt1886": {
         "name": "Gamma (BT.1886)"
+      },
+      "ip_blur_reduction": {
+        "name": "Riduzione della sfocatura"
+      },
+      "ip_judder_reduction": {
+        "name": "Riduzione degli scatti"
       },
       "ip_backlight": {
         "name": "Retroilluminazione"

@@ -322,11 +322,15 @@ SERVER_STATE_CODES = frozenset({ERROR_UNKNOWN, ERROR_SERVER, ERROR_INVALID_OPERA
 # unrelated reasons, so the picture-mode advice must not be attached to them.
 PICTURE_WRITE_METHODS = frozenset(
     {
+        "AMP.blurReductionControl",
+        "AMP.judderReductionControl",
+        "AMP.LEDClearMotionControl",
         "applyPictureSettingsControl",
         "autoHDRRemasteringControl",
         "autoMotionPlusControl",
         "brightnessOptimizationControl",
         "contrastEnhancerControl",
+        "digitalCleanViewControl",
         "gamma.BT1886Control",
         "HDRToneMappingControl",
         "motionLightingControl",

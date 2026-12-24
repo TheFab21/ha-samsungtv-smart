@@ -403,6 +403,9 @@
       "ip_motion_lighting": {
         "name": "Осветление според движението"
       },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
+      },
       "ip_auto_power_saving": {
         "name": "Автоматично енергоспестяване"
       },
@@ -515,6 +518,14 @@
           "custom": "Потребителски"
         }
       },
+      "ip_digital_clean_view": {
+        "name": "Намаляване на шума",
+        "state": {
+          "off": "Изкл.",
+          "standard": "Стандартен",
+          "high": "Високо"
+        }
+      },
       "ip_apply_picture_settings": {
         "name": "Прилагане на настройките на картината",
         "state": {
@@ -585,6 +596,12 @@
     "number": {
       "ip_gamma_bt1886": {
         "name": "Гама (BT.1886)"
+      },
+      "ip_blur_reduction": {
+        "name": "Намаляване на размазването"
+      },
+      "ip_judder_reduction": {
+        "name": "Намаляване на насичането"
       },
       "ip_backlight": {
         "name": "Подсветка"

@@ -62,8 +62,8 @@ def _verified_row(method):
 
 
 class TableTest(unittest.TestCase):
-    def test_thirteen_settings(self):
-        self.assertEqual(len(SETTINGS_FOUND), 13)
+    def test_seventeen_settings(self):
+        self.assertEqual(len(SETTINGS_FOUND), 17)
 
     def test_every_method_was_accepted_live(self):
         for key, method, _param, _options in SETTINGS_FOUND:

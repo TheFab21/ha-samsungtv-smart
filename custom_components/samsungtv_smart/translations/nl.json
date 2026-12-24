@@ -105,6 +105,14 @@
           "custom": "Aangepast"
         }
       },
+      "ip_digital_clean_view": {
+        "name": "Ruisonderdrukking",
+        "state": {
+          "off": "Uit",
+          "standard": "Standaard",
+          "high": "Hoog"
+        }
+      },
       "ip_apply_picture_settings": {
         "name": "Beeldinstellingen toepassen",
         "state": {
@@ -187,6 +195,9 @@
       },
       "ip_motion_lighting": {
         "name": "Bewegingsverlichting"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
       },
       "ip_auto_power_saving": {
         "name": "Automatische energiebesparing"
@@ -272,6 +283,12 @@
     "number": {
       "ip_gamma_bt1886": {
         "name": "Gamma (BT.1886)"
+      },
+      "ip_blur_reduction": {
+        "name": "Onscherptereductie"
+      },
+      "ip_judder_reduction": {
+        "name": "Schokreductie"
       },
       "ip_backlight": {
         "name": "Achtergrondverlichting"

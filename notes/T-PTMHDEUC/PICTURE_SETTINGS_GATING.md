@@ -64,7 +64,7 @@ gate. Many sub-predicates stay unresolved (unknown helpers) and are marked so.
 |---|---|---|---|
 | **film-mode** (`filmModeControl`) | hidden on Monitor / Ballie / some commercial variants | refused unless the signal timing is in a specific allow-list; blocked in PC mode and Game | the menu value is **`Auto`** (not `Auto1`/`Auto2`); earlier -32002 were from wrong values |
 | **hdmi-black-level** (`hdmiBlackLevelControl`) | `hdmi_black_level_auto_supported` for the standard menu | HDMI source only; also DVI/DP/OPS on some sets; refused on the USB-C/DP Smart-Monitor input; final value gated on `memory/avoc/color_format` | |
-| **digital-cleanview** (`digitalCleanViewControl`) | `setting.menuitem.noise_reduction_support` | blocked by Eye-Saver, Game, some picture modes, MEDIA source; interacts with Picture-Clarity and AMP | |
+| **digital-cleanview** (`digitalCleanViewControl`) | `setting.menuitem.noise_reduction_support` | blocked by Eye-Saver, Game, some picture modes, MEDIA source; needs AMP = Custom (T, 2024 Frame) | the menu calls it Noise Reduction |
 | **local dimming / smart-led** (`localDimmingControl`) | `SysInfo 56 == 1`; returns 2 when 56==2 (OLED/no local dimming) | — | **absent on both Frames** (matches live -32002 on every Frame tested); UHD alone does not imply support |
 | **auto-motion-plus** (`autoMotionPlusControl`) | `product.motion_plus_supported` | blocked by Eye-Saver, PC, Game, forced-off (incl. mirroring), FreeSync-Pro modes | AVOC `4` = Custom (confirmed by blur/judder logs); `0`=Off/`2`=Auto plausible, unconfirmed |
 | **blur / judder** (AMP sub-sliders) | `SysInfo 258` (blur) / `judder_reduction_support` (judder) | need **AMP = Custom**; blocked by HFR, Eye-Saver, Game | numeric range over RPC unknown; the two sliders don't share the exact same truth |
@@ -100,14 +100,15 @@ latch).
 
 ## Live results so far (T)
 
-On a QE55LS03DAUXXN, nine runs (`../QE55LS03DAUXXN/IPCONTROL_LIVE.md`):
+On a QE55LS03DAUXXN, thirteen runs (`../QE55LS03DAUXXN/IPCONTROL_LIVE.md`):
 
 - Colour space takes `Auto`, `Native` and `Custom` in SDR and HDR.
 - HDR tone mapping takes `Static` and `Active` with HDR content only.
 - Auto Motion Plus takes `Off`, `Auto` and `Custom` only once **Quick Media Switching**
   (QMS) is off for the input. With it on, `Auto` and `Custom` are refused.
-- Film Mode and Digital Clean View stayed refused with QMS on and off, in SDR and HDR,
-  with Auto Motion Plus on `Off` or `Auto`.
+- Digital Clean View, blur reduction, judder reduction and LED Clear Motion are written
+  only with Auto Motion Plus on `Custom`, as the table above says.
+- Film Mode stayed refused in every state tried.
 
 QMS in the firmware (S2): `get_disable_text()` in `libpicture-provider.so` supplies the
 message shown for a greyed picture setting and returns "This feature isn't available
@@ -116,6 +117,5 @@ setting, so it does not prove the cause. The menu key is
 `menu/system/quick-media-switching` (0 off, 1 on) and `avocd` keeps it per input. No IP
 Control method for it was found, so the integration can neither read nor change it.
 
-Still missing: Digital Clean View, blur and judder with Auto Motion Plus on `Custom`;
-Film Mode with another signal (its check compares the signal timing with a fixed list);
-the 2023 QE32LS03C (FHD).
+Still missing: Film Mode with another signal (its check compares the signal timing with
+a fixed list); the 2023 QE32LS03C (FHD).
