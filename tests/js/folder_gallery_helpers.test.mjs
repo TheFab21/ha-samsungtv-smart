@@ -1,8 +1,8 @@
-// Behavioural test for the pure helpers in folder-gallery-card.js.
+// Behavioural test for the helpers and folder selection in folder-gallery-card.js.
 //
 // The card is a browser module (customElements, HTMLElement) that cannot be
 // imported in Node, so we extract the delimited <fgc-pure-helpers> region and
-// evaluate just that. Run directly (`node folder_gallery_helpers.test.mjs`) or
+// stub the DOM for the selection test. Run directly (`node folder_gallery_helpers.test.mjs`) or
 // via tests/test_folder_gallery_card.py, which skips when Node is absent.
 
 import assert from 'node:assert/strict';
@@ -128,5 +128,41 @@ assert.deepEqual(B('favorites', 'MY-1'), { select: true, unfavourite: true, uplo
 assert.deepEqual(B('favourites', 'local.jpg'), { select: true, unfavourite: true, upload: false, delete: false });
 assert.deepEqual(B('personal', 'SAM-1'), { select: true, unfavourite: false, upload: false, delete: true });
 assert.deepEqual(B('upload', 'SAM-1'), { select: false, unfavourite: false, upload: true, delete: false });
+
+// A dashboard can open before the folder sensor has any files. Exercise the
+// real hass setter and dropdown listener, stubbing only the browser UI.
+const Gallery = new Function(
+  'HTMLElement',
+  src.slice(0, src.indexOf('class FolderGalleryCardEditor')) + '\nreturn FolderGalleryCard;'
+)(class { attachShadow() {} });
+const gallery = new Gallery();
+gallery.render = gallery.renderGallery = () => {};
+gallery.setConfig({
+  sensor: 'sensor.photos',
+  group_by_subfolder: true,
+  default_folder: 'trees',
+});
+const photos = (...files) => ({
+  states: { 'sensor.photos': { attributes: {
+    path: '/config/www/photos',
+    file_list: files.map((f) => '/config/www/photos/' + f),
+  } } },
+});
+gallery.hass = photos();
+gallery.hass = photos('sky/cloud.jpg', 'trees/oak.jpg');
+assert.deepEqual(gallery._images.map((img) => img.filename), ['oak.jpg']);
+
+// Picking All explicitly must survive later updates, even an empty sensor.
+let onChange;
+gallery._wireFolderSelector({
+  querySelector: () => ({ addEventListener: (_, handler) => { onChange = handler; } }),
+});
+onChange({ target: { value: 'sky' } });
+assert.deepEqual(gallery._images.map((img) => img.filename), ['cloud.jpg']);
+onChange({ target: { value: '__all__' } });
+gallery.hass = photos();
+gallery.hass = photos('sky/cloud.jpg', 'trees/oak.jpg', 'trees/pine.jpg');
+assert.equal(gallery._images.length, 3);
+assert.equal(gallery._activeFolderKey, '__all__');
 
 console.log('folder_gallery_helpers: all assertions passed');

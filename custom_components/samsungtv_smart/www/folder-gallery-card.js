@@ -520,6 +520,7 @@ class FolderGalleryCard extends HTMLElement {
     // Folder selector state (survives gallery re-renders and hass updates).
     this._folderSets = [];
     this._activeFolderKey = null;
+    this._selectedFolderKey = null;
     // Double-tap detection state (survives gallery re-renders).
     this._dtIndex = -1;
     this._dtTime = 0;
@@ -793,18 +794,18 @@ class FolderGalleryCard extends HTMLElement {
   updateImages() {
     if (!this._hass) return;
     this._folderSets = this._buildFolderSets();
-    // First render only (the user hasn't picked a folder yet): honour a
-    // configured default_folder so a large library opens on a chosen sub-folder
-    // instead of "All". Once the dropdown is used, _activeFolderKey is set and
-    // this is skipped, so it never overrides a manual choice.
-    if (this._activeFolderKey == null && this._config.default_folder) {
-      this._activeFolderKey = fgcResolveDefaultFolderKey(
-        this._folderSets,
-        this._config.default_folder
-      );
-    }
+    this._showFolder();
+  }
+
+  _showFolder() {
+    // The sensor may start empty or still be loading. A fallback to "All"
+    // or the sole set isn't a user choice. Honour default_folder when it
+    // appears, unless the user has picked a folder (including "All").
+    const key =
+      this._selectedFolderKey ??
+      fgcResolveDefaultFolderKey(this._folderSets, this._config.default_folder);
     const active =
-      this._folderSets.find((s) => s.key === this._activeFolderKey) ||
+      this._folderSets.find((s) => s.key === key) ||
       this._folderSets[0];
     this._activeFolderKey = active ? active.key : null;
     this._images = active ? active.images : [];
@@ -1139,10 +1140,8 @@ class FolderGalleryCard extends HTMLElement {
     const select = container.querySelector('.folder-select-input');
     if (!select) return;
     select.addEventListener('change', (e) => {
-      this._activeFolderKey = decodeURIComponent(e.target.value);
-      const set = this._folderSets.find((s) => s.key === this._activeFolderKey);
-      this._images = set ? set.images : [];
-      this.renderGallery();
+      this._selectedFolderKey = decodeURIComponent(e.target.value);
+      this._showFolder();
     });
   }
 
