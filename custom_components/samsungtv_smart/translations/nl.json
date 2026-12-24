@@ -288,7 +288,7 @@
         "name": "Bespaarde energie"
       },
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Omgevingslichtniveau"
       }
     },
     "number": {

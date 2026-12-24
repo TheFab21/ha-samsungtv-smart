@@ -47,6 +47,12 @@
           "180": "3 ชั่วโมง",
           "240": "4 ชั่วโมง"
         }
+      },
+      "art_motion_sensitivity": {
+        "name": "ความไวต่อการเคลื่อนไหว"
+      },
+      "art_brightness_sensor": {
+        "name": "เซ็นเซอร์ความสว่าง"
       }
     },
     "switch": {
@@ -61,7 +67,36 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "ระดับแสงโดยรอบ"
+      },
+      "art_orientation": {
+        "name": "การวางแนวงานศิลปะ",
+        "state": {
+          "landscape": "แนวนอน",
+          "portrait": "แนวตั้ง"
+        }
+      },
+      "art_metadata": {
+        "name": "ข้อมูลเมตาของงานศิลปะ"
+      },
+      "art_folder_personal": {
+        "name": "ภาพของฉัน"
+      },
+      "art_folder_other": {
+        "name": "งานศิลปะอื่นๆ"
+      }
+    },
+    "number": {
+      "art_brightness": {
+        "name": "ความสว่างของโหมดศิลปะ"
+      },
+      "art_color_temperature": {
+        "name": "อุณหภูมิสีของโหมดศิลปะ"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "งานศิลปะปัจจุบัน"
       }
     }
   }

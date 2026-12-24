@@ -80,6 +80,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Energibesparende løsning"
+      },
+      "art_motion_sensitivity": {
+        "name": "Bevægelsesfølsomhed"
+      },
+      "art_brightness_sensor": {
+        "name": "Lysstyrkesensor"
       }
     },
     "switch": {
@@ -109,7 +115,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Niveau for omgivende lys"
+      },
+      "art_orientation": {
+        "name": "Kunstværkets retning",
+        "state": {
+          "landscape": "Liggende",
+          "portrait": "Stående"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadata for kunstværk"
+      },
+      "art_folder_personal": {
+        "name": "Mine billeder"
+      },
+      "art_folder_other": {
+        "name": "Andre kunstværker"
       }
     },
     "number": {
@@ -118,6 +140,17 @@
       },
       "ip_judder_reduction": {
         "name": "Rystereduktion"
+      },
+      "art_brightness": {
+        "name": "Lysstyrke i Kunsttilstand"
+      },
+      "art_color_temperature": {
+        "name": "Farvetemperatur i Kunsttilstand"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Aktuelt kunstværk"
       }
     }
   }

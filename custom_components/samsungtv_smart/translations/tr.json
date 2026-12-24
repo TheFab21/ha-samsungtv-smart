@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Enerji Tasarruflu Çözüm"
+      },
+      "art_motion_sensitivity": {
+        "name": "Hareket hassasiyeti"
+      },
+      "art_brightness_sensor": {
+        "name": "Parlaklık sensörü"
       }
     },
     "switch": {
@@ -112,7 +118,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Ortam ışığı seviyesi"
+      },
+      "art_orientation": {
+        "name": "Eser yönü",
+        "state": {
+          "landscape": "Yatay",
+          "portrait": "Dikey"
+        }
+      },
+      "art_metadata": {
+        "name": "Eser meta verileri"
+      },
+      "art_folder_personal": {
+        "name": "Fotoğraflarım"
+      },
+      "art_folder_other": {
+        "name": "Diğer sanat eserleri"
       }
     },
     "number": {
@@ -121,6 +143,17 @@
       },
       "ip_judder_reduction": {
         "name": "Titreme Azaltma"
+      },
+      "art_brightness": {
+        "name": "Sanat Modu parlaklığı"
+      },
+      "art_color_temperature": {
+        "name": "Sanat Modu renk sıcaklığı"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Geçerli Sanat Eseri"
       }
     }
   }

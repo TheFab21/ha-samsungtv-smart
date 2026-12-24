@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Rešitev za varčevanje z energijo"
+      },
+      "art_motion_sensitivity": {
+        "name": "Občutljivost na gibanje"
+      },
+      "art_brightness_sensor": {
+        "name": "Senzor svetlosti"
       }
     },
     "switch": {
@@ -112,7 +118,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Raven svetlobe okolice"
+      },
+      "art_orientation": {
+        "name": "Usmerjenost dela",
+        "state": {
+          "landscape": "Ležeče",
+          "portrait": "Pokončno"
+        }
+      },
+      "art_metadata": {
+        "name": "Metapodatki dela"
+      },
+      "art_folder_personal": {
+        "name": "Moje fotografije"
+      },
+      "art_folder_other": {
+        "name": "Druga umetniška dela"
       }
     },
     "number": {
@@ -121,6 +143,17 @@
       },
       "ip_judder_reduction": {
         "name": "Zmanjšanje tresenja"
+      },
+      "art_brightness": {
+        "name": "Svetlost načina Umetnost"
+      },
+      "art_color_temperature": {
+        "name": "Temperatura barve načina Umetnost"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Trenutno umetniško delo"
       }
     }
   }

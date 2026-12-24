@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Riešenie na úsporu energie"
+      },
+      "art_motion_sensitivity": {
+        "name": "Citlivosť na pohyb"
+      },
+      "art_brightness_sensor": {
+        "name": "Snímač jasu"
       }
     },
     "switch": {
@@ -112,7 +118,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Úroveň okolitého osvetlenia"
+      },
+      "art_orientation": {
+        "name": "Orientácia diela",
+        "state": {
+          "landscape": "Na šírku",
+          "portrait": "Na výšku"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadáta diela"
+      },
+      "art_folder_personal": {
+        "name": "Moje fotografie"
+      },
+      "art_folder_other": {
+        "name": "Ostatné umelecké diela"
       }
     },
     "number": {
@@ -121,6 +143,17 @@
       },
       "ip_judder_reduction": {
         "name": "Redukcia trhania"
+      },
+      "art_brightness": {
+        "name": "Jas režimu Umenie"
+      },
+      "art_color_temperature": {
+        "name": "Teplota farieb režimu Umenie"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Aktuálne umelecké dielo"
       }
     }
   }

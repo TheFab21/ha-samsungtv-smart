@@ -47,6 +47,12 @@
           "180": "3 jam",
           "240": "4 jam"
         }
+      },
+      "art_motion_sensitivity": {
+        "name": "Sensitivitas gerakan"
+      },
+      "art_brightness_sensor": {
+        "name": "Sensor kecerahan"
       }
     },
     "switch": {
@@ -61,7 +67,36 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Tingkat cahaya sekitar"
+      },
+      "art_orientation": {
+        "name": "Orientasi karya seni",
+        "state": {
+          "landscape": "Lanskap",
+          "portrait": "Potret"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadata karya seni"
+      },
+      "art_folder_personal": {
+        "name": "Foto Saya"
+      },
+      "art_folder_other": {
+        "name": "Karya seni lainnya"
+      }
+    },
+    "number": {
+      "art_brightness": {
+        "name": "Kecerahan Mode Seni"
+      },
+      "art_color_temperature": {
+        "name": "Suhu warna Mode Seni"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Karya Seni Terkini"
       }
     }
   }

@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Soluție de economisire a energiei"
+      },
+      "art_motion_sensitivity": {
+        "name": "Sensibilitate la mișcare"
+      },
+      "art_brightness_sensor": {
+        "name": "Senzor de luminozitate"
       }
     },
     "switch": {
@@ -112,7 +118,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Nivel lumină ambiantă"
+      },
+      "art_orientation": {
+        "name": "Orientarea lucrării",
+        "state": {
+          "landscape": "Orizontală",
+          "portrait": "Verticală"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadatele lucrării"
+      },
+      "art_folder_personal": {
+        "name": "Fotografiile mele"
+      },
+      "art_folder_other": {
+        "name": "Alte lucrări de artă"
       }
     },
     "number": {
@@ -121,6 +143,17 @@
       },
       "ip_judder_reduction": {
         "name": "Reducere pâlpâire"
+      },
+      "art_brightness": {
+        "name": "Luminozitate Mod Artă"
+      },
+      "art_color_temperature": {
+        "name": "Temperatură culoare Mod Artă"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Lucrare de artă curentă"
       }
     }
   }

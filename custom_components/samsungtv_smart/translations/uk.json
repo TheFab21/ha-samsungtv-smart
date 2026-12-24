@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Технології енергозбереження"
+      },
+      "art_motion_sensitivity": {
+        "name": "Чутливість до руху"
+      },
+      "art_brightness_sensor": {
+        "name": "Датчик яскравості"
       }
     },
     "switch": {
@@ -109,7 +115,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Рівень навколишнього освітлення"
+      },
+      "art_orientation": {
+        "name": "Орієнтація твору",
+        "state": {
+          "landscape": "Горизонтальна",
+          "portrait": "Вертикальна"
+        }
+      },
+      "art_metadata": {
+        "name": "Метадані твору"
+      },
+      "art_folder_personal": {
+        "name": "Мої фотографії"
+      },
+      "art_folder_other": {
+        "name": "Інші твори мистецтва"
       }
     },
     "number": {
@@ -118,6 +140,17 @@
       },
       "ip_judder_reduction": {
         "name": "Зменшення мерехтіння"
+      },
+      "art_brightness": {
+        "name": "Яскравість режиму перегляду картин"
+      },
+      "art_color_temperature": {
+        "name": "Колірна температура режиму перегляду картин"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Поточний витвір мистецтва"
       }
     }
   }

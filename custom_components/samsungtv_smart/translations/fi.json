@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Energiansäästöratkaisu"
+      },
+      "art_motion_sensitivity": {
+        "name": "Liikeherkkyys"
+      },
+      "art_brightness_sensor": {
+        "name": "Kirkkausanturi"
       }
     },
     "switch": {
@@ -112,7 +118,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Vallitsevan valon taso"
+      },
+      "art_orientation": {
+        "name": "Taideteoksen suunta",
+        "state": {
+          "landscape": "Vaaka",
+          "portrait": "Pysty"
+        }
+      },
+      "art_metadata": {
+        "name": "Taideteoksen metatiedot"
+      },
+      "art_folder_personal": {
+        "name": "Omat kuvat"
+      },
+      "art_folder_other": {
+        "name": "Muut taideteokset"
       }
     },
     "number": {
@@ -121,6 +143,17 @@
       },
       "ip_judder_reduction": {
         "name": "Värinän vähennys"
+      },
+      "art_brightness": {
+        "name": "Taidetilan kirkkaus"
+      },
+      "art_color_temperature": {
+        "name": "Taidetilan värilämpötila"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Nykyinen taideteos"
       }
     }
   }

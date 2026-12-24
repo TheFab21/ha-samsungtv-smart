@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "פתרון חיסכון באנרגיה"
+      },
+      "art_motion_sensitivity": {
+        "name": "רגישות לתנועה"
+      },
+      "art_brightness_sensor": {
+        "name": "חיישן בהירות"
       }
     },
     "switch": {
@@ -109,7 +115,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "רמת אור הסביבה"
+      },
+      "art_orientation": {
+        "name": "כיוון היצירה",
+        "state": {
+          "landscape": "לרוחב",
+          "portrait": "לאורך"
+        }
+      },
+      "art_metadata": {
+        "name": "מטא-נתונים של היצירה"
+      },
+      "art_folder_personal": {
+        "name": "התמונות שלי"
+      },
+      "art_folder_other": {
+        "name": "יצירות אמנות אחרות"
       }
     },
     "number": {
@@ -118,6 +140,17 @@
       },
       "ip_judder_reduction": {
         "name": "הפחתת רעידות"
+      },
+      "art_brightness": {
+        "name": "בהירות מצב 'אמנות'"
+      },
+      "art_color_temperature": {
+        "name": "טמפרטורת הצבע של מצב 'אמנות'"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "יצירת אמנות נוכחית"
       }
     }
   }

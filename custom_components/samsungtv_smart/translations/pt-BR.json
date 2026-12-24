@@ -601,7 +601,7 @@
         "name": "Energia economizada"
       },
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Nível de luz ambiente"
       }
     },
     "number": {

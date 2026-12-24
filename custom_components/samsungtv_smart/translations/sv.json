@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Energisparlösning"
+      },
+      "art_motion_sensitivity": {
+        "name": "Rörelsekänslighet"
+      },
+      "art_brightness_sensor": {
+        "name": "Ljusstyrkesensor"
       }
     },
     "switch": {
@@ -109,7 +115,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Omgivningsljusnivå"
+      },
+      "art_orientation": {
+        "name": "Konstverkets riktning",
+        "state": {
+          "landscape": "Liggande",
+          "portrait": "Stående"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadata för konstverk"
+      },
+      "art_folder_personal": {
+        "name": "Mina foton"
+      },
+      "art_folder_other": {
+        "name": "Andra konstverk"
       }
     },
     "number": {
@@ -118,6 +140,17 @@
       },
       "ip_judder_reduction": {
         "name": "Skakreducering"
+      },
+      "art_brightness": {
+        "name": "Ljusstyrka i konstläge"
+      },
+      "art_color_temperature": {
+        "name": "Färgtemperatur i konstläge"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Aktuellt konstverk"
       }
     }
   }

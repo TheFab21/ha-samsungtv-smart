@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Enerģijas taupīšanas risinājums"
+      },
+      "art_motion_sensitivity": {
+        "name": "Kustību jutība"
+      },
+      "art_brightness_sensor": {
+        "name": "Spilgtuma sensors"
       }
     },
     "switch": {
@@ -112,7 +118,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Apkārtējā apgaismojuma līmenis"
+      },
+      "art_orientation": {
+        "name": "Mākslas darba orientācija",
+        "state": {
+          "landscape": "Ainava",
+          "portrait": "Portrets"
+        }
+      },
+      "art_metadata": {
+        "name": "Mākslas darba metadati"
+      },
+      "art_folder_personal": {
+        "name": "Mani foto"
+      },
+      "art_folder_other": {
+        "name": "Citi mākslas darbi"
       }
     },
     "number": {
@@ -121,6 +143,17 @@
       },
       "ip_judder_reduction": {
         "name": "Vibrāciju samazināšana"
+      },
+      "art_brightness": {
+        "name": "Mākslas režīma spilgtums"
+      },
+      "art_color_temperature": {
+        "name": "Mākslas režīma krāsu temperatūra"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Pašreizējais mākslas darbs"
       }
     }
   }

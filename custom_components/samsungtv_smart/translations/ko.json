@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "에너지 절약 솔루션"
+      },
+      "art_motion_sensitivity": {
+        "name": "움직임 감도"
+      },
+      "art_brightness_sensor": {
+        "name": "밝기 센서"
       }
     },
     "switch": {
@@ -112,7 +118,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "주변 조도 수준"
+      },
+      "art_orientation": {
+        "name": "작품 방향",
+        "state": {
+          "landscape": "가로",
+          "portrait": "세로"
+        }
+      },
+      "art_metadata": {
+        "name": "작품 메타데이터"
+      },
+      "art_folder_personal": {
+        "name": "나의 사진"
+      },
+      "art_folder_other": {
+        "name": "기타 작품"
       }
     },
     "number": {
@@ -121,6 +143,17 @@
       },
       "ip_judder_reduction": {
         "name": "화면 떨림 제거"
+      },
+      "art_brightness": {
+        "name": "아트 모드 밝기"
+      },
+      "art_color_temperature": {
+        "name": "아트 모드 색 온도"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "현재 감상 작품"
       }
     }
   }

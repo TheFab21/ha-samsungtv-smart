@@ -80,6 +80,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Energijos taupymo sprendimas"
+      },
+      "art_motion_sensitivity": {
+        "name": "Jautrumas judesiui"
+      },
+      "art_brightness_sensor": {
+        "name": "Šviesumo jutiklis"
       }
     },
     "switch": {
@@ -106,7 +112,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Aplinkos šviesos lygis"
+      },
+      "art_orientation": {
+        "name": "Kūrinio orientacija",
+        "state": {
+          "landscape": "Gulsčias",
+          "portrait": "Stačias"
+        }
+      },
+      "art_metadata": {
+        "name": "Kūrinio metaduomenys"
+      },
+      "art_folder_personal": {
+        "name": "Mano nuotraukos"
+      },
+      "art_folder_other": {
+        "name": "Kiti meno kūriniai"
       }
     },
     "number": {
@@ -115,6 +137,17 @@
       },
       "ip_judder_reduction": {
         "name": "Vibravimo mažinimas"
+      },
+      "art_brightness": {
+        "name": "„Meno“ režimo šviesumas"
+      },
+      "art_color_temperature": {
+        "name": "„Meno“ režimo spalvos temperatūra"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Dabartinis meno kūrinys"
       }
     }
   }

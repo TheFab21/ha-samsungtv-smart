@@ -47,6 +47,12 @@
           "180": "3 giờ",
           "240": "4 giờ"
         }
+      },
+      "art_motion_sensitivity": {
+        "name": "Độ nhạy chuyển động"
+      },
+      "art_brightness_sensor": {
+        "name": "Cảm biến độ sáng"
       }
     },
     "switch": {
@@ -61,7 +67,36 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Mức ánh sáng xung quanh"
+      },
+      "art_orientation": {
+        "name": "Hướng tranh",
+        "state": {
+          "landscape": "Ngang",
+          "portrait": "Dọc"
+        }
+      },
+      "art_metadata": {
+        "name": "Siêu dữ liệu tranh"
+      },
+      "art_folder_personal": {
+        "name": "Ảnh của tôi"
+      },
+      "art_folder_other": {
+        "name": "Tranh nghệ thuật khác"
+      }
+    },
+    "number": {
+      "art_brightness": {
+        "name": "Độ sáng chế độ tranh nghệ thuật"
+      },
+      "art_color_temperature": {
+        "name": "Nhiệt độ màu chế độ tranh nghệ thuật"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Tranh nghệ thuật hiện tại"
       }
     }
   }

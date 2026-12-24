@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Rješenje za uštedu energije"
+      },
+      "art_motion_sensitivity": {
+        "name": "Osjetljivost na pokret"
+      },
+      "art_brightness_sensor": {
+        "name": "Senzor svjetline"
       }
     },
     "switch": {
@@ -109,7 +115,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Razina osvjetljenja okoline"
+      },
+      "art_orientation": {
+        "name": "Orijentacija djela",
+        "state": {
+          "landscape": "Vodoravno",
+          "portrait": "Okomito"
+        }
+      },
+      "art_metadata": {
+        "name": "Metapodaci djela"
+      },
+      "art_folder_personal": {
+        "name": "Moje fotografije"
+      },
+      "art_folder_other": {
+        "name": "Ostala umjetnička djela"
       }
     },
     "number": {
@@ -118,6 +140,17 @@
       },
       "ip_judder_reduction": {
         "name": "Smanjenje podrhtavanja"
+      },
+      "art_brightness": {
+        "name": "Svjetlina umjetničkog načina rada"
+      },
+      "art_color_temperature": {
+        "name": "Temperatura boje umjetničkog načina rada"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Trenutačno umjetničko djelo"
       }
     }
   }

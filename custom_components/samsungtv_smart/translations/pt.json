@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Solução de Poupança de Energia"
+      },
+      "art_motion_sensitivity": {
+        "name": "Sensibilidade ao movimento"
+      },
+      "art_brightness_sensor": {
+        "name": "Sensor de brilho"
       }
     },
     "switch": {
@@ -109,7 +115,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Nível de luz ambiente"
+      },
+      "art_orientation": {
+        "name": "Orientação da obra",
+        "state": {
+          "landscape": "Horizontal",
+          "portrait": "Vertical"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadados da obra"
+      },
+      "art_folder_personal": {
+        "name": "As Minhas Fotografias"
+      },
+      "art_folder_other": {
+        "name": "Outras obras de arte"
       }
     },
     "number": {
@@ -118,6 +140,17 @@
       },
       "ip_judder_reduction": {
         "name": "Redução da vibração"
+      },
+      "art_brightness": {
+        "name": "Brilho do Modo Artístico"
+      },
+      "art_color_temperature": {
+        "name": "Temperatura da cor do Modo Artístico"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Obra de Arte Atual"
       }
     }
   }

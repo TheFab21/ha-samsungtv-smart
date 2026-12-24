@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "حل توفير الطاقة"
+      },
+      "art_motion_sensitivity": {
+        "name": "حساسية الحركة"
+      },
+      "art_brightness_sensor": {
+        "name": "مستشعر السطوع"
       }
     },
     "switch": {
@@ -112,7 +118,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "مستوى الضوء المحيط"
+      },
+      "art_orientation": {
+        "name": "اتجاه العمل الفني",
+        "state": {
+          "landscape": "أفقي",
+          "portrait": "عمودي"
+        }
+      },
+      "art_metadata": {
+        "name": "بيانات العمل الفني"
+      },
+      "art_folder_personal": {
+        "name": "الصور"
+      },
+      "art_folder_other": {
+        "name": "أعمال فنية أخرى"
       }
     },
     "number": {
@@ -121,6 +143,17 @@
       },
       "ip_judder_reduction": {
         "name": "تقليل الاهتزاز"
+      },
+      "art_brightness": {
+        "name": "سطوع وضع الفن"
+      },
+      "art_color_temperature": {
+        "name": "درجة حرارة لون وضع الفن"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "عمل فني حالي"
       }
     }
   }

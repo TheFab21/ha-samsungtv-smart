@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Λύση εξοικονόμησης ενέργειας"
+      },
+      "art_motion_sensitivity": {
+        "name": "Ευαισθησία στην κίνηση"
+      },
+      "art_brightness_sensor": {
+        "name": "Αισθητήρας φωτεινότητας"
       }
     },
     "switch": {
@@ -112,7 +118,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Επίπεδο φωτισμού περιβάλλοντος"
+      },
+      "art_orientation": {
+        "name": "Προσανατολισμός έργου",
+        "state": {
+          "landscape": "Οριζόντιος",
+          "portrait": "Κατακόρυφος"
+        }
+      },
+      "art_metadata": {
+        "name": "Μεταδεδομένα έργου"
+      },
+      "art_folder_personal": {
+        "name": "Οι φωτογραφίες μου"
+      },
+      "art_folder_other": {
+        "name": "Άλλα έργα τέχνης"
       }
     },
     "number": {
@@ -121,6 +143,17 @@
       },
       "ip_judder_reduction": {
         "name": "Μείωση τρεμοπαίγματος"
+      },
+      "art_brightness": {
+        "name": "Φωτεινότητα λειτουργίας τέχνης"
+      },
+      "art_color_temperature": {
+        "name": "Θερμοκρασία χρώματος λειτουργίας τέχνης"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Τρέχον έργο τέχνης"
       }
     }
   }

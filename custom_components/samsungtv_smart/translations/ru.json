@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Решение для экономии энергии"
+      },
+      "art_motion_sensitivity": {
+        "name": "Чувствительность к движению"
+      },
+      "art_brightness_sensor": {
+        "name": "Датчик яркости"
       }
     },
     "switch": {
@@ -112,7 +118,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Уровень окружающего освещения"
+      },
+      "art_orientation": {
+        "name": "Ориентация произведения",
+        "state": {
+          "landscape": "Горизонтальная",
+          "portrait": "Вертикальная"
+        }
+      },
+      "art_metadata": {
+        "name": "Метаданные произведения"
+      },
+      "art_folder_personal": {
+        "name": "Мои фотографии"
+      },
+      "art_folder_other": {
+        "name": "Другие произведения"
       }
     },
     "number": {
@@ -121,6 +143,17 @@
       },
       "ip_judder_reduction": {
         "name": "Снижение дрожания"
+      },
+      "art_brightness": {
+        "name": "Яркость режима \"Искусство\""
+      },
+      "art_color_temperature": {
+        "name": "Цветовая температура режима \"Искусство\""
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Текущее художественное произведение"
       }
     }
   }

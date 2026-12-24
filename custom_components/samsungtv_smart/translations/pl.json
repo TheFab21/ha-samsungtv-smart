@@ -74,6 +74,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Rozwiązanie oszczędzające energię"
+      },
+      "art_motion_sensitivity": {
+        "name": "Czułość na ruch"
+      },
+      "art_brightness_sensor": {
+        "name": "Czujnik jasności"
       }
     },
     "switch": {
@@ -103,7 +109,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Poziom światła otoczenia"
+      },
+      "art_orientation": {
+        "name": "Orientacja dzieła",
+        "state": {
+          "landscape": "Pozioma",
+          "portrait": "Pionowa"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadane dzieła"
+      },
+      "art_folder_personal": {
+        "name": "Moje zdjęcia"
+      },
+      "art_folder_other": {
+        "name": "Inne dzieła sztuki"
       }
     },
     "number": {
@@ -112,6 +134,17 @@
       },
       "ip_judder_reduction": {
         "name": "Redukcja drgań"
+      },
+      "art_brightness": {
+        "name": "Jasność trybu Sztuka"
+      },
+      "art_color_temperature": {
+        "name": "Temperatura koloru trybu Sztuka"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Bieżące dzieło sztuki"
       }
     }
   }

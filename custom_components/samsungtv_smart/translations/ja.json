@@ -47,6 +47,12 @@
           "180": "3 時間",
           "240": "4 時間"
         }
+      },
+      "art_motion_sensitivity": {
+        "name": "動きの感度"
+      },
+      "art_brightness_sensor": {
+        "name": "明るさセンサー"
       }
     },
     "switch": {
@@ -61,7 +67,36 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "周囲の明るさレベル"
+      },
+      "art_orientation": {
+        "name": "アートワークの向き",
+        "state": {
+          "landscape": "横向き",
+          "portrait": "縦向き"
+        }
+      },
+      "art_metadata": {
+        "name": "アートワークのメタデータ"
+      },
+      "art_folder_personal": {
+        "name": "マイ フォト"
+      },
+      "art_folder_other": {
+        "name": "その他のアートワーク"
+      }
+    },
+    "number": {
+      "art_brightness": {
+        "name": "アート モードの明るさ"
+      },
+      "art_color_temperature": {
+        "name": "アート モードの色温度"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "現在のアートワーク"
       }
     }
   }

@@ -47,6 +47,12 @@
           "180": "3 小时",
           "240": "4 小时"
         }
+      },
+      "art_motion_sensitivity": {
+        "name": "移动灵敏度"
+      },
+      "art_brightness_sensor": {
+        "name": "亮度传感器"
       }
     },
     "switch": {
@@ -61,7 +67,36 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "环境光水平"
+      },
+      "art_orientation": {
+        "name": "作品方向",
+        "state": {
+          "landscape": "横向",
+          "portrait": "纵向"
+        }
+      },
+      "art_metadata": {
+        "name": "作品元数据"
+      },
+      "art_folder_personal": {
+        "name": "我的照片"
+      },
+      "art_folder_other": {
+        "name": "其他艺术作品"
+      }
+    },
+    "number": {
+      "art_brightness": {
+        "name": "艺术模式亮度"
+      },
+      "art_color_temperature": {
+        "name": "艺术模式色温"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "当前插图"
       }
     }
   }

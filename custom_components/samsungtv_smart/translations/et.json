@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Energiasäästulahendus"
+      },
+      "art_motion_sensitivity": {
+        "name": "Liikumistundlikkus"
+      },
+      "art_brightness_sensor": {
+        "name": "Heledusandur"
       }
     },
     "switch": {
@@ -112,7 +118,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Ümbritseva valguse tase"
+      },
+      "art_orientation": {
+        "name": "Kunstiteose suund",
+        "state": {
+          "landscape": "Horisontaalne",
+          "portrait": "Vertikaalne"
+        }
+      },
+      "art_metadata": {
+        "name": "Kunstiteose metaandmed"
+      },
+      "art_folder_personal": {
+        "name": "Minu fotod"
+      },
+      "art_folder_other": {
+        "name": "Muud kunstiteosed"
       }
     },
     "number": {
@@ -121,6 +143,17 @@
       },
       "ip_judder_reduction": {
         "name": "Värinavähendus"
+      },
+      "art_brightness": {
+        "name": "Kunstirežiimi heledus"
+      },
+      "art_color_temperature": {
+        "name": "Kunstirežiimi värvitemperatuur"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Praegune kunstiteos"
       }
     }
   }

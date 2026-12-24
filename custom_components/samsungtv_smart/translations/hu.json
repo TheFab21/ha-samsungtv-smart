@@ -601,7 +601,7 @@
         "name": "Megtakarított energia"
       },
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Környezeti fény szintje"
       }
     },
     "number": {

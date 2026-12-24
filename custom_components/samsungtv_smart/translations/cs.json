@@ -83,6 +83,12 @@
       },
       "qs_energy_saving_solution": {
         "name": "Řešení úspory energie"
+      },
+      "art_motion_sensitivity": {
+        "name": "Citlivost na pohyb"
+      },
+      "art_brightness_sensor": {
+        "name": "Snímač jasu"
       }
     },
     "switch": {
@@ -109,7 +115,23 @@
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Úroveň okolního světla"
+      },
+      "art_orientation": {
+        "name": "Orientace díla",
+        "state": {
+          "landscape": "Na šířku",
+          "portrait": "Na výšku"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadata díla"
+      },
+      "art_folder_personal": {
+        "name": "Moje fotografie"
+      },
+      "art_folder_other": {
+        "name": "Ostatní umělecká díla"
       }
     },
     "number": {
@@ -118,6 +140,17 @@
       },
       "ip_judder_reduction": {
         "name": "Redukce vibrací"
+      },
+      "art_brightness": {
+        "name": "Jas režimu Umění"
+      },
+      "art_color_temperature": {
+        "name": "Teplota barev režimu Umění"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Aktuální umělecké dílo"
       }
     }
   }
