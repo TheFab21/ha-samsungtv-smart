@@ -47,11 +47,59 @@
           "180": "3 timmar",
           "240": "4 timmar"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Lokal nedtoning"
+      },
+      "ip_peak_brightness": {
+        "name": "Högsta ljusstyrka"
+      },
+      "ip_digital_clean_view": {
+        "name": "Brusreducering"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "HDR-tonmappning"
+      },
+      "ip_color_space": {
+        "name": "Färgområde (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "Färgområde"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Kontrastförbättring (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Kontrastförbättring"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Använd bildinställningar"
+      },
+      "qs_picture_size": {
+        "name": "Bildstorlek"
+      },
+      "qs_picture_clarity": {
+        "name": "Bildskärpa"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Energisparlösning"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Konstläge"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Automatisk HDR-bearbetning"
+      },
+      "ip_brightness_optimization": {
+        "name": "Optimering av ljusstyrka"
+      },
+      "ip_motion_lighting": {
+        "name": "Rörelsebelysning"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Energisparlösning (IP Control)"
       }
     },
     "button": {
@@ -62,6 +110,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Oskärpereducering"
+      },
+      "ip_judder_reduction": {
+        "name": "Skakreducering"
       }
     }
   }

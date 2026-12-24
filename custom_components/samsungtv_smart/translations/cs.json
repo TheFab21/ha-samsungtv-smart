@@ -47,11 +47,59 @@
           "180": "3 hod.",
           "240": "4 hod."
         }
+      },
+      "ip_local_dimming": {
+        "name": "Místní ztmavení"
+      },
+      "ip_peak_brightness": {
+        "name": "Maximální jas"
+      },
+      "ip_digital_clean_view": {
+        "name": "Redukce šumu"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Mapování tónů HDR"
+      },
+      "ip_color_space": {
+        "name": "Barevný prostor (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "Barevný prostor"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Zvýraznění kontrastu (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Zvýraznění kontrastu"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Použít nastavení obrazu"
+      },
+      "qs_picture_size": {
+        "name": "Velikost obrazu"
+      },
+      "qs_picture_clarity": {
+        "name": "Zřetelnost obrazu"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Řešení úspory energie"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Režim Umění"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Automatický remastering do HDR"
+      },
+      "ip_brightness_optimization": {
+        "name": "Optimalizace jasu"
+      },
+      "ip_motion_lighting": {
+        "name": "Osvětlení dle pohybu"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Řešení úspory energie (IP Control)"
       }
     },
     "button": {
@@ -62,6 +110,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Redukce rozostření"
+      },
+      "ip_judder_reduction": {
+        "name": "Redukce vibrací"
       }
     }
   }

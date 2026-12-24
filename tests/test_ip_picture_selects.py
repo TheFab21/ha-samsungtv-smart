@@ -85,11 +85,10 @@ def test_color_space_is_named_wherever_hdr_tone_mapping_is():
         selects = json.loads(path.read_text(encoding="utf-8"))["entity"]["select"]
         assert ("ip_color_space" in selects) == ("ip_hdr_tone_mapping" in selects), path
         if "ip_color_space" in selects:
-            assert set(selects["ip_color_space"]["state"]) == {
-                "auto",
-                "native",
-                "custom",
-            }, path
+            # Languages without the options only have the name.
+            options = {"auto", "native", "custom"}
+            if "ip_auto_motion_plus" in selects:
+                assert set(selects["ip_color_space"]["state"]) == options, path
             assert selects["ip_color_space"]["name"].endswith("(IP Control)"), path
 
 

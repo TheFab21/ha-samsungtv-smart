@@ -47,11 +47,62 @@
           "180": "3 hodín",
           "240": "4 hodín"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Lokálne stmievanie"
+      },
+      "ip_peak_brightness": {
+        "name": "Najvyšší jas"
+      },
+      "ip_digital_clean_view": {
+        "name": "Redukcia šumu"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Mapovanie odtieňa HDR"
+      },
+      "ip_color_space": {
+        "name": "Farebný priestor (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "Farebný priestor"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Vylepšenie kontrastu (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Vylepšenie kontrastu"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Použiť nastavenia obrazu"
+      },
+      "qs_picture_size": {
+        "name": "Veľkosť obrazu"
+      },
+      "qs_picture_clarity": {
+        "name": "Jasnosť obrazu"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Riešenie na úsporu energie"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Režim Umenie"
+      },
+      "ip_led_clear_motion": {
+        "name": "Čistota pohybu LED"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Automatické remasterovanie HDR"
+      },
+      "ip_brightness_optimization": {
+        "name": "Optimalizácia jasu"
+      },
+      "ip_motion_lighting": {
+        "name": "Pohybové osvetlenie"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Riešenie na úsporu energie (IP Control)"
       }
     },
     "button": {
@@ -62,6 +113,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Redukcia rozmazania"
+      },
+      "ip_judder_reduction": {
+        "name": "Redukcia trhania"
       }
     }
   }

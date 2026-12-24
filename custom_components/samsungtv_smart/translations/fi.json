@@ -47,11 +47,62 @@
           "180": "3 tuntia",
           "240": "4 tuntia"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Paikallinen himmennys"
+      },
+      "ip_peak_brightness": {
+        "name": "Huippukirkkaus"
+      },
+      "ip_digital_clean_view": {
+        "name": "Kohinanpoisto"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "HDR-värisävymääritys"
+      },
+      "ip_color_space": {
+        "name": "Väriavaruus (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "Väriavaruus"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Kontrastin parannus (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Kontrastin parannus"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Käytä kuva-asetuksia"
+      },
+      "qs_picture_size": {
+        "name": "Kuvakoko"
+      },
+      "qs_picture_clarity": {
+        "name": "Kuvan selkeys"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Energiansäästöratkaisu"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Taidetila"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Selkeä liike"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Automaattinen HDR-masterointi"
+      },
+      "ip_brightness_optimization": {
+        "name": "Kirkkauden optimointi"
+      },
+      "ip_motion_lighting": {
+        "name": "Liikevalaisu"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Energiansäästöratkaisu (IP Control)"
       }
     },
     "button": {
@@ -62,6 +113,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Epätarkkuuden vähennys"
+      },
+      "ip_judder_reduction": {
+        "name": "Värinän vähennys"
       }
     }
   }

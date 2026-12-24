@@ -47,11 +47,59 @@
           "180": "3 год.",
           "240": "4 год."
         }
+      },
+      "ip_local_dimming": {
+        "name": "Локальне затінення"
+      },
+      "ip_peak_brightness": {
+        "name": "Пікова яскравість"
+      },
+      "ip_digital_clean_view": {
+        "name": "Зменшення шуму"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Зіставлення тонів HDR"
+      },
+      "ip_color_space": {
+        "name": "Колірний простір (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "Колірний простір"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Підсилювач контрастності (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Підсилювач контрастності"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Застосувати параметри зображення"
+      },
+      "qs_picture_size": {
+        "name": "Формат зображення"
+      },
+      "qs_picture_clarity": {
+        "name": "Чіткість зображення"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Технології енергозбереження"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Режим перегляду картин"
+      },
+      "ip_led_clear_motion": {
+        "name": "Чіткий рух LED"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Автоматичне оновлення якості до HDR"
+      },
+      "ip_brightness_optimization": {
+        "name": "Оптимізація яскравості"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Технології енергозбереження (IP Control)"
       }
     },
     "button": {
@@ -62,6 +110,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Зменшення розмитості"
+      },
+      "ip_judder_reduction": {
+        "name": "Зменшення мерехтіння"
       }
     }
   }

@@ -47,11 +47,62 @@
           "180": "3 tundi",
           "240": "4 tundi"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Kohalik hämardamine"
+      },
+      "ip_peak_brightness": {
+        "name": "Suurim heledus"
+      },
+      "ip_digital_clean_view": {
+        "name": "Müravähendus"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "HDR-i toonivastendus"
+      },
+      "ip_color_space": {
+        "name": "Värvikooslus (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "Värvikooslus"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Kontrastsuse parandaja (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Kontrastsuse parandaja"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Rakenda pildi seaded"
+      },
+      "qs_picture_size": {
+        "name": "Pildi suurus"
+      },
+      "qs_picture_clarity": {
+        "name": "Pildi selgus"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Energiasäästulahendus"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Kunstirežiim"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED-ide selge liikumine"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Automaatne HDR-järeltöötlus"
+      },
+      "ip_brightness_optimization": {
+        "name": "Heleduse optimeerimine"
+      },
+      "ip_motion_lighting": {
+        "name": "Liikumisvalgustus"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Energiasäästulahendus (IP Control)"
       }
     },
     "button": {
@@ -62,6 +113,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Hägususe vähendus"
+      },
+      "ip_judder_reduction": {
+        "name": "Värinavähendus"
       }
     }
   }

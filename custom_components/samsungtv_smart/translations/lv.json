@@ -47,11 +47,62 @@
           "180": "3 stundas",
           "240": "4 stundas"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Vietējā aptumšošana"
+      },
+      "ip_peak_brightness": {
+        "name": "Maksimālais spilgtums"
+      },
+      "ip_digital_clean_view": {
+        "name": "Trokšņu samazināšana"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "HDR toņa kartēšana"
+      },
+      "ip_color_space": {
+        "name": "Krāsu intervāls (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "Krāsu intervāls"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Kontrasta uzlabotājs (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Kontrasta uzlabotājs"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Lietot attēla iestatījumus"
+      },
+      "qs_picture_size": {
+        "name": "Attēla izmērs"
+      },
+      "qs_picture_clarity": {
+        "name": "Attēla skaidrība"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Enerģijas taupīšanas risinājums"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Mākslas režīms"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED: skaidras kustības"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Automātiska HDR pārveidošana"
+      },
+      "ip_brightness_optimization": {
+        "name": "Spilgtuma optimizācija"
+      },
+      "ip_motion_lighting": {
+        "name": "Kustības apgaismojums"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Enerģijas taupīšanas risinājums (IP Control)"
       }
     },
     "button": {
@@ -62,6 +113,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Izplūduma samazināšana"
+      },
+      "ip_judder_reduction": {
+        "name": "Vibrāciju samazināšana"
       }
     }
   }

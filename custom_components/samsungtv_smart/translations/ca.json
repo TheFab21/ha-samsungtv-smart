@@ -47,11 +47,59 @@
           "180": "3 hores",
           "240": "4 hores"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Atenuació local"
+      },
+      "ip_peak_brightness": {
+        "name": "Brillantor màxima"
+      },
+      "ip_digital_clean_view": {
+        "name": "Reducció de soroll"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Mapatge de tons HDR"
+      },
+      "ip_color_space": {
+        "name": "Espai de color (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "Espai de color"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Optimitzador de contrast (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Optimitzador de contrast"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Aplicar els ajustaments d'imatge"
+      },
+      "qs_picture_size": {
+        "name": "Mida d'imatge"
+      },
+      "qs_picture_clarity": {
+        "name": "Claredat d'imatge"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Solució d'estalvi d'energia"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Mode artístic"
+      },
+      "ip_led_clear_motion": {
+        "name": "Moviment clar de LED"
+      },
+      "ip_brightness_optimization": {
+        "name": "Optimització de brillantor"
+      },
+      "ip_motion_lighting": {
+        "name": "Llum de moviment"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Solució d'estalvi d'energia (IP Control)"
       }
     },
     "button": {
@@ -62,6 +110,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Reducció del desenfocament"
+      },
+      "ip_judder_reduction": {
+        "name": "Reducció de vibració"
       }
     }
   }

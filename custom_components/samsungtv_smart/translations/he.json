@@ -47,11 +47,59 @@
           "180": "3 שעות",
           "240": "4 שעות"
         }
+      },
+      "ip_local_dimming": {
+        "name": "עמעום מקומי"
+      },
+      "ip_peak_brightness": {
+        "name": "בהירות שיא"
+      },
+      "ip_digital_clean_view": {
+        "name": "הפחתת רעשים"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "מיפוי גוון של HDR"
+      },
+      "ip_color_space": {
+        "name": "מרחב צבעים (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "מרחב צבעים"
+      },
+      "ip_contrast_enhancer": {
+        "name": "מגביר ניגודיות (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "מגביר ניגודיות"
+      },
+      "ip_apply_picture_settings": {
+        "name": "החל הגדרות תמונה"
+      },
+      "qs_picture_size": {
+        "name": "גודל תמונה"
+      },
+      "qs_picture_clarity": {
+        "name": "חדות תמונה"
+      },
+      "qs_energy_saving_solution": {
+        "name": "פתרון חיסכון באנרגיה"
       }
     },
     "switch": {
       "art_mode": {
         "name": "מצב 'אמנות'"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "הרחבת HDR אוטומטית"
+      },
+      "ip_brightness_optimization": {
+        "name": "מיטוב בהירות"
+      },
+      "ip_motion_lighting": {
+        "name": "תאורת תנועה"
+      },
+      "ip_energy_saving_solution": {
+        "name": "פתרון חיסכון באנרגיה (IP Control)"
       }
     },
     "button": {
@@ -62,6 +110,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "הפחתת טשטוש"
+      },
+      "ip_judder_reduction": {
+        "name": "הפחתת רעידות"
       }
     }
   }

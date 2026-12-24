@@ -47,11 +47,62 @@
           "180": "3 ore",
           "240": "4 ore"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Întunecare locală"
+      },
+      "ip_peak_brightness": {
+        "name": "Luminozitate maximă"
+      },
+      "ip_digital_clean_view": {
+        "name": "Reducere zgomot"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Mapare tonuri HDR"
+      },
+      "ip_color_space": {
+        "name": "Spațiu de culoare (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "Spațiu de culoare"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Amplificator contrast (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Amplificator contrast"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Aplicare Setări imagine"
+      },
+      "qs_picture_size": {
+        "name": "Dimensiune imagine"
+      },
+      "qs_picture_clarity": {
+        "name": "Claritatea imaginii"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Soluție de economisire a energiei"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Mod Artă"
+      },
+      "ip_led_clear_motion": {
+        "name": "Mișcare clară LED"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Remasterizare automată HDR"
+      },
+      "ip_brightness_optimization": {
+        "name": "Optimizare luminozitate"
+      },
+      "ip_motion_lighting": {
+        "name": "Iluminare mișcare"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Soluție de economisire a energiei (IP Control)"
       }
     },
     "button": {
@@ -62,6 +113,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Reducere estompare"
+      },
+      "ip_judder_reduction": {
+        "name": "Reducere pâlpâire"
       }
     }
   }

@@ -47,11 +47,62 @@
           "180": "3 ساعات",
           "240": "4 ساعات"
         }
+      },
+      "ip_local_dimming": {
+        "name": "تعتيم محلي"
+      },
+      "ip_peak_brightness": {
+        "name": "ذروة السطوع"
+      },
+      "ip_digital_clean_view": {
+        "name": "تقليل الضوضاء"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "تعيين درجة اللون HDR"
+      },
+      "ip_color_space": {
+        "name": "مسافة اللون (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "مسافة اللون"
+      },
+      "ip_contrast_enhancer": {
+        "name": "محسِّن التباين (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "محسِّن التباين"
+      },
+      "ip_apply_picture_settings": {
+        "name": "تطبيق إعدادات الصورة"
+      },
+      "qs_picture_size": {
+        "name": "حجم الصورة"
+      },
+      "qs_picture_clarity": {
+        "name": "وضوح الصورة"
+      },
+      "qs_energy_saving_solution": {
+        "name": "حل توفير الطاقة"
       }
     },
     "switch": {
       "art_mode": {
         "name": "وضع الفن"
+      },
+      "ip_led_clear_motion": {
+        "name": "حركة LED واضحة"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "ريماستر HDR تلقائي"
+      },
+      "ip_brightness_optimization": {
+        "name": "تحسين السطوع"
+      },
+      "ip_motion_lighting": {
+        "name": "إضاءة الحركة"
+      },
+      "ip_energy_saving_solution": {
+        "name": "حل توفير الطاقة (IP Control)"
       }
     },
     "button": {
@@ -62,6 +113,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "تقليل التشويش"
+      },
+      "ip_judder_reduction": {
+        "name": "تقليل الاهتزاز"
       }
     }
   }

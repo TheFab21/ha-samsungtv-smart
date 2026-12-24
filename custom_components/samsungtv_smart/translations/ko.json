@@ -47,11 +47,62 @@
           "180": "3시간",
           "240": "4시간"
         }
+      },
+      "ip_local_dimming": {
+        "name": "로컬 디밍"
+      },
+      "ip_peak_brightness": {
+        "name": "피크 휘도"
+      },
+      "ip_digital_clean_view": {
+        "name": "잡음 제거"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "HDR 톤매핑"
+      },
+      "ip_color_space": {
+        "name": "색 재현 범위 (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "색 재현 범위"
+      },
+      "ip_contrast_enhancer": {
+        "name": "자동 명암 조정 (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "자동 명암 조정"
+      },
+      "ip_apply_picture_settings": {
+        "name": "화면 설정 적용"
+      },
+      "qs_picture_size": {
+        "name": "화면 크기"
+      },
+      "qs_picture_clarity": {
+        "name": "동영상 최적화"
+      },
+      "qs_energy_saving_solution": {
+        "name": "에너지 절약 솔루션"
       }
     },
     "switch": {
       "art_mode": {
         "name": "아트 모드"
+      },
+      "ip_led_clear_motion": {
+        "name": "빠른 영상 모드"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "오토 HDR 리마스터링"
+      },
+      "ip_brightness_optimization": {
+        "name": "밝기 최적화"
+      },
+      "ip_motion_lighting": {
+        "name": "모션 밝기 조정"
+      },
+      "ip_energy_saving_solution": {
+        "name": "에너지 절약 솔루션 (IP Control)"
       }
     },
     "button": {
@@ -62,6 +113,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "화면 흐림 제거"
+      },
+      "ip_judder_reduction": {
+        "name": "화면 떨림 제거"
       }
     }
   }

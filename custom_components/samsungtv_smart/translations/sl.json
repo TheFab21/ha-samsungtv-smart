@@ -47,11 +47,62 @@
           "180": "3 ur",
           "240": "4 ur"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Lokalna zatemnitev"
+      },
+      "ip_peak_brightness": {
+        "name": "Največja svetlost"
+      },
+      "ip_digital_clean_view": {
+        "name": "Zmanjšanje šuma"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Preslikava odtenkov HDR"
+      },
+      "ip_color_space": {
+        "name": "Barvni prostor (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "Barvni prostor"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Izboljšava kontrasta (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Izboljšava kontrasta"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Uporabi nastavitve slike"
+      },
+      "qs_picture_size": {
+        "name": "Velikost slike"
+      },
+      "qs_picture_clarity": {
+        "name": "Jasnost slike"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Rešitev za varčevanje z energijo"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Način Umetnost"
+      },
+      "ip_led_clear_motion": {
+        "name": "Jasno gibanje LED"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Samodejna obdelava signala HDR"
+      },
+      "ip_brightness_optimization": {
+        "name": "Optimizacija svetlosti"
+      },
+      "ip_motion_lighting": {
+        "name": "Osvetljava gibanja"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Rešitev za varčevanje z energijo (IP Control)"
       }
     },
     "button": {
@@ -62,6 +113,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Zmanjšanje zameglenosti"
+      },
+      "ip_judder_reduction": {
+        "name": "Zmanjšanje tresenja"
       }
     }
   }

@@ -47,11 +47,59 @@
           "180": "3 horas",
           "240": "4 horas"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Esbatimento Local"
+      },
+      "ip_peak_brightness": {
+        "name": "Brilho Máximo"
+      },
+      "ip_digital_clean_view": {
+        "name": "Redução do Ruído"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Mapeamento de Tons HDR"
+      },
+      "ip_color_space": {
+        "name": "Espaço de Cores (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "Espaço de Cores"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Melhoramento de Contraste (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Melhoramento de Contraste"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Aplicar Definições de Imagem"
+      },
+      "qs_picture_size": {
+        "name": "Tamanho da Imagem"
+      },
+      "qs_picture_clarity": {
+        "name": "Claridade da Imagem"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Solução de Poupança de Energia"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Modo Artístico"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Remasterização HDR Auto"
+      },
+      "ip_brightness_optimization": {
+        "name": "Otimização de Brilho"
+      },
+      "ip_motion_lighting": {
+        "name": "Iluminação do Movimento"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Solução de Poupança de Energia (IP Control)"
       }
     },
     "button": {
@@ -62,6 +110,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Redução da desfocagem"
+      },
+      "ip_judder_reduction": {
+        "name": "Redução da vibração"
       }
     }
   }

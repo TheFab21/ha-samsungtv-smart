@@ -47,11 +47,56 @@
           "180": "3 val.",
           "240": "4 val."
         }
+      },
+      "ip_peak_brightness": {
+        "name": "Maksimalus šviesumas"
+      },
+      "ip_digital_clean_view": {
+        "name": "Trukdžių mažinimas"
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "HDR atspalvių išryškinimas"
+      },
+      "ip_color_space": {
+        "name": "Spalvų erdvė (IP Control)"
+      },
+      "qs_color_space": {
+        "name": "Spalvų erdvė"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Kontrasto gerintuvas (IP Control)"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Kontrasto gerintuvas"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Taikyti vaizdo nustatymus"
+      },
+      "qs_picture_size": {
+        "name": "Vaizdo dydis"
+      },
+      "qs_picture_clarity": {
+        "name": "Vaizdo aiškumas"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Energijos taupymo sprendimas"
       }
     },
     "switch": {
       "art_mode": {
         "name": "„Meno“ režimas"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Automatinis HDR pertvarkymas"
+      },
+      "ip_brightness_optimization": {
+        "name": "Šviesumo optimizavimas"
+      },
+      "ip_motion_lighting": {
+        "name": "Judesio apšvietimas"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Energijos taupymo sprendimas (IP Control)"
       }
     },
     "button": {
@@ -62,6 +107,14 @@
     "sensor": {
       "ambient_light": {
         "name": "Ambient light level"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Suliejimo mažinimas"
+      },
+      "ip_judder_reduction": {
+        "name": "Vibravimo mažinimas"
       }
     }
   }

@@ -136,5 +136,7 @@ def test_they_are_picture_writes_disabled_by_default_and_translated():
         for path in files:
             entity = json.loads(path.read_text(encoding="utf-8"))["entity"]
             translated = "ip_auto_motion_plus" in entity["select"]
-            assert (key in entity.get(domain, {})) == translated, (key, path)
+            # The other languages only have names (test_translated_setting_names).
+            if translated:
+                assert key in entity[domain], (key, path)
     assert ips.IPSettingEntity._attr_entity_registry_enabled_default is False
