@@ -14,6 +14,7 @@ from .const import (
     CONF_ART_VISION_API_KEY,
     CONF_IP_CONTROL_TOKEN,
     CONF_OAUTH_TOKEN,
+    DATA_MOBILEBFF,
     DATA_ST_POWER,
     DOMAIN,
 )
@@ -50,6 +51,13 @@ async def async_get_config_entry_diagnostics(
     power = _async_power_report(hass, entry)
     if power is not None:
         diag_data["smartthings_power_report"] = power
+
+    entry_data = hass.data[DOMAIN].get(entry.entry_id)
+    if isinstance(entry_data, dict):
+        mobilebff = entry_data.get(DATA_MOBILEBFF)
+        if flags := getattr(mobilebff, "model_flags", None):
+            # What the model has: answers most "why is this unavailable".
+            diag_data["model_flags"] = dict(flags)
 
     device_id = entry.data.get(CONF_ID, entry.entry_id)
     hass_data = _async_device_ha_info(hass, entry, device_id)

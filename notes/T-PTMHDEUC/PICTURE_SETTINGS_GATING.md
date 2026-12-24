@@ -115,6 +115,38 @@ On a QE55LS03DAUXXN, fourteen runs (`../QE55LS03DAUXXN/IPCONTROL_LIVE.md`):
   `energy_factors_*.dat` looks like the number of dimming zones (H): 504 for a 55" QN90D,
   100 for a 55" Q80D, 20 to 24 for the Frame Pro, 2 for a 55" LS03D, 1 for a 32" LS03C.
 
+## Model flags, read from the TV (T)
+
+The MobileBFF channel reads factory flags over the local network:
+`get.system.info.bool` / `.int` with `params.key` = `com.samsung/featureconf/<name>`, and
+`get.systemInfo.getValue.int` with a numbered key. Read on two Frames:
+
+| Flag | QE32LS03CBUXXN (2023) | QE55LS03DAUXXN (2024) |
+|---|---|---|
+| `product.tv_year` | 23 | 24 |
+| `ud_panel_supported` | false | true |
+| `hdr_support` | true | true |
+| key 56, local dimming | 0 | 0 |
+| `micro_dimming_type` | 2 | 5 |
+| `product.peak_brightness` | false | false |
+| `hdr.auto_remastering_support` | false | false |
+| `hdmi.quick_media_switching_support` | false | true |
+| `product.motion_plus_supported` | true | true |
+| `led_clear_motion_supported` | true | true |
+| `setting.menuitem.judder_reduction_support` | true | true |
+| `setting.menuitem.noise_reduction_support` | false | false |
+| `color_space_supported`, `color_space_mode_supported` | true | true |
+| `hdmi_black_level_auto_supported` | true | true |
+
+- They explain what the 2024 Frame refuses: no local dimming, no peak brightness, no
+  automatic HDR remastering.
+- **False is not proof of absence.** `noise_reduction_support` is false on the 2024 Frame,
+  which takes the setting. A key read with the wrong type answers `0` or `false` too, with
+  the same success code. So the integration uses the flags for diagnostics and error
+  texts, not to hide entities.
+
+## Quick Media Switching
+
 QMS in the firmware (S2): `get_disable_text()` in `libpicture-provider.so` supplies the
 message shown for a greyed picture setting and returns "This feature isn't available
 when using Quick Media Switching" when QMS is on. That text is not specific to the
