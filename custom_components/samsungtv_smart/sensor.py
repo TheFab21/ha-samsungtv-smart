@@ -377,6 +377,10 @@ SCAN_INTERVAL = timedelta(seconds=15)
 # The heavier get_content_list call is throttled separately
 # (CONF_CONTENT_LIST_INTERVAL), so this short cadence stays cheap.
 FRAME_ART_SCAN_INTERVAL = timedelta(seconds=5)
+# How long the first Frame Art refresh waits for the media player's first state:
+# up to 5 s, when the regular poll takes over anyway.
+INITIAL_REFRESH_CHECKS = 20
+INITIAL_REFRESH_CHECK_INTERVAL = 0.25
 
 
 async def async_setup_entry(  # noqa: C901
@@ -537,7 +541,7 @@ async def async_setup_entry(  # noqa: C901
 
         # Schedule first refresh in background (non-blocking)
         hass.async_create_background_task(
-            coordinator.async_request_refresh(),
+            coordinator.async_initial_refresh(),
             f"frame_art_initial_refresh_{entry.entry_id}",
         )
     else:
@@ -922,6 +926,21 @@ class FrameArtCoordinator(DataUpdateCoordinator):
         data["art_device_info"] = self._art_device_info
         data["art_picture_mode"] = self._art_picture_mode
         data["art_rotation"] = self._art_rotation
+
+    async def async_initial_refresh(self) -> None:
+        """Refresh once the media player has said what the TV is showing.
+
+        At start-up this used to run a few milliseconds before the media player
+        published its first state. With Art Mode unknown, the art-only reads were
+        sent to a TV showing an input: three timeouts in a row on a 2023 Frame,
+        which trips the art channel's wedge breaker at every restart. A media
+        player that says nothing in time (disabled entity) does not hold it back.
+        """
+        for _ in range(INITIAL_REFRESH_CHECKS):
+            if self._get_media_player_art_mode() or self._is_tv_powered_off():
+                break
+            await asyncio.sleep(INITIAL_REFRESH_CHECK_INTERVAL)
+        await self.async_request_refresh()
 
     async def _async_update_data(self) -> dict[str, Any]:  # noqa: C901
         """Fetch data from the Frame TV."""
