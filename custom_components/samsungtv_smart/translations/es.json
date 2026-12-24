@@ -430,7 +430,7 @@
         }
       },
       "ip_digital_clean_view": {
-        "name": "Reducción de ruido",
+        "name": "Reducción del ruido",
         "state": {
           "off": "Desactivado",
           "standard": "Estándar",
@@ -529,7 +529,7 @@
         "name": "Iluminación por movimiento"
       },
       "ip_led_clear_motion": {
-        "name": "LED Clear Motion"
+        "name": "Movimiento claro LED"
       },
       "ip_auto_power_saving": {
         "name": "Ahorro de energía automático"
@@ -612,7 +612,7 @@
         "name": "Reducción de desenfoque"
       },
       "ip_judder_reduction": {
-        "name": "Reducción de saltos"
+        "name": "Reducción de vibración"
       },
       "ip_backlight": {
         "name": "Retroiluminación"

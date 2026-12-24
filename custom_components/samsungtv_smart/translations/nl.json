@@ -109,7 +109,7 @@
         }
       },
       "ip_digital_clean_view": {
-        "name": "Ruisonderdrukking",
+        "name": "Ruisreductie",
         "state": {
           "off": "Uit",
           "standard": "Standaard",
@@ -299,7 +299,7 @@
         "name": "Onscherptereductie"
       },
       "ip_judder_reduction": {
-        "name": "Schokreductie"
+        "name": "Trilvermindering"
       },
       "ip_backlight": {
         "name": "Achtergrondverlichting"

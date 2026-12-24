@@ -296,10 +296,10 @@
         "name": "Gamma (BT.1886)"
       },
       "ip_blur_reduction": {
-        "name": "Unschärfereduzierung"
+        "name": "Unschärfeminderung"
       },
       "ip_judder_reduction": {
-        "name": "Ruckelreduzierung"
+        "name": "Judder-Minderung"
       },
       "ip_backlight": {
         "name": "Hintergrundbeleuchtung"

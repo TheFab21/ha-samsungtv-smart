@@ -453,7 +453,7 @@
         }
       },
       "ip_local_dimming": {
-        "name": "Helyi fényerőszabályzás",
+        "name": "Helyi sötétítés",
         "state": {
           "low": "Alacsony",
           "standard": "Normál",
@@ -529,7 +529,7 @@
         "name": "Mozgásérzékelős világítás"
       },
       "ip_led_clear_motion": {
-        "name": "LED Clear Motion"
+        "name": "LED-es képtisztaság"
       },
       "ip_auto_power_saving": {
         "name": "Automatikus energiatakarékosság"
@@ -612,7 +612,7 @@
         "name": "Elmosódáscsökkentés"
       },
       "ip_judder_reduction": {
-        "name": "Akadozáscsökkentés"
+        "name": "Torzításcsökkentés"
       },
       "ip_backlight": {
         "name": "Háttérvilágítás"
