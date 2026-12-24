@@ -15,6 +15,7 @@ from custom_components.samsungtv_smart import diagnostics
 from custom_components.samsungtv_smart import ip_settings as ips
 from custom_components.samsungtv_smart.api import mobilebff as bff
 from custom_components.samsungtv_smart.api.ipcontrol import (
+    SamsungIPControlError,
     SamsungIPControlModeLockedError,
 )
 from custom_components.samsungtv_smart.const import DATA_MOBILEBFF, DOMAIN
@@ -79,7 +80,7 @@ def test_a_tv_that_does_not_answer_is_asked_once_and_leaves_no_flags(monkeypatch
     assert client.model_flags == {}
 
 
-def _refusal(monkeypatch, key, option, flags):
+def _refusal(monkeypatch, key, option, flags, motion="Auto"):
     setting = next(s for s in ips.IP_SELECTS if s.key == key)
     channel = SimpleNamespace(model_flags=flags)
     hass = SimpleNamespace(data={DOMAIN: {"tv": {DATA_MOBILEBFF: channel}}})
@@ -92,6 +93,12 @@ def _refusal(monkeypatch, key, option, flags):
             error = SamsungIPControlModeLockedError("general advice")
             error.code = -32002
             raise error
+
+        async def async_get_setting(self, method, param):
+            assert (method, param) == ("autoMotionPlusControl", "autoMotionPlus")
+            if motion is None:
+                raise SamsungIPControlError("no answer")
+            return motion
 
     entity._client = lambda: _Ip()
     with pytest.raises(HomeAssistantError) as raised:
@@ -114,6 +121,23 @@ def test_quick_media_switching_is_not_named_on_a_model_without_it(monkeypatch):
     text = _refusal(monkeypatch, "ip_digital_clean_view", "high", flags)
     assert "Custom" in text and "Quick Media Switching" not in text
     text = _refusal(monkeypatch, "ip_hdr_tone_mapping", "static", flags)
+    assert "HDR content" in text
+
+
+def test_a_value_refused_with_custom_motion_is_not_told_to_set_it(monkeypatch):
+    flags = {"quick_media_switching": False}
+    text = _refusal(monkeypatch, "ip_digital_clean_view", "high", flags, "Custom")
+    assert "first" not in text
+    assert "this model may not have it (error -32002)" in text
+
+
+def test_the_advice_stays_when_auto_motion_plus_cannot_be_read(monkeypatch):
+    text = _refusal(monkeypatch, "ip_digital_clean_view", "high", {}, None)
+    assert "set Auto Motion Plus to Custom first" in text
+
+
+def test_other_settings_do_not_read_auto_motion_plus(monkeypatch):
+    text = _refusal(monkeypatch, "ip_hdr_tone_mapping", "static", {}, "Custom")
     assert "HDR content" in text
 
 
