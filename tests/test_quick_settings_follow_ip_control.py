@@ -94,6 +94,55 @@ def test_no_read_once_the_channel_is_closed_or_stopped():
     asyncio.run(run())
 
 
+def _push(client, *layers):
+    data = {"id": "event.setting.update", "response": {"updateElement": list(layers)}}
+    client._handle({"event": bff.EVENT, "data": json.dumps(data)})
+
+
+def test_a_setting_that_turns_grey_is_read_again_until_it_is_back(monkeypatch):
+    monkeypatch.setattr(bff, "SETTINGS_RECHECK_DELAYS", (0.01, 0.03))
+    sizes = ["16:9 standard", "Custom"]
+
+    async def run():
+        client = _client(_layer(SIZE, sizes))
+        select = _quick(client, SIZE)
+        _push(client, _layer(SIZE, sizes, dim="true"))
+        assert not select.available
+        await asyncio.sleep(0.02)
+        assert len(client._ws.sent) == 1
+        # Still grey: answered, and no further read beyond the planned one.
+        _answer(client, [_layer(SIZE, sizes, dim="true")], client._ws.sent[0]["seqId"])
+        await asyncio.sleep(0.03)
+        assert len(client._ws.sent) == 2
+        _answer(client, [_layer(SIZE, sizes)], client._ws.sent[1]["seqId"])
+        assert select.available
+        await asyncio.sleep(0.05)
+        assert len(client._ws.sent) == 2
+
+    asyncio.run(run())
+
+
+def test_only_a_setting_that_just_turned_grey_triggers_the_reads(monkeypatch):
+    monkeypatch.setattr(bff, "SETTINGS_RECHECK_DELAYS", (0.01,))
+
+    async def run():
+        client = _client(
+            _layer(SIZE, ["a", "b"], dim="true"), _layer(CLARITY, ["Off", "Auto"])
+        )
+        _push(client, _layer(SIZE, ["a", "b"], 1, dim="true"))  # was grey already
+        _push(client, _layer(CLARITY, ["Off", "Auto"], 1))  # an ordinary change
+        await asyncio.sleep(0.03)
+        assert client._ws.sent == []
+
+        _push(client, _layer(CLARITY, ["Off", "Auto"], 1, dim="true"))
+        ws = client._ws
+        await client.stop()
+        await asyncio.sleep(0.03)
+        assert ws.sent == [] and client._settings_rechecks == []
+
+    asyncio.run(run())
+
+
 def _write(key, value, monkeypatch, entry_data):
     setting = next(s for s in (*ips.IP_SELECTS, *ips.IP_SWITCHES) if s.key == key)
     hass = SimpleNamespace(data={DOMAIN: {"tv": entry_data}})
