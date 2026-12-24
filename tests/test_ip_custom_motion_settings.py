@@ -41,7 +41,9 @@ class _Client:
     async def async_set_setting(self, method, param, value):
         self.sent.append((method, param, value))
         if self.refuse:
-            raise SamsungIPControlModeLockedError("Server error (-32002)")
+            error = SamsungIPControlModeLockedError("general advice (-32002)")
+            error.code = -32002
+            raise error
         return value
 
 
@@ -107,6 +109,8 @@ def test_a_refusal_says_what_the_tv_needs(monkeypatch, key, option, words):
         asyncio.run(entity.async_select_option(option))
     for word in (*words, "-32002"):
         assert word in str(raised.value)
+    # The client's general advice would contradict the measured condition.
+    assert "general advice" not in str(raised.value)
     assert entity._live is True  # a TV-side state: the entity stays available
 
 
@@ -120,7 +124,7 @@ def test_a_refusal_without_a_known_condition_adds_none(monkeypatch):
     with pytest.raises(HomeAssistantError) as raised:
         asyncio.run(entity.async_select_option("low"))
     assert str(raised.value) == (
-        "The TV refuses this right now (Server error (-32002))"
+        "The TV refuses this right now (general advice (-32002))"
     )
 
 

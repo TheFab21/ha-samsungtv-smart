@@ -504,6 +504,9 @@
       "qs_color_space": {
         "name": "Color space"
       },
+      "qs_picture_size": {
+        "name": "Picture size"
+      },
       "qs_digital_audio_format": {
         "name": "Digital audio output format"
       },

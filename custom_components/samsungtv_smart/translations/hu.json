@@ -412,6 +412,9 @@
       "qs_color_space": {
         "name": "Színtér"
       },
+      "qs_picture_size": {
+        "name": "Képméret"
+      },
       "qs_digital_audio_format": {
         "name": "Digitális hangkimeneti formátum"
       },

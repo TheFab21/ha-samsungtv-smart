@@ -41,6 +41,7 @@ from .api.ipcontrol import (
 from .const import (
     CONF_ENABLE_IP_CONTROL,
     CONF_IP_CONTROL_TOKEN,
+    DATA_MOBILEBFF,
     DOMAIN,
     ip_control_port,
 )
@@ -95,6 +96,9 @@ class IPSetting:
     # What the TV needs before it takes a write, added to the error shown when
     # it refuses one with -32002: the code alone never says why.
     needs: str | None = None
+    # The TV also lists it in its quick settings. It does not announce there a
+    # change made over IP Control, so that list is read again after a write.
+    in_quick_settings: bool = False
 
 
 IP_SELECTS = (
@@ -105,6 +109,7 @@ IP_SELECTS = (
         "mdi:motion-play-outline",
         options={"off": "Off", "auto": "Auto", "custom": "Custom"},
         needs=NEEDS_QMS_OFF,
+        in_quick_settings=True,
     ),
     # The next four settings (this one, the two sliders and the LED Clear Motion
     # switch) are written only while Auto Motion Plus is on Custom. The menu
@@ -140,6 +145,7 @@ IP_SELECTS = (
         "contrastEnhancer",
         "mdi:contrast-box",
         options={"off": "Off", "low": "Low", "high": "High"},
+        in_quick_settings=True,
     ),
     # The menu's two values, accepted on the S99H with HDR content playing.
     # Off / On / Dynamic are refused. Frames report the menu index instead of
@@ -162,6 +168,7 @@ IP_SELECTS = (
         "colorSpace",
         "mdi:palette-outline",
         options={"auto": "Auto", "native": "Native", "custom": "Custom"},
+        in_quick_settings=True,
     ),
     # Not tried on a TV that has it. The three values and their indexes are the
     # ones of the TV's menu table. Sets without dimming zones refuse the getter
@@ -199,6 +206,7 @@ IP_SELECTS = (
             "ExternalAdaptive",
         ),
         state_field="soundMode",
+        in_quick_settings=True,
     ),
 )
 
@@ -238,6 +246,7 @@ IP_SWITCHES = (
         "energySavingSolutionControl",
         "energySavingSolution",
         "mdi:leaf-circle-outline",
+        in_quick_settings=True,
     ),
     IPSetting(
         "ip_led_clear_motion",
@@ -441,10 +450,14 @@ class IPSettingEntity:
         except SamsungIPControlModeLockedError as ex:
             # TV-side state (picture mode, input, content) - not a pairing
             # problem, so the entity stays available for the next attempt.
-            hint = f" - {self._setting.needs}" if self._setting.needs else ""
-            raise HomeAssistantError(
-                f"The TV refuses this right now{hint} ({ex})"
-            ) from ex
+            if self._setting.needs:
+                # The condition was measured: the client's general advice (picture
+                # mode, input...) would only contradict it.
+                raise HomeAssistantError(
+                    f"The TV refuses this right now: {self._setting.needs} "
+                    f"(error {ex.code})"
+                ) from ex
+            raise HomeAssistantError(f"The TV refuses this right now ({ex})") from ex
         except SamsungIPControlError as ex:
             self._clear()
             raise HomeAssistantError(f"IP Control write failed: {ex}") from ex
@@ -453,3 +466,13 @@ class IPSettingEntity:
         self._apply(echoed)
         clear_token_problem(self.hass, self._entry_id, METHOD_IP_CONTROL)
         self.async_write_ha_state()
+        if self._setting.in_quick_settings:
+            self._refresh_quick_settings()
+
+    def _refresh_quick_settings(self) -> None:
+        """Have the quick-settings entities pick up the change just written."""
+        entry_data = self.hass.data.get(DOMAIN, {}).get(self._entry_id)
+        if not isinstance(entry_data, dict):
+            return
+        if (mobilebff := entry_data.get(DATA_MOBILEBFF)) is not None:
+            mobilebff.schedule_settings_refresh()
