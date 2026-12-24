@@ -1458,6 +1458,10 @@ fails (a transient TV/WebSocket hiccup), the integration reuses a previously
 downloaded copy of that artwork as `current.jpg` instead of showing an error
 placeholder. (Contributed by @prestonmcafee.)
 
+`current.jpg` only ever shows the artwork on screen. Some TVs take a minute or
+more to serve the thumbnail of an Art Store artwork: until it arrives there is no
+picture, rather than the previous artwork's.
+
 ### Artwork Identification
 
 *Opt-in.* Identify the artwork currently on the Frame and show its **title,

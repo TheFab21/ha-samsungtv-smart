@@ -47,7 +47,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 
-from .art_files import art_dir
+from .art_files import art_dir, art_subdir
 from .const import (
     ART_CACHE_TTL_HIT,
     ART_CACHE_TTL_MISS,
@@ -926,13 +926,30 @@ async def async_identify_for_entry(
             "content_id": content_id,
         }
 
-    path = art_dir(hass, entry.entry_id, "current.jpg")
+    # The artwork's own copy, not current.jpg: that one can still be the previous
+    # artwork while the TV prepares the new thumbnail, and the answer is cached
+    # under content_id.
+    path = (
+        art_dir(
+            hass,
+            entry.entry_id,
+            art_subdir(content_id),
+            f"{content_id.replace(':', '_')}.jpg",
+        )
+        if content_id
+        else art_dir(hass, entry.entry_id, "current.jpg")
+    )
     try:
         image_bytes = await hass.async_add_executor_job(_read_file_bytes, path)
     except OSError as ex:
+        if is_store and not force:
+            # Known from an earlier run: no picture needed.
+            await cache.async_load()
+            if (hit := cache.get(content_id)) is not None:
+                return {**hit, "content_id": content_id}
         return {
             "error": f"thumbnail not available yet ({ex}); wait for the Frame "
-            "Art sensor to download current.jpg"
+            "Art sensor to download it"
         }
     _LOGGER.debug("Art identify: read thumbnail %s (%d bytes)", path, len(image_bytes))
 

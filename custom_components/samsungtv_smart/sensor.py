@@ -50,7 +50,7 @@ from .api.ipcontrol import (
     SamsungIPControlTransportError,
     SamsungIPControlUnsupportedError,
 )
-from .art_files import art_dir, art_file_url, art_url
+from .art_files import art_dir, art_file_url, art_subdir, art_url
 from .const import (
     ART_IDENTIFY_DEBOUNCE,
     CONF_API_KEY,
@@ -295,6 +295,13 @@ def _log_st_child_error(entity, what: str, ex: Exception) -> None:
 # recovers within seconds of that happening without hammering the art channel
 # on every poll.
 STORE_THUMBNAIL_RETRY_INTERVAL = 30  # seconds
+# Each miss doubles that wait, up to this: a TV that never serves an artwork
+# holds the art channel for some 25 s per attempt.
+STORE_THUMBNAIL_RETRY_MAX = 300  # seconds
+# One thumbnail attempt: the content list (5 s), the list request (15 s), then
+# the direct request (10 s) and its download. At 15 s, a TV that leaves the list
+# request unanswered never got as far as the direct one.
+THUMBNAIL_FETCH_TIMEOUT = 45  # seconds
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -799,12 +806,17 @@ class FrameArtCoordinator(DataUpdateCoordinator):
         # thumbnail (which used to block re-fetching for minutes — see
         # _has_thumbnail_for).
         self._current_thumbnail_content_id: str | None = None
+        # content_id whose "download failed" picture is in current.jpg.
+        self._placeholder_content_id: str | None = None
+        # Artworks being fetched: one fetch outlasts several polls.
+        self._thumbnail_fetching: set[str] = set()
         # Art Store (SAM-*) content the TV has not cached yet: remember which
         # content_id is pending and the earliest time to retry, so we recover
         # within seconds of the TV materializing it without re-fetching on
         # every single poll.
         self._store_retry_content_id: str | None = None
         self._store_retry_at: float | None = None
+        self._store_retry_count = 0
         # Debounce for transient content_id glitches: the TV occasionally
         # reports a spurious one-off content_id from get_current_artwork during
         # matte/select operations (a single poll returning an unrelated id,
@@ -1107,6 +1119,7 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                         "Frame Art: Thumbnail auto-fetch disabled, skipping %s",
                         content_id,
                     )
+                    self._follow_with_saved_thumbnail(content_id)
             # Re-fetch when the content changed OR we don't actually hold this
             # content's thumbnail. The check is content-aware (not just "does
             # current.jpg exist"): a stale file from a previous artwork must not
@@ -1124,9 +1137,11 @@ class FrameArtCoordinator(DataUpdateCoordinator):
             )
             if (
                 content_id
+                and self._thumbnail_fetch_enabled
                 and not thumbnail_in_backoff
                 and need_thumbnail
                 and not store_retry_waiting
+                and content_id not in self._thumbnail_fetching
             ):
                 self._log.info(
                     "Frame Art: Triggering thumbnail fetch for %s (changed: %s, has_thumbnail: %s)",
@@ -1134,13 +1149,14 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                     content_id != self._last_content_id,
                     self._has_thumbnail_for(content_id),
                 )
+                self._last_content_id = content_id
                 # Schedule thumbnail fetch as background task (non-blocking)
                 self._hass.async_create_background_task(
                     self._fetch_and_save_thumbnail(content_id),
                     f"frame_art_thumbnail_{content_id}",
                 )
-                self._last_content_id = content_id
             elif content_id and thumbnail_in_backoff:
+                self._follow_with_saved_thumbnail(content_id)
                 self._log.debug(
                     "Frame Art: Thumbnail fetch in backoff (%.0fs remaining), skipping %s",
                     self._thumbnail_backoff_until - time.time(),
@@ -1160,8 +1176,13 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                     self._has_thumbnail_for(content_id),
                 )
 
-            # If we have a saved thumbnail, use it
-            if self._has_current_thumbnail():
+            # If we have a saved thumbnail, use it, unless it is known to be
+            # another artwork's
+            if self._has_current_thumbnail() and content_id in (
+                None,
+                self._current_thumbnail_content_id,
+                self._placeholder_content_id,
+            ):
                 data["current_thumbnail_url"] = self._current_thumbnail_url()
 
             # Get artwork count (throttled, only if art_mode is on)
@@ -1388,6 +1409,61 @@ class FrameArtCoordinator(DataUpdateCoordinator):
         if self._store_retry_content_id == content_id:
             self._store_retry_content_id = None
             self._store_retry_at = None
+            self._store_retry_count = 0
+
+    def _publish_thumbnail(self) -> None:
+        """Publish a new or removed current.jpg without waiting for a poll."""
+        if self.data:
+            self.async_set_updated_data(
+                {**self.data, "current_thumbnail_url": self._current_thumbnail_url()}
+            )
+
+    def _follow_with_saved_thumbnail(self, content_id: str) -> None:
+        """The artwork changed while downloads are off or paused."""
+        if content_id == self._last_content_id:
+            return
+        self._last_content_id = content_id
+        self._hass.async_create_background_task(
+            self._show_saved_thumbnail(content_id),
+            f"frame_art_saved_thumbnail_{content_id}",
+        )
+
+    async def _show_saved_thumbnail(self, content_id: str) -> None:
+        """Follow the artwork with what is on disk, without asking the TV."""
+        if not await self._restore_current_from_cache(content_id):
+            await self._drop_other_thumbnail(content_id)
+
+    async def _drop_other_thumbnail(self, content_id: str) -> None:
+        """Remove current.jpg when it does not show ``content_id``.
+
+        The camera, the media player and dashboards show this file as the
+        artwork on screen: no picture is better than another artwork's.
+        """
+        import os
+
+        if content_id != self._last_content_id or content_id in (
+            self._current_thumbnail_content_id,
+            self._placeholder_content_id,
+        ):
+            return
+        path = art_dir(self._hass, self._entry.entry_id, "current.jpg")
+
+        def _remove() -> bool:
+            try:
+                os.remove(path)
+            except FileNotFoundError:
+                return False
+            return True
+
+        try:
+            removed = await self._hass.async_add_executor_job(_remove)
+        except OSError as ex:
+            self._log.debug("Frame Art: could not remove current.jpg: %s", ex)
+            return
+        self._current_thumbnail_content_id = None
+        self._placeholder_content_id = None
+        if removed:
+            self._publish_thumbnail()
 
     def _has_thumbnail_for(self, content_id: str) -> bool:
         """Whether current.jpg exists AND actually represents ``content_id``.
@@ -1613,12 +1689,24 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                 return file_path
 
             await self._hass.async_add_executor_job(_write_placeholder)
+            self._current_thumbnail_content_id = None
+            self._placeholder_content_id = content_id
             self._log.debug("Saved error placeholder for %s", content_id)
 
         except Exception as ex:
             self._log.debug("Error saving error placeholder: %s", ex)
 
     async def _fetch_and_save_thumbnail(self, content_id: str) -> None:
+        """Fetch a thumbnail, once at a time for each artwork."""
+        if content_id in self._thumbnail_fetching:
+            return
+        self._thumbnail_fetching.add(content_id)
+        try:
+            await self._fetch_thumbnail(content_id)
+        finally:
+            self._thumbnail_fetching.discard(content_id)
+
+    async def _fetch_thumbnail(self, content_id: str) -> None:
         """Fetch and save thumbnail in background (non-blocking).
 
         For personal photos (MY_F*) a 0-byte / failed response is usually a
@@ -1645,6 +1733,7 @@ class FrameArtCoordinator(DataUpdateCoordinator):
         # some Frame models), so the local copy is both faster and more reliable.
         if await self._restore_current_from_cache(content_id):
             return
+        await self._drop_other_thumbnail(content_id)
 
         self._log.info("Frame Art: Starting thumbnail fetch for %s", content_id)
 
@@ -1663,7 +1752,7 @@ class FrameArtCoordinator(DataUpdateCoordinator):
 
         for attempt in range(max_retries):
             try:
-                async with asyncio.timeout(15):
+                async with asyncio.timeout(THUMBNAIL_FETCH_TIMEOUT):
                     self._log.debug(
                         "Frame Art: get_thumbnail attempt %d/%d for %s",
                         attempt + 1,
@@ -1695,7 +1784,7 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                     )
 
             except asyncio.TimeoutError:
-                last_error = "timeout (15s)"
+                last_error = f"timeout ({THUMBNAIL_FETCH_TIMEOUT}s)"
                 self._log.debug(
                     "Frame Art: Timeout on attempt %d/%d for %s",
                     attempt + 1,
@@ -1717,10 +1806,10 @@ class FrameArtCoordinator(DataUpdateCoordinator):
 
         if thumbnail_data:
             www_path = art_dir(self._hass, self._entry.entry_id)
+            # The TV may have moved on to another artwork during the download.
+            on_screen = content_id == self._last_content_id
 
-            def _write_thumbnails():
-                os.makedirs(www_path, exist_ok=True)
-
+            def _write_current():
                 # Remove any stale error/DRM markers
                 for marker_name in ("current_error.txt", "current_drm.txt"):
                     marker_path = os.path.join(www_path, marker_name)
@@ -1730,10 +1819,13 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                         except OSError:
                             pass
 
-                # Save as current.jpg
-                file_path = os.path.join(www_path, "current.jpg")
-                with open(file_path, "wb") as f:
+                with open(os.path.join(www_path, "current.jpg"), "wb") as f:
                     f.write(thumbnail_data)
+
+            def _write_thumbnails():
+                os.makedirs(www_path, exist_ok=True)
+                if on_screen:
+                    _write_current()
 
                 # Also save with content_id name in the appropriate subfolder
                 if content_id.startswith("MY_F"):
@@ -1749,16 +1841,17 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                 with open(content_path, "wb") as f:
                     f.write(thumbnail_data)
 
-                self._log.info("Frame Art: Written thumbnail to %s", file_path)
-                return file_path, content_path
+                self._log.info("Frame Art: Written thumbnail to %s", content_path)
 
             await self._hass.async_add_executor_job(_write_thumbnails)
 
             self._log.info("Frame Art: Successfully saved thumbnail for %s", content_id)
             self._thumbnail_failures = 0
-            self._current_thumbnail_content_id = content_id
             self._clear_store_retry(content_id)
-            self.async_set_updated_data(self.data)
+            if on_screen:
+                self._current_thumbnail_content_id = content_id
+                self._placeholder_content_id = None
+                self._publish_thumbnail()
             return
 
         # All retries failed. Before showing an error placeholder, try to
@@ -1773,7 +1866,7 @@ class FrameArtCoordinator(DataUpdateCoordinator):
 
         # Art Store content the TV hasn't materialized yet: the failure is
         # structural (no local thumbnail exists), not a transport problem.
-        # Log it calmly and leave the current image — do NOT write an error
+        # Log it calmly and show no picture — do NOT write an error
         # placeholder or trip the global backoff. The TV caches the thumbnail a
         # little while after the content is displayed/favorited; favoriting Art
         # Store content does NOT emit an image_added broadcast (only personal
@@ -1781,16 +1874,25 @@ class FrameArtCoordinator(DataUpdateCoordinator):
         # Instead arm a short retry cooldown so the next poll after it elapses
         # re-attempts and picks the thumbnail up within seconds of it becoming
         # available, rather than stalling until the artwork happens to change.
+        if content_id != self._last_content_id:
+            return
         if is_store_content:
-            self._store_retry_content_id = content_id
-            self._store_retry_at = time.time() + STORE_THUMBNAIL_RETRY_INTERVAL
+            if self._store_retry_content_id != content_id:
+                self._store_retry_content_id = content_id
+                self._store_retry_count = 0
+            retry_in = min(
+                STORE_THUMBNAIL_RETRY_INTERVAL * 2**self._store_retry_count,
+                STORE_THUMBNAIL_RETRY_MAX,
+            )
+            self._store_retry_count += 1
+            self._store_retry_at = time.time() + retry_in
             self._log.debug(
                 "Frame Art: No thumbnail for Art Store content %s yet "
                 "(last error: %s) — the TV only caches it once it has been "
                 "displayed/favorited. Will retry in %ds.",
                 content_id,
                 last_error,
-                STORE_THUMBNAIL_RETRY_INTERVAL,
+                retry_in,
             )
             return
 
@@ -1816,19 +1918,6 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                 self._thumbnail_failures,
             )
 
-    @staticmethod
-    def _subdir_for_content(content_id: str) -> str:
-        """Classify an artwork content_id into its thumbnail subfolder.
-
-        Mirrors the classification used when thumbnails are first saved:
-        personal (MY_F*), store (SAM-*), or other.
-        """
-        if content_id.startswith("MY_F"):
-            return "personal"
-        if content_id.startswith("SAM-"):
-            return "store"
-        return "other"
-
     async def _restore_current_from_cache(
         self, content_id: str, after_failure: bool = False
     ) -> bool:
@@ -1846,9 +1935,13 @@ class FrameArtCoordinator(DataUpdateCoordinator):
         import shutil
 
         www_path = art_dir(self._hass, self._entry.entry_id)
-        subdir = self._subdir_for_content(content_id)
+        subdir = art_subdir(content_id)
         content_file = f"{content_id.replace(':', '_')}.jpg"
         cached_path = os.path.join(www_path, subdir, content_file)
+
+        if content_id != self._last_content_id:
+            # The TV moved on during the fetch: current.jpg is not ours.
+            return False
 
         def _promote() -> bool:
             if not os.path.isfile(cached_path):
@@ -1893,8 +1986,9 @@ class FrameArtCoordinator(DataUpdateCoordinator):
                 )
             self._thumbnail_failures = 0
             self._current_thumbnail_content_id = content_id
+            self._placeholder_content_id = None
             self._clear_store_retry(content_id)
-            self.async_set_updated_data(self.data)
+            self._publish_thumbnail()
 
         return promoted
 
@@ -2026,15 +2120,19 @@ class FrameArtMetadataSensor(SensorEntity):
             return
         if result.get("error"):
             _LOGGER.debug("Art metadata error: %s", result.get("error"))
-            # Startup race: current.jpg not downloaded yet — allow ONE delayed
-            # retry for this artwork (no storm: guarded per content_id).
-            if (
-                "thumbnail not available" in result["error"]
-                and self._retried_content_id != content_id
-            ):
-                self._retried_content_id = content_id
+            # The thumbnail is not downloaded yet: nothing was sent to the APIs,
+            # so try again when the Frame Art sensor changes (its thumbnail URL
+            # appears with the picture), plus ONE delayed retry in case it was
+            # already there (guarded per content_id).
+            if "thumbnail not available" in result["error"]:
                 self._handled_content_id = None
-                self._schedule_identify(content_id)
+                # What is published describes the previous artwork.
+                self._attr_native_value = None
+                self._attr_extra_state_attributes = {"content_id": content_id}
+                self.async_write_ha_state()
+                if self._retried_content_id != content_id:
+                    self._retried_content_id = content_id
+                    self._schedule_identify(content_id)
             return
         identified = bool(result.get("identified"))
         translations = result.get("translations") or {}

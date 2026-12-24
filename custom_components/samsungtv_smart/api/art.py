@@ -2230,6 +2230,15 @@ class SamsungTVAsyncArt:
                 self._log.debug(
                     "Art API: Got thumbnail (%d bytes)", len(thumbnail_data)
                 )
+                # An Art Store thumbnail on the direct path, right after the list
+                # request gave nothing: this path serves everything, so stop
+                # spending up to 15 s on the list request first.
+                if is_artstore and self._supports_thumbnail_list is None:
+                    self._log.info(
+                        "Art API: get_thumbnail_list gave nothing but the direct "
+                        "get_thumbnail works — using it from now on"
+                    )
+                    self._supports_thumbnail_list = False
 
                 return thumbnail_data
             finally:
