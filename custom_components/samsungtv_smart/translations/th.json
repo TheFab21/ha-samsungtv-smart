@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "ตัวตั้งเวลาการเคลื่อนไหว",
         "state": {
           "5": "5 นาที",
           "15": "15 นาที",
@@ -45,7 +46,9 @@
           "60": "1 ชั่วโมง",
           "120": "2 ชั่วโมง",
           "180": "3 ชั่วโมง",
-          "240": "4 ชั่วโมง"
+          "240": "4 ชั่วโมง",
+          "off": "ปิด",
+          "always": "ตลอดเวลา"
         }
       },
       "art_motion_sensitivity": {
@@ -53,16 +56,173 @@
       },
       "art_brightness_sensor": {
         "name": "เซ็นเซอร์ความสว่าง"
+      },
+      "picture_mode": {
+        "name": "โหมดภาพ",
+        "state": {
+          "dynamic": "ไดนามิก",
+          "standard": "มาตรฐาน",
+          "natural": "ธรรมชาติ",
+          "movie": "ภาพยนตร์",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "ประหยัดพลังงาน",
+          "intelligent": "ปรับให้เหมาะสมด้วย AI",
+          "ai_customization": "ปรับแต่งด้วย AI"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "โหมดเสียง"
+      },
+      "qs_ai_mode": {
+        "name": "โหมด AI"
+      },
+      "qs_energy_saving_solution": {
+        "name": "โซลูชันประหยัดพลังงาน"
+      },
+      "qs_sleep_timer": {
+        "name": "ตั้งเวลาปิด"
+      },
+      "qs_game_mode": {
+        "name": "โหมดเกม"
+      },
+      "qs_picture_clarity": {
+        "name": "ความชัดเจนของภาพ"
+      },
+      "qs_contrast_enhancer": {
+        "name": "เพิ่มความเปรียบต่าง"
+      },
+      "qs_color_tone": {
+        "name": "โทนสี"
+      },
+      "qs_color_space": {
+        "name": "ขอบเขตสี"
+      },
+      "qs_picture_size": {
+        "name": "ขนาดภาพ"
+      },
+      "qs_digital_audio_format": {
+        "name": "รูปแบบเสียงเอาต์พุตดิจิตอล"
+      },
+      "source": {
+        "name": "แหล่งสัญญาณ"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "ปิด",
+          "auto": "อัตโนมัติ",
+          "custom": "กำหนดเอง"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "ลดสัญญาณรบกวน",
+        "state": {
+          "off": "ปิด",
+          "standard": "มาตรฐาน",
+          "high": "สูง"
+        }
+      },
+      "ip_apply_picture_settings": {
+        "name": "ใช้การตั้งค่าภาพ",
+        "state": {
+          "current_source": "แหล่งสัญญาณปัจจุบัน",
+          "all_sources": "แหล่งสัญญาณทั้งหมด"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "ความสว่างสูงสุด",
+        "state": {
+          "off": "ปิด",
+          "medium": "ปานกลาง",
+          "high": "สูง"
+        }
+      },
+      "ip_local_dimming": {
+        "name": "การหรี่แสงเฉพาะจุด",
+        "state": {
+          "low": "ต่ำ",
+          "standard": "มาตรฐาน",
+          "high": "สูง"
+        }
+      },
+      "ip_contrast_enhancer": {
+        "name": "เพิ่มความเปรียบต่าง (IP Control)",
+        "state": {
+          "off": "ปิด",
+          "low": "ต่ำ",
+          "high": "สูง"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "การแมปโทน HDR",
+        "state": {
+          "active": "แอคทีฟ",
+          "static": "คงที่"
+        }
+      },
+      "ip_color_space": {
+        "name": "ขอบเขตสี (IP Control)",
+        "state": {
+          "auto": "อัตโนมัติ",
+          "native": "ดั้งเดิม",
+          "custom": "กำหนดเอง"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "โหมดเสียง (IP Control)",
+        "state": {
+          "standard": "มาตรฐาน",
+          "amplify": "ขยายเสียง",
+          "externalstandard": "ซาวด์บาร์: มาตรฐาน",
+          "external3dsurround": "ซาวด์บาร์: เสียงเซอร์ราวด์ 3D",
+          "externaldtsvirtualx": "ซาวด์บาร์: DTS Virtual:X",
+          "externalbassboost": "ซาวด์บาร์: Bass Boost",
+          "externalgame": "ซาวด์บาร์: เกม",
+          "externaladaptive": "ซาวด์บาร์: ปรับอัตโนมัติ"
+        }
+      },
+      "ip_color_tone": {
+        "name": "โทนสี (IP Control)"
+      },
+      "speaker_select": {
+        "name": "เลือกลำโพง"
+      },
+      "st_picture_mode": {
+        "name": "โหมดภาพ"
       }
     },
     "switch": {
       "art_mode": {
         "name": "โหมดศิลปะ"
+      },
+      "power": {
+        "name": "เปิด/ปิดเครื่อง"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "รีมาสเตอร์ HDR อัตโนมัติ"
+      },
+      "ip_brightness_optimization": {
+        "name": "ปรับความสว่างให้เหมาะสม"
+      },
+      "ip_motion_lighting": {
+        "name": "แสงตามการเคลื่อนไหว"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
+      },
+      "ip_auto_power_saving": {
+        "name": "ประหยัดพลังงานอัตโนมัติ"
+      },
+      "ip_energy_saving_solution": {
+        "name": "โซลูชันประหยัดพลังงาน (IP Control)"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "การรีเซ็ตความสว่าง"
+      },
+      "reboot": {
+        "name": "รีสตาร์ททีวี"
       }
     },
     "sensor": {
@@ -84,6 +244,51 @@
       },
       "art_folder_other": {
         "name": "งานศิลปะอื่นๆ"
+      },
+      "illuminance": {
+        "name": "ความส่องสว่าง"
+      },
+      "brightness_intensity": {
+        "name": "ความเข้มความสว่าง"
+      },
+      "ip_input_source": {
+        "name": "แหล่งสัญญาณเข้า"
+      },
+      "ip_picture_mode": {
+        "name": "โหมดภาพ"
+      },
+      "ip_sound_mode": {
+        "name": "โหมดเสียง"
+      },
+      "ip_picture_size": {
+        "name": "ขนาดภาพ"
+      },
+      "ip_mute": {
+        "name": "ปิดเสียง"
+      },
+      "ip_volume": {
+        "name": "ระดับเสียง"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "กำลังไฟฟ้า"
+      },
+      "st_energy": {
+        "name": "พลังงาน"
+      },
+      "st_energy_difference": {
+        "name": "ผลต่างพลังงาน"
+      },
+      "st_power_energy": {
+        "name": "พลังงานจากกำลังไฟฟ้า"
+      },
+      "st_energy_saved": {
+        "name": "พลังงานที่ประหยัดได้"
       }
     },
     "number": {
@@ -92,6 +297,33 @@
       },
       "art_color_temperature": {
         "name": "อุณหภูมิสีของโหมดศิลปะ"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_blur_reduction": {
+        "name": "ลดภาพเบลอ"
+      },
+      "ip_judder_reduction": {
+        "name": "ลดภาพสั่น"
+      },
+      "ip_backlight": {
+        "name": "แสงพื้นหลัง"
+      },
+      "ip_contrast": {
+        "name": "ความเปรียบต่าง"
+      },
+      "ip_brightness": {
+        "name": "ความสว่าง"
+      },
+      "ip_sharpness": {
+        "name": "ความคมชัด"
+      },
+      "ip_color": {
+        "name": "สี"
+      },
+      "ip_tint": {
+        "name": "โทนสีเขียว/แดง"
       }
     },
     "camera": {

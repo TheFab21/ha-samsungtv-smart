@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Hareket zamanlayıcısı",
         "state": {
           "5": "5 dakika",
           "15": "15 dakika",
@@ -45,35 +46,70 @@
           "60": "1 saat",
           "120": "2 saat",
           "180": "3 saat",
-          "240": "4 saat"
+          "240": "4 saat",
+          "off": "Kapalı",
+          "always": "Daima"
         }
       },
       "ip_local_dimming": {
-        "name": "Yerel Karartma"
+        "name": "Yerel Karartma",
+        "state": {
+          "low": "Düşük",
+          "standard": "Standart",
+          "high": "Yüksek"
+        }
       },
       "ip_peak_brightness": {
-        "name": "En Yüksek Parlaklık"
+        "name": "En Yüksek Parlaklık",
+        "state": {
+          "off": "Kapalı",
+          "medium": "Orta",
+          "high": "Yüksek"
+        }
       },
       "ip_digital_clean_view": {
-        "name": "Parazit Azaltma"
+        "name": "Parazit Azaltma",
+        "state": {
+          "off": "Kapalı",
+          "standard": "Standart",
+          "high": "Yüksek"
+        }
       },
       "ip_hdr_tone_mapping": {
-        "name": "HDR Ton Eşlemesi"
+        "name": "HDR Ton Eşlemesi",
+        "state": {
+          "active": "Aktif",
+          "static": "Statik"
+        }
       },
       "ip_color_space": {
-        "name": "Renk Alanı (IP Control)"
+        "name": "Renk Alanı (IP Control)",
+        "state": {
+          "auto": "Otomatik",
+          "native": "Doğal renk alanı",
+          "custom": "Kişisel"
+        }
       },
       "qs_color_space": {
         "name": "Renk Alanı"
       },
       "ip_contrast_enhancer": {
-        "name": "Kontrast İyileştirici (IP Control)"
+        "name": "Kontrast İyileştirici (IP Control)",
+        "state": {
+          "off": "Kapalı",
+          "low": "Düşük",
+          "high": "Yüksek"
+        }
       },
       "qs_contrast_enhancer": {
         "name": "Kontrast İyileştirici"
       },
       "ip_apply_picture_settings": {
-        "name": "Resim Ayarları'nı Uygula"
+        "name": "Resim Ayarları'nı Uygula",
+        "state": {
+          "current_source": "Geçerli Kaynak",
+          "all_sources": "Tüm Kaynaklar"
+        }
       },
       "qs_picture_size": {
         "name": "Resim Boyutu"
@@ -89,6 +125,70 @@
       },
       "art_brightness_sensor": {
         "name": "Parlaklık sensörü"
+      },
+      "picture_mode": {
+        "name": "Resim Modu",
+        "state": {
+          "dynamic": "Dinamik",
+          "standard": "Standart",
+          "natural": "Doğal",
+          "movie": "Film",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eko",
+          "intelligent": "Yapay Zeka ile Optimize Edilmiş",
+          "ai_customization": "Yapay Zeka Özelleştirmesi"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Ses Modu"
+      },
+      "qs_ai_mode": {
+        "name": "Yapay Zeka Modu"
+      },
+      "qs_sleep_timer": {
+        "name": "Kapanış Ayarı"
+      },
+      "qs_game_mode": {
+        "name": "Oyun Modu"
+      },
+      "qs_color_tone": {
+        "name": "Renk Tonu"
+      },
+      "qs_digital_audio_format": {
+        "name": "Dijital Çıkış Ses Biçimi"
+      },
+      "source": {
+        "name": "Kaynak"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Kapalı",
+          "auto": "Otomatik",
+          "custom": "Kişisel"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Ses Modu (IP Control)",
+        "state": {
+          "standard": "Standart",
+          "amplify": "Yükseltme",
+          "externalstandard": "Soundbar: Standart",
+          "external3dsurround": "Soundbar: 3D Surround",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Oyun",
+          "externaladaptive": "Soundbar: Uyarlanabilir"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Renk Tonu (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Hoparlör seçimi"
+      },
+      "st_picture_mode": {
+        "name": "Resim Modu"
       }
     },
     "switch": {
@@ -109,11 +209,20 @@
       },
       "ip_energy_saving_solution": {
         "name": "Enerji Tasarruflu Çözüm (IP Control)"
+      },
+      "power": {
+        "name": "Güç düğmesi"
+      },
+      "ip_auto_power_saving": {
+        "name": "Otomatik Güç Tasarrufu"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Parlaklık Sıfırlama"
+      },
+      "reboot": {
+        "name": "Televizyonu yeniden başlat"
       }
     },
     "sensor": {
@@ -135,6 +244,51 @@
       },
       "art_folder_other": {
         "name": "Diğer sanat eserleri"
+      },
+      "illuminance": {
+        "name": "Aydınlık şiddeti"
+      },
+      "brightness_intensity": {
+        "name": "Parlaklık yoğunluğu"
+      },
+      "ip_input_source": {
+        "name": "Giriş kaynağı"
+      },
+      "ip_picture_mode": {
+        "name": "Resim Modu"
+      },
+      "ip_sound_mode": {
+        "name": "Ses Modu"
+      },
+      "ip_picture_size": {
+        "name": "Resim Boyutu"
+      },
+      "ip_mute": {
+        "name": "Sessiz"
+      },
+      "ip_volume": {
+        "name": "Ses düzeyi"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Güç"
+      },
+      "st_energy": {
+        "name": "Enerji"
+      },
+      "st_energy_difference": {
+        "name": "Enerji farkı"
+      },
+      "st_power_energy": {
+        "name": "Güç enerjisi"
+      },
+      "st_energy_saved": {
+        "name": "Tasarruf edilen enerji"
       }
     },
     "number": {
@@ -149,6 +303,27 @@
       },
       "art_color_temperature": {
         "name": "Sanat Modu renk sıcaklığı"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Arka Işık"
+      },
+      "ip_contrast": {
+        "name": "Kontrast"
+      },
+      "ip_brightness": {
+        "name": "Parlaklık"
+      },
+      "ip_sharpness": {
+        "name": "Netlik"
+      },
+      "ip_color": {
+        "name": "Renk"
+      },
+      "ip_tint": {
+        "name": "Ton"
       }
     },
     "camera": {

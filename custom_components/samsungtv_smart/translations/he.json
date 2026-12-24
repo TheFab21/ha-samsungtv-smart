@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "טיימר תנועה",
         "state": {
           "5": "5 דקות",
           "15": "15 דקות",
@@ -45,35 +46,70 @@
           "60": "שעה 1",
           "120": "2 שעות",
           "180": "3 שעות",
-          "240": "4 שעות"
+          "240": "4 שעות",
+          "off": "כבוי",
+          "always": "תמיד"
         }
       },
       "ip_local_dimming": {
-        "name": "עמעום מקומי"
+        "name": "עמעום מקומי",
+        "state": {
+          "low": "נמוך",
+          "standard": "רגיל",
+          "high": "גבוה"
+        }
       },
       "ip_peak_brightness": {
-        "name": "בהירות שיא"
+        "name": "בהירות שיא",
+        "state": {
+          "off": "כבוי",
+          "medium": "בינוני",
+          "high": "גבוה"
+        }
       },
       "ip_digital_clean_view": {
-        "name": "הפחתת רעשים"
+        "name": "הפחתת רעשים",
+        "state": {
+          "off": "כבוי",
+          "standard": "רגיל",
+          "high": "גבוה"
+        }
       },
       "ip_hdr_tone_mapping": {
-        "name": "מיפוי גוון של HDR"
+        "name": "מיפוי גוון של HDR",
+        "state": {
+          "active": "פעיל",
+          "static": "סטטי"
+        }
       },
       "ip_color_space": {
-        "name": "מרחב צבעים (IP Control)"
+        "name": "מרחב צבעים (IP Control)",
+        "state": {
+          "auto": "אוטומטי",
+          "native": "מקורי",
+          "custom": "מותאם אישית"
+        }
       },
       "qs_color_space": {
         "name": "מרחב צבעים"
       },
       "ip_contrast_enhancer": {
-        "name": "מגביר ניגודיות (IP Control)"
+        "name": "מגביר ניגודיות (IP Control)",
+        "state": {
+          "off": "כבוי",
+          "low": "נמוך",
+          "high": "גבוה"
+        }
       },
       "qs_contrast_enhancer": {
         "name": "מגביר ניגודיות"
       },
       "ip_apply_picture_settings": {
-        "name": "החל הגדרות תמונה"
+        "name": "החל הגדרות תמונה",
+        "state": {
+          "current_source": "מקור נוכחי",
+          "all_sources": "כל המקורות"
+        }
       },
       "qs_picture_size": {
         "name": "גודל תמונה"
@@ -89,6 +125,70 @@
       },
       "art_brightness_sensor": {
         "name": "חיישן בהירות"
+      },
+      "picture_mode": {
+        "name": "מצב תמונה",
+        "state": {
+          "dynamic": "דינמי",
+          "standard": "רגיל",
+          "natural": "טבעי",
+          "movie": "סרט",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eco",
+          "intelligent": "ממוטב באמצעות AI",
+          "ai_customization": "התאמה אישית באמצעות AI"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "מצב קול"
+      },
+      "qs_ai_mode": {
+        "name": "מצב AI"
+      },
+      "qs_sleep_timer": {
+        "name": "טיימר שינה"
+      },
+      "qs_game_mode": {
+        "name": "מצב משחק"
+      },
+      "qs_color_tone": {
+        "name": "גוון צבע"
+      },
+      "qs_digital_audio_format": {
+        "name": "פורמט שמע של פלט דיגיטלי"
+      },
+      "source": {
+        "name": "מקור"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "כבוי",
+          "auto": "אוטומטי",
+          "custom": "מותאם אישית"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "מצב קול (IP Control)",
+        "state": {
+          "standard": "רגיל",
+          "amplify": "מוגבר",
+          "externalstandard": "Soundbar: רגיל",
+          "external3dsurround": "Soundbar: סראונד 3D",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: משחק",
+          "externaladaptive": "Soundbar: מסתגל"
+        }
+      },
+      "ip_color_tone": {
+        "name": "גוון צבע (IP Control)"
+      },
+      "speaker_select": {
+        "name": "בחירת רמקול"
+      },
+      "st_picture_mode": {
+        "name": "מצב תמונה"
       }
     },
     "switch": {
@@ -106,11 +206,23 @@
       },
       "ip_energy_saving_solution": {
         "name": "פתרון חיסכון באנרגיה (IP Control)"
+      },
+      "power": {
+        "name": "הפעלה"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
+      },
+      "ip_auto_power_saving": {
+        "name": "חיסכון אוטומטי באנרגיה"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "איפוס הבהירות"
+      },
+      "reboot": {
+        "name": "הפעלה מחדש של הטלוויזיה"
       }
     },
     "sensor": {
@@ -132,6 +244,51 @@
       },
       "art_folder_other": {
         "name": "יצירות אמנות אחרות"
+      },
+      "illuminance": {
+        "name": "עוצמת הארה"
+      },
+      "brightness_intensity": {
+        "name": "עוצמת בהירות"
+      },
+      "ip_input_source": {
+        "name": "מקור קלט"
+      },
+      "ip_picture_mode": {
+        "name": "מצב תמונה"
+      },
+      "ip_sound_mode": {
+        "name": "מצב קול"
+      },
+      "ip_picture_size": {
+        "name": "גודל תמונה"
+      },
+      "ip_mute": {
+        "name": "השתקה"
+      },
+      "ip_volume": {
+        "name": "עוצמת קול"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "הספק"
+      },
+      "st_energy": {
+        "name": "אנרגיה"
+      },
+      "st_energy_difference": {
+        "name": "הפרש אנרגיה"
+      },
+      "st_power_energy": {
+        "name": "אנרגיית הספק"
+      },
+      "st_energy_saved": {
+        "name": "אנרגיה שנחסכה"
       }
     },
     "number": {
@@ -146,6 +303,27 @@
       },
       "art_color_temperature": {
         "name": "טמפרטורת הצבע של מצב 'אמנות'"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "תאורה אחורית"
+      },
+      "ip_contrast": {
+        "name": "ניגודיות"
+      },
+      "ip_brightness": {
+        "name": "בהירות"
+      },
+      "ip_sharpness": {
+        "name": "חדות"
+      },
+      "ip_color": {
+        "name": "צבע"
+      },
+      "ip_tint": {
+        "name": "גוון"
       }
     },
     "camera": {

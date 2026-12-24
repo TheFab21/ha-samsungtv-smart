@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Liikeajastin",
         "state": {
           "5": "5 minuuttia",
           "15": "15 min",
@@ -45,35 +46,70 @@
           "60": "1 tunti",
           "120": "2 tuntia",
           "180": "3 tuntia",
-          "240": "4 tuntia"
+          "240": "4 tuntia",
+          "off": "Ei käytössä",
+          "always": "Aina"
         }
       },
       "ip_local_dimming": {
-        "name": "Paikallinen himmennys"
+        "name": "Paikallinen himmennys",
+        "state": {
+          "low": "Pieni",
+          "standard": "Vakio",
+          "high": "Suuri"
+        }
       },
       "ip_peak_brightness": {
-        "name": "Huippukirkkaus"
+        "name": "Huippukirkkaus",
+        "state": {
+          "off": "Ei käytössä",
+          "medium": "Keskitaso",
+          "high": "Suuri"
+        }
       },
       "ip_digital_clean_view": {
-        "name": "Kohinanpoisto"
+        "name": "Kohinanpoisto",
+        "state": {
+          "off": "Ei käytössä",
+          "standard": "Vakio",
+          "high": "Suuri"
+        }
       },
       "ip_hdr_tone_mapping": {
-        "name": "HDR-värisävymääritys"
+        "name": "HDR-värisävymääritys",
+        "state": {
+          "active": "Aktiivinen",
+          "static": "Staattinen"
+        }
       },
       "ip_color_space": {
-        "name": "Väriavaruus (IP Control)"
+        "name": "Väriavaruus (IP Control)",
+        "state": {
+          "auto": "Automaattinen",
+          "native": "Natiivi",
+          "custom": "Muunneltu"
+        }
       },
       "qs_color_space": {
         "name": "Väriavaruus"
       },
       "ip_contrast_enhancer": {
-        "name": "Kontrastin parannus (IP Control)"
+        "name": "Kontrastin parannus (IP Control)",
+        "state": {
+          "off": "Ei käytössä",
+          "low": "Pieni",
+          "high": "Suuri"
+        }
       },
       "qs_contrast_enhancer": {
         "name": "Kontrastin parannus"
       },
       "ip_apply_picture_settings": {
-        "name": "Käytä kuva-asetuksia"
+        "name": "Käytä kuva-asetuksia",
+        "state": {
+          "current_source": "Nykyinen lähde",
+          "all_sources": "Kaikki lähteet"
+        }
       },
       "qs_picture_size": {
         "name": "Kuvakoko"
@@ -89,6 +125,70 @@
       },
       "art_brightness_sensor": {
         "name": "Kirkkausanturi"
+      },
+      "picture_mode": {
+        "name": "Kuvatila",
+        "state": {
+          "dynamic": "Dynaaminen",
+          "standard": "Vakio",
+          "natural": "Luonnollinen",
+          "movie": "Elokuva",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eco",
+          "intelligent": "Tekoälyn avulla optimoitu",
+          "ai_customization": "Tekoälypohjainen mukautus"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Äänitila"
+      },
+      "qs_ai_mode": {
+        "name": "Tekoälytila"
+      },
+      "qs_sleep_timer": {
+        "name": "Uniajastin"
+      },
+      "qs_game_mode": {
+        "name": "Pelitila"
+      },
+      "qs_color_tone": {
+        "name": "Värisävy"
+      },
+      "qs_digital_audio_format": {
+        "name": "Digitaalisen lähdön äänimuoto"
+      },
+      "source": {
+        "name": "Lähde"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Ei käytössä",
+          "auto": "Automaattinen",
+          "custom": "Muunneltu"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Äänitila (IP Control)",
+        "state": {
+          "standard": "Vakio",
+          "amplify": "Vahvista",
+          "externalstandard": "Soundbar: Vakio",
+          "external3dsurround": "Soundbar: 3D-tilaääni",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Peli",
+          "externaladaptive": "Soundbar: Mukautuva"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Värisävy (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Valitse kaiutin"
+      },
+      "st_picture_mode": {
+        "name": "Kuvatila"
       }
     },
     "switch": {
@@ -109,11 +209,20 @@
       },
       "ip_energy_saving_solution": {
         "name": "Energiansäästöratkaisu (IP Control)"
+      },
+      "power": {
+        "name": "Virta"
+      },
+      "ip_auto_power_saving": {
+        "name": "Automaattinen virransäästö"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Kirkkauden nollaus"
+      },
+      "reboot": {
+        "name": "Käynnistä televisio uudelleen"
       }
     },
     "sensor": {
@@ -135,6 +244,51 @@
       },
       "art_folder_other": {
         "name": "Muut taideteokset"
+      },
+      "illuminance": {
+        "name": "Valaistusvoimakkuus"
+      },
+      "brightness_intensity": {
+        "name": "Kirkkauden voimakkuus"
+      },
+      "ip_input_source": {
+        "name": "Tulolähde"
+      },
+      "ip_picture_mode": {
+        "name": "Kuvatila"
+      },
+      "ip_sound_mode": {
+        "name": "Äänitila"
+      },
+      "ip_picture_size": {
+        "name": "Kuvakoko"
+      },
+      "ip_mute": {
+        "name": "Mykistys"
+      },
+      "ip_volume": {
+        "name": "Äänenvoimakkuus"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Teho"
+      },
+      "st_energy": {
+        "name": "Energia"
+      },
+      "st_energy_difference": {
+        "name": "Energiaero"
+      },
+      "st_power_energy": {
+        "name": "Tehoenergia"
+      },
+      "st_energy_saved": {
+        "name": "Säästetty energia"
       }
     },
     "number": {
@@ -149,6 +303,27 @@
       },
       "art_color_temperature": {
         "name": "Taidetilan värilämpötila"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Taustavalo"
+      },
+      "ip_contrast": {
+        "name": "Kontrasti"
+      },
+      "ip_brightness": {
+        "name": "Kirkkaus"
+      },
+      "ip_sharpness": {
+        "name": "Terävyys"
+      },
+      "ip_color": {
+        "name": "Väri"
+      },
+      "ip_tint": {
+        "name": "Sävy"
       }
     },
     "camera": {

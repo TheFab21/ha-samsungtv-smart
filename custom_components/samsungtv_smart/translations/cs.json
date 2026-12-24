@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Časovač pohybu",
         "state": {
           "5": "5 minut",
           "15": "15 minut",
@@ -45,35 +46,70 @@
           "60": "1 hodina",
           "120": "2 hod.",
           "180": "3 hod.",
-          "240": "4 hod."
+          "240": "4 hod.",
+          "off": "Vypnuto",
+          "always": "Vždy"
         }
       },
       "ip_local_dimming": {
-        "name": "Místní ztmavení"
+        "name": "Místní ztmavení",
+        "state": {
+          "low": "Nízký",
+          "standard": "Standardní",
+          "high": "Vysoký"
+        }
       },
       "ip_peak_brightness": {
-        "name": "Maximální jas"
+        "name": "Maximální jas",
+        "state": {
+          "off": "Vypnuto",
+          "medium": "Střední",
+          "high": "Vysoký"
+        }
       },
       "ip_digital_clean_view": {
-        "name": "Redukce šumu"
+        "name": "Redukce šumu",
+        "state": {
+          "off": "Vypnuto",
+          "standard": "Standardní",
+          "high": "Vysoký"
+        }
       },
       "ip_hdr_tone_mapping": {
-        "name": "Mapování tónů HDR"
+        "name": "Mapování tónů HDR",
+        "state": {
+          "active": "Aktivní",
+          "static": "Statické"
+        }
       },
       "ip_color_space": {
-        "name": "Barevný prostor (IP Control)"
+        "name": "Barevný prostor (IP Control)",
+        "state": {
+          "auto": "Automaticky",
+          "native": "Nativní",
+          "custom": "Vlastní"
+        }
       },
       "qs_color_space": {
         "name": "Barevný prostor"
       },
       "ip_contrast_enhancer": {
-        "name": "Zvýraznění kontrastu (IP Control)"
+        "name": "Zvýraznění kontrastu (IP Control)",
+        "state": {
+          "off": "Vypnuto",
+          "low": "Nízký",
+          "high": "Vysoký"
+        }
       },
       "qs_contrast_enhancer": {
         "name": "Zvýraznění kontrastu"
       },
       "ip_apply_picture_settings": {
-        "name": "Použít nastavení obrazu"
+        "name": "Použít nastavení obrazu",
+        "state": {
+          "current_source": "Aktuální zdroj",
+          "all_sources": "Všechny zdroje"
+        }
       },
       "qs_picture_size": {
         "name": "Velikost obrazu"
@@ -89,6 +125,70 @@
       },
       "art_brightness_sensor": {
         "name": "Snímač jasu"
+      },
+      "picture_mode": {
+        "name": "Režim obrazu",
+        "state": {
+          "dynamic": "Dynamický",
+          "standard": "Standardní",
+          "natural": "Přirozený",
+          "movie": "Film",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eko",
+          "intelligent": "Optimalizováno pomocí AI",
+          "ai_customization": "Přizpůsobení pomocí AI"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Zvukový režim"
+      },
+      "qs_ai_mode": {
+        "name": "Režim AI"
+      },
+      "qs_sleep_timer": {
+        "name": "Časovač vypnutí"
+      },
+      "qs_game_mode": {
+        "name": "Herní režim"
+      },
+      "qs_color_tone": {
+        "name": "Tón barev"
+      },
+      "qs_digital_audio_format": {
+        "name": "Formát digitálního výstupu zvuku"
+      },
+      "source": {
+        "name": "Zdroj"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Vypnuto",
+          "auto": "Automaticky",
+          "custom": "Vlastní"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Zvukový režim (IP Control)",
+        "state": {
+          "standard": "Standardní",
+          "amplify": "Zesílení",
+          "externalstandard": "Soundbar: Standardní",
+          "external3dsurround": "Soundbar: Prostorový zvuk 3D",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Hra",
+          "externaladaptive": "Soundbar: Adaptivní"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Tón barev (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Volba reproduktoru"
+      },
+      "st_picture_mode": {
+        "name": "Režim obrazu"
       }
     },
     "switch": {
@@ -106,11 +206,23 @@
       },
       "ip_energy_saving_solution": {
         "name": "Řešení úspory energie (IP Control)"
+      },
+      "power": {
+        "name": "Napájení"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
+      },
+      "ip_auto_power_saving": {
+        "name": "Automatická úspora energie"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Obnovení jasu"
+      },
+      "reboot": {
+        "name": "Restartovat televizor"
       }
     },
     "sensor": {
@@ -132,6 +244,51 @@
       },
       "art_folder_other": {
         "name": "Ostatní umělecká díla"
+      },
+      "illuminance": {
+        "name": "Osvětlenost"
+      },
+      "brightness_intensity": {
+        "name": "Intenzita jasu"
+      },
+      "ip_input_source": {
+        "name": "Vstupní zdroj"
+      },
+      "ip_picture_mode": {
+        "name": "Režim obrazu"
+      },
+      "ip_sound_mode": {
+        "name": "Zvukový režim"
+      },
+      "ip_picture_size": {
+        "name": "Velikost obrazu"
+      },
+      "ip_mute": {
+        "name": "Ztlumení"
+      },
+      "ip_volume": {
+        "name": "Hlasitost"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Výkon"
+      },
+      "st_energy": {
+        "name": "Energie"
+      },
+      "st_energy_difference": {
+        "name": "Rozdíl energie"
+      },
+      "st_power_energy": {
+        "name": "Energie výkonu"
+      },
+      "st_energy_saved": {
+        "name": "Ušetřená energie"
       }
     },
     "number": {
@@ -146,6 +303,27 @@
       },
       "art_color_temperature": {
         "name": "Teplota barev režimu Umění"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Podsvícení"
+      },
+      "ip_contrast": {
+        "name": "Kontrast"
+      },
+      "ip_brightness": {
+        "name": "Jas"
+      },
+      "ip_sharpness": {
+        "name": "Ostrost"
+      },
+      "ip_color": {
+        "name": "Barva"
+      },
+      "ip_tint": {
+        "name": "Odstín"
       }
     },
     "camera": {

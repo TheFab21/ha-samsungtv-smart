@@ -1,4 +1,4 @@
-"""Names of the picture settings in the languages that only have names."""
+"""Every language names every entity and every option."""
 
 import json
 from pathlib import Path
@@ -7,6 +7,7 @@ import pytest
 
 ROOT = Path(__file__).parents[1] / "custom_components" / "samsungtv_smart"
 SUFFIX = " (IP Control)"
+LANGUAGES = sorted((ROOT / "translations").glob("*.json"))
 
 
 def _entity(path):
@@ -14,28 +15,33 @@ def _entity(path):
 
 
 STRINGS = _entity(ROOT / "strings.json")
-PARTIAL = [
-    path
-    for path in sorted((ROOT / "translations").glob("*.json"))
-    if "ip_auto_motion_plus" not in _entity(path).get("select", {})
-]
 
 
-@pytest.mark.parametrize("path", PARTIAL, ids=lambda path: path.stem)
-def test_names_belong_to_an_entity_and_are_told_apart(path):
-    names = []
+def _shape(entity):
+    """Return the entities, each with whether it is named and its options."""
+    return {
+        (domain, key): ("name" in entry, frozenset(entry.get("state", {})))
+        for domain, entries in entity.items()
+        for key, entry in entries.items()
+    }
+
+
+@pytest.mark.parametrize("path", LANGUAGES, ids=lambda path: path.stem)
+def test_every_entity_and_option_is_translated(path):
+    assert _shape(_entity(path)) == _shape(STRINGS)
+
+
+@pytest.mark.parametrize("path", LANGUAGES, ids=lambda path: path.stem)
+def test_entities_and_options_are_told_apart(path):
     for domain, entries in _entity(path).items():
+        # The two picture modes are never offered together.
+        names = [v["name"] for k, v in entries.items() if k != "st_picture_mode"]
+        assert len(names) == len(set(names)), domain
         for key, entry in entries.items():
-            assert key in STRINGS[domain], key
-            if not key.startswith(("ip_", "qs_")):
-                continue
             name = entry["name"]
-            assert name.strip() == name and "." not in name, name
+            assert name and name.strip() == name, key
             assert name.endswith(SUFFIX) == STRINGS[domain][key]["name"].endswith(
                 SUFFIX
             ), name
-            names.append(name)
-    assert len(names) == len(set(names))
-    # Six languages are not in the TV's menu we compared with.
-    if path.stem not in {"id", "ja", "th", "vi", "zh-Hans", "zh-Hant"}:
-        assert names
+            options = list(entry.get("state", {}).values())
+            assert all(options) and len(options) == len(set(options)), key

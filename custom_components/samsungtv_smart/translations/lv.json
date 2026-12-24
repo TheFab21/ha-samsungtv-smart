@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Kustības taimeris",
         "state": {
           "5": "5 minūtes",
           "15": "15 minūtes",
@@ -45,35 +46,70 @@
           "60": "1 stunda",
           "120": "2 stundas",
           "180": "3 stundas",
-          "240": "4 stundas"
+          "240": "4 stundas",
+          "off": "Izslēgts",
+          "always": "Vienmēr"
         }
       },
       "ip_local_dimming": {
-        "name": "Vietējā aptumšošana"
+        "name": "Vietējā aptumšošana",
+        "state": {
+          "low": "Zems",
+          "standard": "Standarta",
+          "high": "Augsts"
+        }
       },
       "ip_peak_brightness": {
-        "name": "Maksimālais spilgtums"
+        "name": "Maksimālais spilgtums",
+        "state": {
+          "off": "Izslēgts",
+          "medium": "Vidējs",
+          "high": "Augsts"
+        }
       },
       "ip_digital_clean_view": {
-        "name": "Trokšņu samazināšana"
+        "name": "Trokšņu samazināšana",
+        "state": {
+          "off": "Izslēgts",
+          "standard": "Standarta",
+          "high": "Augsts"
+        }
       },
       "ip_hdr_tone_mapping": {
-        "name": "HDR toņa kartēšana"
+        "name": "HDR toņa kartēšana",
+        "state": {
+          "active": "Aktīvs",
+          "static": "Statisks"
+        }
       },
       "ip_color_space": {
-        "name": "Krāsu intervāls (IP Control)"
+        "name": "Krāsu intervāls (IP Control)",
+        "state": {
+          "auto": "Automātiski",
+          "native": "Sākotnējais",
+          "custom": "Pielāgots"
+        }
       },
       "qs_color_space": {
         "name": "Krāsu intervāls"
       },
       "ip_contrast_enhancer": {
-        "name": "Kontrasta uzlabotājs (IP Control)"
+        "name": "Kontrasta uzlabotājs (IP Control)",
+        "state": {
+          "off": "Izslēgts",
+          "low": "Zems",
+          "high": "Augsts"
+        }
       },
       "qs_contrast_enhancer": {
         "name": "Kontrasta uzlabotājs"
       },
       "ip_apply_picture_settings": {
-        "name": "Lietot attēla iestatījumus"
+        "name": "Lietot attēla iestatījumus",
+        "state": {
+          "current_source": "Pašreizējais avots",
+          "all_sources": "Visi avoti"
+        }
       },
       "qs_picture_size": {
         "name": "Attēla izmērs"
@@ -89,6 +125,70 @@
       },
       "art_brightness_sensor": {
         "name": "Spilgtuma sensors"
+      },
+      "picture_mode": {
+        "name": "Attēla režīms",
+        "state": {
+          "dynamic": "Dinamisks",
+          "standard": "Standarta",
+          "natural": "Dabīgs",
+          "movie": "Filma",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eko",
+          "intelligent": "MI optimizēts",
+          "ai_customization": "MI pielāgošana"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Skaņas režīms"
+      },
+      "qs_ai_mode": {
+        "name": "MI režīms"
+      },
+      "qs_sleep_timer": {
+        "name": "Miega taimeris"
+      },
+      "qs_game_mode": {
+        "name": "Spēļu režīms"
+      },
+      "qs_color_tone": {
+        "name": "Krāsu tonis"
+      },
+      "qs_digital_audio_format": {
+        "name": "Digitālās izvades audio formāts"
+      },
+      "source": {
+        "name": "Avots"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Izslēgts",
+          "auto": "Automātiski",
+          "custom": "Pielāgots"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Skaņas režīms (IP Control)",
+        "state": {
+          "standard": "Standarta",
+          "amplify": "Pastiprināšana",
+          "externalstandard": "Soundbar: Standarta",
+          "external3dsurround": "Soundbar: 3D visaptverošā skaņa",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Spēle",
+          "externaladaptive": "Soundbar: Adaptīvs"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Krāsu tonis (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Skaļruņa izvēle"
+      },
+      "st_picture_mode": {
+        "name": "Attēla režīms"
       }
     },
     "switch": {
@@ -109,11 +209,20 @@
       },
       "ip_energy_saving_solution": {
         "name": "Enerģijas taupīšanas risinājums (IP Control)"
+      },
+      "power": {
+        "name": "Barošana"
+      },
+      "ip_auto_power_saving": {
+        "name": "Automātiska energotaupība"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Spilgtuma atiestatīšana"
+      },
+      "reboot": {
+        "name": "Restartēt televizoru"
       }
     },
     "sensor": {
@@ -135,6 +244,51 @@
       },
       "art_folder_other": {
         "name": "Citi mākslas darbi"
+      },
+      "illuminance": {
+        "name": "Apgaismojums"
+      },
+      "brightness_intensity": {
+        "name": "Spilgtuma intensitāte"
+      },
+      "ip_input_source": {
+        "name": "Ievades avots"
+      },
+      "ip_picture_mode": {
+        "name": "Attēla režīms"
+      },
+      "ip_sound_mode": {
+        "name": "Skaņas režīms"
+      },
+      "ip_picture_size": {
+        "name": "Attēla izmērs"
+      },
+      "ip_mute": {
+        "name": "Izslēgt skaņu"
+      },
+      "ip_volume": {
+        "name": "Skaļums"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Jauda"
+      },
+      "st_energy": {
+        "name": "Enerģija"
+      },
+      "st_energy_difference": {
+        "name": "Enerģijas starpība"
+      },
+      "st_power_energy": {
+        "name": "Jaudas enerģija"
+      },
+      "st_energy_saved": {
+        "name": "Ietaupītā enerģija"
       }
     },
     "number": {
@@ -149,6 +303,27 @@
       },
       "art_color_temperature": {
         "name": "Mākslas režīma krāsu temperatūra"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Fona apgaismojums"
+      },
+      "ip_contrast": {
+        "name": "Kontrasts"
+      },
+      "ip_brightness": {
+        "name": "Spilgtums"
+      },
+      "ip_sharpness": {
+        "name": "Asums"
+      },
+      "ip_color": {
+        "name": "Krāsa"
+      },
+      "ip_tint": {
+        "name": "Tonis"
       }
     },
     "camera": {

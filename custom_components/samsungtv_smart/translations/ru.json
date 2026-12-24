@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Таймер движения",
         "state": {
           "5": "5 минут",
           "15": "15 минут",
@@ -45,35 +46,70 @@
           "60": "1 час",
           "120": "2 ч.",
           "180": "3 ч.",
-          "240": "4 ч."
+          "240": "4 ч.",
+          "off": "Выключено",
+          "always": "Всегда"
         }
       },
       "ip_local_dimming": {
-        "name": "Местное затемнение"
+        "name": "Местное затемнение",
+        "state": {
+          "low": "Низкий",
+          "standard": "Стандартный",
+          "high": "Высокий"
+        }
       },
       "ip_peak_brightness": {
-        "name": "Пиковая яркость"
+        "name": "Пиковая яркость",
+        "state": {
+          "off": "Выключено",
+          "medium": "Средний",
+          "high": "Высокий"
+        }
       },
       "ip_digital_clean_view": {
-        "name": "Подавление помех"
+        "name": "Подавление помех",
+        "state": {
+          "off": "Выключено",
+          "standard": "Стандартный",
+          "high": "Высокий"
+        }
       },
       "ip_hdr_tone_mapping": {
-        "name": "Тональная компрессия HDR"
+        "name": "Тональная компрессия HDR",
+        "state": {
+          "active": "Активный",
+          "static": "Статичный"
+        }
       },
       "ip_color_space": {
-        "name": "Цветовое пространство (IP Control)"
+        "name": "Цветовое пространство (IP Control)",
+        "state": {
+          "auto": "Авто",
+          "native": "Исходный",
+          "custom": "Пользовательский"
+        }
       },
       "qs_color_space": {
         "name": "Цветовое пространство"
       },
       "ip_contrast_enhancer": {
-        "name": "Улучшение контраста (IP Control)"
+        "name": "Улучшение контраста (IP Control)",
+        "state": {
+          "off": "Выключено",
+          "low": "Низкий",
+          "high": "Высокий"
+        }
       },
       "qs_contrast_enhancer": {
         "name": "Улучшение контраста"
       },
       "ip_apply_picture_settings": {
-        "name": "Применить настройки изображения"
+        "name": "Применить настройки изображения",
+        "state": {
+          "current_source": "Текущий источник",
+          "all_sources": "Все источники"
+        }
       },
       "qs_picture_size": {
         "name": "Размер картинки"
@@ -89,6 +125,70 @@
       },
       "art_brightness_sensor": {
         "name": "Датчик яркости"
+      },
+      "picture_mode": {
+        "name": "Режим изображения",
+        "state": {
+          "dynamic": "Динамический",
+          "standard": "Стандартный",
+          "natural": "Естественный",
+          "movie": "Кино",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Эко",
+          "intelligent": "Оптимизировано ИИ",
+          "ai_customization": "ИИ-персонализация"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Режим звука"
+      },
+      "qs_ai_mode": {
+        "name": "Режим ИИ"
+      },
+      "qs_sleep_timer": {
+        "name": "Таймер сна"
+      },
+      "qs_game_mode": {
+        "name": "Игровой режим"
+      },
+      "qs_color_tone": {
+        "name": "Оттенок"
+      },
+      "qs_digital_audio_format": {
+        "name": "Формат выхода цифрового звука"
+      },
+      "source": {
+        "name": "Источник"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Выключено",
+          "auto": "Авто",
+          "custom": "Пользовательский"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Режим звука (IP Control)",
+        "state": {
+          "standard": "Стандартный",
+          "amplify": "Усиление",
+          "externalstandard": "Саундбар: Стандартный",
+          "external3dsurround": "Саундбар: Объемный звук 3D",
+          "externaldtsvirtualx": "Саундбар: DTS Virtual:X",
+          "externalbassboost": "Саундбар: Bass Boost",
+          "externalgame": "Саундбар: Игра",
+          "externaladaptive": "Саундбар: Адаптивный"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Оттенок (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Выбор громкоговорителя"
+      },
+      "st_picture_mode": {
+        "name": "Режим изображения"
       }
     },
     "switch": {
@@ -109,11 +209,20 @@
       },
       "ip_energy_saving_solution": {
         "name": "Решение для экономии энергии (IP Control)"
+      },
+      "power": {
+        "name": "Питание"
+      },
+      "ip_auto_power_saving": {
+        "name": "Автоматическое энергосбережение"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Сбросить яркость"
+      },
+      "reboot": {
+        "name": "Перезагрузить телевизор"
       }
     },
     "sensor": {
@@ -135,6 +244,51 @@
       },
       "art_folder_other": {
         "name": "Другие произведения"
+      },
+      "illuminance": {
+        "name": "Освещенность"
+      },
+      "brightness_intensity": {
+        "name": "Интенсивность яркости"
+      },
+      "ip_input_source": {
+        "name": "Источник входа"
+      },
+      "ip_picture_mode": {
+        "name": "Режим изображения"
+      },
+      "ip_sound_mode": {
+        "name": "Режим звука"
+      },
+      "ip_picture_size": {
+        "name": "Размер картинки"
+      },
+      "ip_mute": {
+        "name": "Без звука"
+      },
+      "ip_volume": {
+        "name": "Громкость"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Мощность"
+      },
+      "st_energy": {
+        "name": "Энергия"
+      },
+      "st_energy_difference": {
+        "name": "Разница энергии"
+      },
+      "st_power_energy": {
+        "name": "Энергия мощности"
+      },
+      "st_energy_saved": {
+        "name": "Сэкономленная энергия"
       }
     },
     "number": {
@@ -149,6 +303,27 @@
       },
       "art_color_temperature": {
         "name": "Цветовая температура режима \"Искусство\""
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Подсветка"
+      },
+      "ip_contrast": {
+        "name": "Контраст"
+      },
+      "ip_brightness": {
+        "name": "Яркость"
+      },
+      "ip_sharpness": {
+        "name": "Четкость"
+      },
+      "ip_color": {
+        "name": "Цвет"
+      },
+      "ip_tint": {
+        "name": "Тон"
       }
     },
     "camera": {

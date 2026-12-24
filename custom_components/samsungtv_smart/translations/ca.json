@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Temporitzador de moviment",
         "state": {
           "5": "5 minuts",
           "15": "15 minuts",
@@ -45,35 +46,70 @@
           "60": "1 hora",
           "120": "2 hores",
           "180": "3 hores",
-          "240": "4 hores"
+          "240": "4 hores",
+          "off": "Desactivat",
+          "always": "Sempre"
         }
       },
       "ip_local_dimming": {
-        "name": "Atenuació local"
+        "name": "Atenuació local",
+        "state": {
+          "low": "Baix",
+          "standard": "Estàndard",
+          "high": "Alt"
+        }
       },
       "ip_peak_brightness": {
-        "name": "Brillantor màxima"
+        "name": "Brillantor màxima",
+        "state": {
+          "off": "Desactivat",
+          "medium": "Mitjà",
+          "high": "Alt"
+        }
       },
       "ip_digital_clean_view": {
-        "name": "Reducció de soroll"
+        "name": "Reducció de soroll",
+        "state": {
+          "off": "Desactivat",
+          "standard": "Estàndard",
+          "high": "Alt"
+        }
       },
       "ip_hdr_tone_mapping": {
-        "name": "Mapatge de tons HDR"
+        "name": "Mapatge de tons HDR",
+        "state": {
+          "active": "Actiu",
+          "static": "Estàtic"
+        }
       },
       "ip_color_space": {
-        "name": "Espai de color (IP Control)"
+        "name": "Espai de color (IP Control)",
+        "state": {
+          "auto": "Automàtic",
+          "native": "Nadiu",
+          "custom": "Personalitzat"
+        }
       },
       "qs_color_space": {
         "name": "Espai de color"
       },
       "ip_contrast_enhancer": {
-        "name": "Optimitzador de contrast (IP Control)"
+        "name": "Optimitzador de contrast (IP Control)",
+        "state": {
+          "off": "Desactivat",
+          "low": "Baix",
+          "high": "Alt"
+        }
       },
       "qs_contrast_enhancer": {
         "name": "Optimitzador de contrast"
       },
       "ip_apply_picture_settings": {
-        "name": "Aplicar els ajustaments d'imatge"
+        "name": "Aplicar els ajustaments d'imatge",
+        "state": {
+          "current_source": "Origen actual",
+          "all_sources": "Tots els orígens"
+        }
       },
       "qs_picture_size": {
         "name": "Mida d'imatge"
@@ -89,6 +125,70 @@
       },
       "art_brightness_sensor": {
         "name": "Sensor de brillantor"
+      },
+      "picture_mode": {
+        "name": "Mode d'imatge",
+        "state": {
+          "dynamic": "Dinàmic",
+          "standard": "Estàndard",
+          "natural": "Natural",
+          "movie": "Pel·lícula",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eco",
+          "intelligent": "Optimitzat amb IA",
+          "ai_customization": "Personalització amb IA"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Mode de so"
+      },
+      "qs_ai_mode": {
+        "name": "Mode IA"
+      },
+      "qs_sleep_timer": {
+        "name": "Temporitzador de repòs"
+      },
+      "qs_game_mode": {
+        "name": "Mode joc"
+      },
+      "qs_color_tone": {
+        "name": "To de color"
+      },
+      "qs_digital_audio_format": {
+        "name": "Format d'àudio de sortida digital"
+      },
+      "source": {
+        "name": "Origen"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Desactivat",
+          "auto": "Automàtic",
+          "custom": "Personalitzat"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Mode de so (IP Control)",
+        "state": {
+          "standard": "Estàndard",
+          "amplify": "Amplificar",
+          "externalstandard": "Barra de so: Estàndard",
+          "external3dsurround": "Barra de so: So envoltant 3D",
+          "externaldtsvirtualx": "Barra de so: DTS Virtual:X",
+          "externalbassboost": "Barra de so: Bass Boost",
+          "externalgame": "Barra de so: Joc",
+          "externaladaptive": "Barra de so: Adaptatiu"
+        }
+      },
+      "ip_color_tone": {
+        "name": "To de color (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Selecció d'altaveus"
+      },
+      "st_picture_mode": {
+        "name": "Mode d'imatge"
       }
     },
     "switch": {
@@ -106,11 +206,23 @@
       },
       "ip_energy_saving_solution": {
         "name": "Solució d'estalvi d'energia (IP Control)"
+      },
+      "power": {
+        "name": "Alimentació"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Auto HDR Remastering"
+      },
+      "ip_auto_power_saving": {
+        "name": "Estalvi d'energia automàtic"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Restabliment de la brillantor"
+      },
+      "reboot": {
+        "name": "Reinicia el televisor"
       }
     },
     "sensor": {
@@ -132,6 +244,51 @@
       },
       "art_folder_other": {
         "name": "Altres obres d'art"
+      },
+      "illuminance": {
+        "name": "Il·luminància"
+      },
+      "brightness_intensity": {
+        "name": "Intensitat de brillantor"
+      },
+      "ip_input_source": {
+        "name": "Origen d'entrada"
+      },
+      "ip_picture_mode": {
+        "name": "Mode d'imatge"
+      },
+      "ip_sound_mode": {
+        "name": "Mode de so"
+      },
+      "ip_picture_size": {
+        "name": "Mida d'imatge"
+      },
+      "ip_mute": {
+        "name": "Silenci"
+      },
+      "ip_volume": {
+        "name": "Volum"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Potència"
+      },
+      "st_energy": {
+        "name": "Energia"
+      },
+      "st_energy_difference": {
+        "name": "Diferència d'energia"
+      },
+      "st_power_energy": {
+        "name": "Energia de potència"
+      },
+      "st_energy_saved": {
+        "name": "Energia estalviada"
       }
     },
     "number": {
@@ -146,6 +303,27 @@
       },
       "art_color_temperature": {
         "name": "Temperatura de color del mode artístic"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Retroil·luminació"
+      },
+      "ip_contrast": {
+        "name": "Contrast"
+      },
+      "ip_brightness": {
+        "name": "Brillantor"
+      },
+      "ip_sharpness": {
+        "name": "Nitidesa"
+      },
+      "ip_color": {
+        "name": "Color"
+      },
+      "ip_tint": {
+        "name": "Matís"
       }
     },
     "camera": {

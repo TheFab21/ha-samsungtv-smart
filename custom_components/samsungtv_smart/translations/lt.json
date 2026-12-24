@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Judesio laikmatis",
         "state": {
           "5": "5 minučių",
           "15": "15 minučių",
@@ -45,32 +46,62 @@
           "60": "1 valanda",
           "120": "2 val.",
           "180": "3 val.",
-          "240": "4 val."
+          "240": "4 val.",
+          "off": "Išjungta",
+          "always": "Visada"
         }
       },
       "ip_peak_brightness": {
-        "name": "Maksimalus šviesumas"
+        "name": "Maksimalus šviesumas",
+        "state": {
+          "off": "Išjungta",
+          "medium": "Vidutinis",
+          "high": "Didelis"
+        }
       },
       "ip_digital_clean_view": {
-        "name": "Trukdžių mažinimas"
+        "name": "Trukdžių mažinimas",
+        "state": {
+          "off": "Išjungta",
+          "standard": "Standartinis",
+          "high": "Didelis"
+        }
       },
       "ip_hdr_tone_mapping": {
-        "name": "HDR atspalvių išryškinimas"
+        "name": "HDR atspalvių išryškinimas",
+        "state": {
+          "active": "Aktyvusis",
+          "static": "Statinis"
+        }
       },
       "ip_color_space": {
-        "name": "Spalvų erdvė (IP Control)"
+        "name": "Spalvų erdvė (IP Control)",
+        "state": {
+          "auto": "Automatinis",
+          "native": "Savasis",
+          "custom": "Pasirinktinis"
+        }
       },
       "qs_color_space": {
         "name": "Spalvų erdvė"
       },
       "ip_contrast_enhancer": {
-        "name": "Kontrasto gerintuvas (IP Control)"
+        "name": "Kontrasto gerintuvas (IP Control)",
+        "state": {
+          "off": "Išjungta",
+          "low": "Mažas",
+          "high": "Didelis"
+        }
       },
       "qs_contrast_enhancer": {
         "name": "Kontrasto gerintuvas"
       },
       "ip_apply_picture_settings": {
-        "name": "Taikyti vaizdo nustatymus"
+        "name": "Taikyti vaizdo nustatymus",
+        "state": {
+          "current_source": "Esamas šaltinis",
+          "all_sources": "Visi šaltiniai"
+        }
       },
       "qs_picture_size": {
         "name": "Vaizdo dydis"
@@ -86,6 +117,78 @@
       },
       "art_brightness_sensor": {
         "name": "Šviesumo jutiklis"
+      },
+      "picture_mode": {
+        "name": "Vaizdo režimas",
+        "state": {
+          "dynamic": "Dinaminis",
+          "standard": "Standartinis",
+          "natural": "Natūralus",
+          "movie": "Filmas",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Ekonomiškas",
+          "intelligent": "Optimizuota DI",
+          "ai_customization": "DI individualizavimas"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Garso režimas"
+      },
+      "qs_ai_mode": {
+        "name": "DI režimas"
+      },
+      "qs_sleep_timer": {
+        "name": "Išjungimo laikmatis"
+      },
+      "qs_game_mode": {
+        "name": "Žaidimų režimas"
+      },
+      "qs_color_tone": {
+        "name": "Spalvų tonas"
+      },
+      "qs_digital_audio_format": {
+        "name": "Skaitmeninės išvesties garso formatas"
+      },
+      "source": {
+        "name": "Šaltinis"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Išjungta",
+          "auto": "Automatinis",
+          "custom": "Pasirinktinis"
+        }
+      },
+      "ip_local_dimming": {
+        "name": "Local dimming",
+        "state": {
+          "low": "Mažas",
+          "standard": "Standartinis",
+          "high": "Didelis"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Garso režimas (IP Control)",
+        "state": {
+          "standard": "Standartinis",
+          "amplify": "Stiprinimas",
+          "externalstandard": "Soundbar: Standartinis",
+          "external3dsurround": "Soundbar: 3D erdvinis garsas",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Žaidimai",
+          "externaladaptive": "Soundbar: Adaptyvusis"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Spalvų tonas (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Garsiakalbio pasirinkimas"
+      },
+      "st_picture_mode": {
+        "name": "Vaizdo režimas"
       }
     },
     "switch": {
@@ -103,11 +206,23 @@
       },
       "ip_energy_saving_solution": {
         "name": "Energijos taupymo sprendimas (IP Control)"
+      },
+      "power": {
+        "name": "Maitinimas"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
+      },
+      "ip_auto_power_saving": {
+        "name": "Automatinis energijos taupymas"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Šviesumo nustatymas iš naujo"
+      },
+      "reboot": {
+        "name": "Paleisti televizorių iš naujo"
       }
     },
     "sensor": {
@@ -129,6 +244,51 @@
       },
       "art_folder_other": {
         "name": "Kiti meno kūriniai"
+      },
+      "illuminance": {
+        "name": "Apšvieta"
+      },
+      "brightness_intensity": {
+        "name": "Šviesumo intensyvumas"
+      },
+      "ip_input_source": {
+        "name": "Įvesties šaltinis"
+      },
+      "ip_picture_mode": {
+        "name": "Vaizdo režimas"
+      },
+      "ip_sound_mode": {
+        "name": "Garso režimas"
+      },
+      "ip_picture_size": {
+        "name": "Vaizdo dydis"
+      },
+      "ip_mute": {
+        "name": "Nutildyti"
+      },
+      "ip_volume": {
+        "name": "Garsumas"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Galia"
+      },
+      "st_energy": {
+        "name": "Energija"
+      },
+      "st_energy_difference": {
+        "name": "Energijos skirtumas"
+      },
+      "st_power_energy": {
+        "name": "Galios energija"
+      },
+      "st_energy_saved": {
+        "name": "Sutaupyta energija"
       }
     },
     "number": {
@@ -143,6 +303,27 @@
       },
       "art_color_temperature": {
         "name": "„Meno“ režimo spalvos temperatūra"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Fono apšvietimas"
+      },
+      "ip_contrast": {
+        "name": "Kontrastas"
+      },
+      "ip_brightness": {
+        "name": "Šviesumas"
+      },
+      "ip_sharpness": {
+        "name": "Ryškumas"
+      },
+      "ip_color": {
+        "name": "Spalva"
+      },
+      "ip_tint": {
+        "name": "Atspalvis"
       }
     },
     "camera": {
