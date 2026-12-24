@@ -58,6 +58,7 @@ from .api.mobilebff import (
     picture_mode_ocf,
 )
 from .api.shared_read import shared_json_get
+from .art_select_cache import ArtSelectCache
 from .const import (
     AUTH_METHOD_OAUTH,
     CONF_API_KEY,
@@ -96,6 +97,10 @@ _LOGGER = logging.getLogger(__name__)
 # consume the active-TV retry budget.
 _RETRY_INTERVAL = 30  # seconds between checks/retries
 _MAX_RETRIES = 10  # give up after 10 failed requests while the TV is reachable
+
+# See _art_app_rest.
+ART_ASLEEP = "asleep"
+ART_IDLE = "idle"
 
 # A generated picture-mode code read within this many seconds of a media-player
 # source change is not trusted as a content code: an app switch briefly reports
@@ -248,12 +253,14 @@ async def async_setup_entry(
 
     matte_type_select = None
     matte_color_select = None
+    art_cache = ArtSelectCache(hass, entry.entry_id)
     if is_frame_supported:
+        await art_cache.async_load()
         matte_type_select = SamsungTVMatteTypeSelect(
-            hass, entry, art_api, device_name, device_unique_id
+            hass, entry, art_api, device_name, device_unique_id, art_cache
         )
         matte_color_select = SamsungTVMatteColorSelect(
-            hass, entry, art_api, device_name, device_unique_id
+            hass, entry, art_api, device_name, device_unique_id, art_cache
         )
         entities.extend([matte_type_select, matte_color_select])
 
@@ -370,7 +377,12 @@ async def async_setup_entry(
         entry.async_create_background_task(
             hass,
             _load_matte_options(
-                hass, entry, art_api, matte_type_select, matte_color_select
+                hass,
+                entry,
+                art_api,
+                matte_type_select,
+                matte_color_select,
+                known=art_cache.get("matte_type") is not None,
             ),
             f"samsungtv_matte_options_{entry.entry_id}",
         )
@@ -416,9 +428,17 @@ async def async_setup_entry(
         )
 
     if is_frame_supported:
-        hass.async_create_background_task(
+        # Tied to the entry: it may wait for Art Mode for as long as HA runs.
+        entry.async_create_background_task(
+            hass,
             _load_motion_options(
-                hass, art_api, device_name, device_unique_id, async_add_entities, entry
+                hass,
+                art_api,
+                device_name,
+                device_unique_id,
+                async_add_entities,
+                entry,
+                art_cache,
             ),
             f"samsungtv_motion_options_{entry.entry_id}",
         )
@@ -463,6 +483,33 @@ def _frame_art_api_active(hass: HomeAssistant, entry_id: str) -> bool:
     return False
 
 
+def _art_app_rest(hass: HomeAssistant, entry_id: str) -> str | None:
+    """Why the art app is not expected to answer, or None when it may.
+
+    ``ART_ASLEEP`` is a TV that is off, ``ART_IDLE`` one that is on and says Art
+    Mode is off. Some Frames still answer in the second case, others stop after a
+    while. Only positive evidence counts: an unknown state is None.
+    """
+    rest = None
+    registry = er.async_get(hass)
+    for entity in registry.entities.get_entries_for_config_entry_id(entry_id):
+        if entity.domain != "media_player":
+            continue
+        state = hass.states.get(entity.entity_id)
+        if state is None or state.state in ("unavailable", "unknown"):
+            continue
+        art_mode = state.attributes.get("art_mode_status")
+        if art_mode == "on":
+            return None
+        if state.state == STATE_OFF:
+            rest = rest or ART_ASLEEP
+        elif art_mode == "off":
+            rest = ART_IDLE
+        else:
+            return None
+    return rest
+
+
 def _frame_media_players_disabled(hass: HomeAssistant, entry_id: str) -> bool:
     """True only when every registered media_player is explicitly disabled.
 
@@ -483,11 +530,18 @@ async def _load_matte_options(
     art_api: SamsungTVAsyncArt,
     type_select: "SamsungTVMatteTypeSelect",
     color_select: "SamsungTVMatteColorSelect",
+    known: bool = False,
 ) -> None:
-    """Fetch matte options after the Frame is locally known to be awake."""
+    """Fetch matte options after the Frame is locally known to be awake.
+
+    While the TV shows something else than art, it is asked once, or not at all
+    when the options are ``known`` from before the restart: insisting on an art
+    app that is not answering only trips the channel's wedge breaker.
+    """
     attempt = 0
     deferred_logged = False
     fallback_loaded = False
+    asked = known
 
     while attempt < _MAX_RETRIES:
         if not _frame_art_api_active(hass, entry.entry_id):
@@ -513,7 +567,17 @@ async def _load_matte_options(
             continue
 
         deferred_logged = False
-        attempt += 1
+        if _art_app_rest(hass, entry.entry_id) == ART_IDLE:
+            if asked:
+                if not known and not fallback_loaded:
+                    type_select.set_options(list(_MATTE_TYPES_FALLBACK))
+                    color_select.set_options(list(_MATTE_COLORS_FALLBACK))
+                    fallback_loaded = True
+                await asyncio.sleep(_RETRY_INTERVAL)
+                continue
+        else:
+            attempt += 1
+        asked = True
 
         try:
             async with asyncio.timeout(10):
@@ -678,6 +742,7 @@ async def _load_motion_options(
     device_unique_id: str,
     async_add_entities: AddEntitiesCallback,
     entry: ConfigEntry,
+    cache: ArtSelectCache | None = None,
 ) -> None:
     """Probe Art Mode motion sensor settings and create selects only if present.
 
@@ -686,11 +751,51 @@ async def _load_motion_options(
     ``support_brightness_sensor``: those tell a model that truly has no sensor
     apart from a channel that merely did not answer yet, so a silent channel at
     setup is retried instead of being written off as "no such sensor" (#402).
+
+    The selects the TV reported before a restart are created at once from
+    ``cache``. The TV is then read when it can be expected to answer: never while
+    it is off, and at most once while it shows something else than art. That wait
+    has no limit, so turning Art Mode on hours later still brings the selects.
     """
-    for attempt in range(_MAX_RETRIES):
+
+    def _make(cls, options: list[str], value) -> SamsungTVArtMotionSelectBase:
+        return cls(
+            hass, entry, art_api, device_name, device_unique_id, options, value, cache
+        )
+
+    selects: dict[str, SamsungTVArtMotionSelectBase] = {}
+    for cls in (
+        SamsungTVArtMotionSensitivitySelect,
+        SamsungTVArtMotionTimerSelect,
+        SamsungTVArtBrightnessSensorSelect,
+    ):
+        if cache and (kept := cache.get(cls._setting_name)) is not None:
+            selects[cls._setting_name] = _make(cls, *kept)
+    if selects:
+        async_add_entities(list(selects.values()))
+        # Let the media player report what the TV is showing first.
+        await asyncio.sleep(_RETRY_INTERVAL)
+
+    attempt = 0
+    asked = bool(selects)
+    while attempt < _MAX_RETRIES:
+        rest = _art_app_rest(hass, entry.entry_id)
+        if rest == ART_ASLEEP or (rest == ART_IDLE and asked):
+            await asyncio.sleep(_RETRY_INTERVAL)
+            continue
+        asked = True
+        if rest is None:
+            attempt += 1
         try:
             async with asyncio.timeout(10):
                 device_info = await art_api.get_device_info()
+                if device_info is None and rest == ART_IDLE:
+                    _LOGGER.debug(
+                        "The art app of %s does not answer outside Art Mode; "
+                        "waiting for Art Mode",
+                        device_name,
+                    )
+                    continue
                 sensitivity_item = await art_api.get_artmode_settings(
                     "motion_sensitivity"
                 )
@@ -722,32 +827,22 @@ async def _load_motion_options(
             if supports_brightness is False:
                 brightness_sensor_item = None
 
-            entities = []
+            answered: list[tuple[type, list[str], Any]] = []
 
             if isinstance(sensitivity_item, dict) and sensitivity_item.get("value"):
-                options = _parse_artmode_setting_options(sensitivity_item)
-                entities.append(
-                    SamsungTVArtMotionSensitivitySelect(
-                        hass,
-                        entry,
-                        art_api,
-                        device_name,
-                        device_unique_id,
-                        options,
+                answered.append(
+                    (
+                        SamsungTVArtMotionSensitivitySelect,
+                        _parse_artmode_setting_options(sensitivity_item),
                         sensitivity_item.get("value"),
                     )
                 )
 
             if isinstance(timer_item, dict) and timer_item.get("value"):
-                options = _parse_artmode_setting_options(timer_item)
-                entities.append(
-                    SamsungTVArtMotionTimerSelect(
-                        hass,
-                        entry,
-                        art_api,
-                        device_name,
-                        device_unique_id,
-                        options,
+                answered.append(
+                    (
+                        SamsungTVArtMotionTimerSelect,
+                        _parse_artmode_setting_options(timer_item),
                         timer_item.get("value"),
                     )
                 )
@@ -759,25 +854,28 @@ async def _load_motion_options(
                 isinstance(brightness_sensor_item, dict)
                 and brightness_sensor_item.get("value") is not None
             ):
-                entities.append(
-                    SamsungTVArtBrightnessSensorSelect(
-                        hass,
-                        entry,
-                        art_api,
-                        device_name,
-                        device_unique_id,
+                answered.append(
+                    (
+                        SamsungTVArtBrightnessSensorSelect,
                         ["off", "on"],
                         str(brightness_sensor_item.get("value")),
                     )
                 )
 
-            if entities:
-                async_add_entities(entities)
-                _LOGGER.info(
-                    "Art Mode motion selects created for %s: %s",
-                    device_name,
-                    [e._setting_name for e in entities],
-                )
+            if answered:
+                entities = []
+                for cls, options, value in answered:
+                    if (select := selects.get(cls._setting_name)) is not None:
+                        select.set_from_tv(options, value)
+                    else:
+                        entities.append(_make(cls, options, value))
+                if entities:
+                    async_add_entities(entities)
+                    _LOGGER.info(
+                        "Art Mode motion selects created for %s: %s",
+                        device_name,
+                        [e._setting_name for e in entities],
+                    )
                 return
 
             # Nothing to create. Decide whether that is final or just a channel
@@ -791,13 +889,13 @@ async def _load_motion_options(
             supported_but_unread = (
                 supports_motion is True or supports_brightness is True
             )
-            if (channel_silent or supported_but_unread) and attempt + 1 < _MAX_RETRIES:
+            if (channel_silent or supported_but_unread) and attempt < _MAX_RETRIES:
                 _LOGGER.debug(
                     "Art Mode motion/brightness settings not ready for %s "
                     "(attempt %d/%d; support_motion=%s support_brightness=%s), "
                     "retrying in %ds",
                     device_name,
-                    attempt + 1,
+                    attempt,
                     _MAX_RETRIES,
                     supports_motion,
                     supports_brightness,
@@ -831,14 +929,14 @@ async def _load_motion_options(
         except asyncio.TimeoutError:
             _LOGGER.debug(
                 "Timeout fetching motion settings (attempt %d/%d), retrying in %ds",
-                attempt + 1,
+                attempt,
                 _MAX_RETRIES,
                 _RETRY_INTERVAL,
             )
         except Exception as ex:
             _LOGGER.debug(
                 "Error fetching motion settings (attempt %d/%d): %s",
-                attempt + 1,
+                attempt,
                 _MAX_RETRIES,
                 ex,
             )
@@ -2167,6 +2265,9 @@ class SamsungTVSTMediaOutputSelect(SelectEntity):
 class SamsungTVMatteSelectBase(SelectEntity):
     """Base class for Samsung Frame TV matte select entities."""
 
+    _cache: ArtSelectCache | None = None
+    _cache_key = ""  # overridden by subclass
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -2174,14 +2275,20 @@ class SamsungTVMatteSelectBase(SelectEntity):
         art_api: SamsungTVAsyncArt,
         device_name: str,
         device_unique_id: str,
+        cache: ArtSelectCache | None = None,
     ) -> None:
         self.hass = hass
         self._entry = entry
         self._art_api = art_api
         self._device_name = device_name
         self._device_unique_id = device_unique_id
+        # Unknown until the TV or the cache says: showing a matte nobody read
+        # invites an automation to apply it.
         self._attr_options: list[str] = []
         self._attr_current_option: str | None = None
+        self._cache = cache
+        if cache and (kept := cache.get(self._cache_key)) is not None:
+            self._attr_options, self._attr_current_option = kept
         # (matte_id, monotonic time) of the matte this select just applied.
         self._pending_matte: tuple[str, float] | None = None
         # Poll (default 30s): async_update reads the Frame Art sensor's
@@ -2200,9 +2307,16 @@ class SamsungTVMatteSelectBase(SelectEntity):
         """Update available options and refresh HA state."""
         self._attr_options = options
         if self._attr_current_option not in options:
-            self._attr_current_option = options[0] if options else None
+            self._attr_current_option = None
         if self.platform is not None:
             self.async_write_ha_state()
+
+    def _remember(self) -> None:
+        """Keep the options and the matte the TV reported or accepted."""
+        if self._cache is not None:
+            self._cache.remember(
+                self._cache_key, self._attr_options, self._attr_current_option
+            )
 
     async def async_refresh_current(self) -> None:
         """Read current artwork matte from TV and update state."""
@@ -2212,6 +2326,7 @@ class SamsungTVMatteSelectBase(SelectEntity):
             if current:
                 matte_id: str = current.get("matte_id", "")
                 self._parse_matte_id(matte_id)
+                self._remember()
                 self.async_write_ha_state()
         except Exception as ex:
             _LOGGER.debug("Could not refresh current matte: %s", ex)
@@ -2232,6 +2347,7 @@ class SamsungTVMatteSelectBase(SelectEntity):
             if self._sensor_behind_pending(matte_id):
                 return
             self._parse_matte_id(matte_id)
+            self._remember()
 
     def _sensor_behind_pending(self, matte_id: str) -> bool:
         """True while the sensor still shows the matte from before our change."""
@@ -2260,6 +2376,7 @@ class SamsungTVMatteSelectBase(SelectEntity):
             self.async_write_ha_state()
             raise
         self._pending_matte = (new_matte_id.lower(), time.monotonic())
+        self._remember()
 
     def _frame_art_sensor_state(self):
         """Return the Frame Art sensor's HA state object, or None."""
@@ -2307,12 +2424,12 @@ class SamsungTVMatteTypeSelect(SamsungTVMatteSelectBase):
     _attr_icon = "mdi:border-style"
     _attr_has_entity_name = True
 
-    def __init__(self, hass, entry, art_api, device_name, device_unique_id):
-        super().__init__(hass, entry, art_api, device_name, device_unique_id)
+    _cache_key = "matte_type"
+
+    def __init__(self, hass, entry, art_api, device_name, device_unique_id, cache=None):
+        super().__init__(hass, entry, art_api, device_name, device_unique_id, cache)
         self._attr_unique_id = f"{device_unique_id}_matte_type"
         self._attr_translation_key = "matte_type"
-        self._attr_options = ["none"]
-        self._attr_current_option = "none"
 
     def _parse_matte_id(self, matte_id: str) -> None:
         """Extract type part from matte_id (format: type_color or just type)."""
@@ -2363,12 +2480,12 @@ class SamsungTVMatteColorSelect(SamsungTVMatteSelectBase):
     _attr_icon = "mdi:palette"
     _attr_has_entity_name = True
 
-    def __init__(self, hass, entry, art_api, device_name, device_unique_id):
-        super().__init__(hass, entry, art_api, device_name, device_unique_id)
+    _cache_key = "matte_color"
+
+    def __init__(self, hass, entry, art_api, device_name, device_unique_id, cache=None):
+        super().__init__(hass, entry, art_api, device_name, device_unique_id, cache)
         self._attr_unique_id = f"{device_unique_id}_matte_color"
         self._attr_translation_key = "matte_color"
-        self._attr_options = ["polar"]
-        self._attr_current_option = "polar"
 
     def _parse_matte_id(self, matte_id: str) -> None:
         """Extract color part from matte_id (format: type_color)."""
@@ -2434,6 +2551,7 @@ class SamsungTVArtMotionSelectBase(SelectEntity):
     _attr_has_entity_name = True
     _attr_should_poll = True
     _setting_name = ""  # overridden by subclass
+    _cache: ArtSelectCache | None = None
 
     def __init__(
         self,
@@ -2444,6 +2562,7 @@ class SamsungTVArtMotionSelectBase(SelectEntity):
         device_unique_id: str,
         options: list[str],
         current: str | None,
+        cache: ArtSelectCache | None = None,
     ) -> None:
         self.hass = hass
         self._entry = entry
@@ -2452,6 +2571,23 @@ class SamsungTVArtMotionSelectBase(SelectEntity):
         self._device_unique_id = device_unique_id
         self._attr_options = options
         self._attr_current_option = current
+        self._cache = cache
+        self._remember()
+
+    def _remember(self) -> None:
+        """Keep the options and value across a restart."""
+        if self._cache is not None:
+            self._cache.remember(
+                self._setting_name, self._attr_options, self._attr_current_option
+            )
+
+    def set_from_tv(self, options: list[str], value: str) -> None:
+        """Replace the values kept from before a restart by the TV's own."""
+        self._attr_options = options
+        self._attr_current_option = value
+        self._remember()
+        if self.platform is not None:
+            self.async_write_ha_state()
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -2512,6 +2648,7 @@ class SamsungTVArtMotionSelectBase(SelectEntity):
         try:
             await self._async_set(option)
             self._attr_current_option = option
+            self._remember()
             self.async_write_ha_state()
         except Exception as ex:
             raise HomeAssistantError(
@@ -2531,6 +2668,7 @@ class SamsungTVArtMotionSelectBase(SelectEntity):
                 value = item.get("value")
                 if isinstance(value, str) and value in self._attr_options:
                     self._attr_current_option = value
+                    self._remember()
         except Exception as ex:
             _LOGGER.debug("Could not refresh %s: %s", self._setting_name, ex)
 

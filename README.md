@@ -785,7 +785,7 @@ The **Requires** column below says what each one needs.
 | `sensor.<tv_name>_frame_art` | Sensor | Frame TV | Currently displayed artwork info |
 | `sensor.<tv_name>_personal` / `_store` / `_other` | Sensor | Frame TV | Thumbnail folder size (MB) per subdirectory, with a `file_list` attribute for gallery cards (auto-created in v7) |
 | `select.<tv_name>_matte_type` / `_matte_color` | Select | Frame TV | Art Mode matte style and colour |
-| `select.<tv_name>_motion_sensitivity` / `_motion_timer` / `_brightness_sensor` | Select | Frame TV | Frame motion detector and ambient light sensor settings |
+| `select.<tv_name>_motion_sensitivity` / `_motion_timer` / `_brightness_sensor` | Select | Frame TV | Frame motion detector and ambient light sensor settings. The last values are kept across a restart and read again in Art Mode |
 | `number.<tv_name>_art_mode_brightness` / `_art_mode_color_temperature` | Number | Frame TV | Art Mode panel brightness and colour temperature |
 | `button.<tv_name>_art_mode_brightness_reset` | Button | Frame TV | Reset the Art Mode brightness to the TV default (same as the Art Mode menu entry) |
 | `sensor.<tv_name>_art_orientation` | Sensor | Frame TV | Panel orientation reported by the art app: `landscape` / `portrait` (diagnostic). Read in Art Mode; at other times it changes only if the TV announces a rotation |

@@ -18,5 +18,10 @@ has no Quick Media Switching (model flag). Every value was put back afterwards.
   2024 Frame with the same settings, so here the value itself seems missing. The
   integration reads Auto Motion Plus after such a refusal and says so when it is
   already on `Custom`.
+- **The art app stops answering a while after Art Mode ends.** With the TV on an input,
+  restarts of Home Assistant found it answering 5 minutes after Art Mode, and silent
+  after 14 minutes and after 2 to 3 hours. The art WebSocket still connects, on 8001 and
+  8002. It answered again in each case once Art Mode was on. With the TV off the outcome
+  varied from one restart to the next, unexplained.
 - Hypothesis: blur reduction is missing because of the panel's 50/60 Hz rate. Nothing
   measured here proves it.
