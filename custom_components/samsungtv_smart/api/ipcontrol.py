@@ -333,6 +333,7 @@ PICTURE_WRITE_METHODS = frozenset(
         "digitalCleanViewControl",
         "gamma.BT1886Control",
         "HDRToneMappingControl",
+        "localDimmingControl",
         "motionLightingControl",
         "peakBrightnessControl",
         "backlightControl",

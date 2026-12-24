@@ -100,7 +100,7 @@ latch).
 
 ## Live results so far (T)
 
-On a QE55LS03DAUXXN, thirteen runs (`../QE55LS03DAUXXN/IPCONTROL_LIVE.md`):
+On a QE55LS03DAUXXN, fourteen runs (`../QE55LS03DAUXXN/IPCONTROL_LIVE.md`):
 
 - Colour space takes `Auto`, `Native` and `Custom` in SDR and HDR.
 - HDR tone mapping takes `Static` and `Active` with HDR content only.
@@ -108,7 +108,12 @@ On a QE55LS03DAUXXN, thirteen runs (`../QE55LS03DAUXXN/IPCONTROL_LIVE.md`):
   (QMS) is off for the input. With it on, `Auto` and `Custom` are refused.
 - Digital Clean View, blur reduction, judder reduction and LED Clear Motion are written
   only with Auto Motion Plus on `Custom`, as the table above says.
-- Film Mode stayed refused in every state tried.
+- Film Mode stayed refused in every state tried, always with a progressive signal. Its
+  help text in `libpicture-provider.so` (S1) names broadcast and HDMI 1080i as inputs.
+- Local dimming and peak brightness are refused on the three standard Frames measured
+  (2024, 2025, 2026). Both rows depend on a factory flag of the model. One column of
+  `energy_factors_*.dat` looks like the number of dimming zones (H): 504 for a 55" QN90D,
+  100 for a 55" Q80D, 20 to 24 for the Frame Pro, 2 for a 55" LS03D, 1 for a 32" LS03C.
 
 QMS in the firmware (S2): `get_disable_text()` in `libpicture-provider.so` supplies the
 message shown for a greyed picture setting and returns "This feature isn't available
@@ -117,5 +122,5 @@ setting, so it does not prove the cause. The menu key is
 `menu/system/quick-media-switching` (0 off, 1 on) and `avocd` keeps it per input. No IP
 Control method for it was found, so the integration can neither read nor change it.
 
-Still missing: Film Mode with another signal (its check compares the signal timing with
-a fixed list); the 2023 QE32LS03C (FHD).
+Still missing: Film Mode with an interlaced signal; local dimming on a TV with dimming
+zones (Neo QLED, Q80, Frame Pro); the 2023 QE32LS03C (FHD).

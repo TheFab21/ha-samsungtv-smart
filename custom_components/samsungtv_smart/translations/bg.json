@@ -541,6 +541,14 @@
           "high": "Високо"
         }
       },
+      "ip_local_dimming": {
+        "name": "Локално затъмняване",
+        "state": {
+          "low": "Ниско",
+          "standard": "Стандартен",
+          "high": "Високо"
+        }
+      },
       "ip_contrast_enhancer": {
         "name": "Подобряване на контраста (IP Control)",
         "state": {

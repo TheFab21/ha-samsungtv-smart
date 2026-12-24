@@ -449,6 +449,14 @@
           "high": "Alto"
         }
       },
+      "ip_local_dimming": {
+        "name": "Escurecimento local",
+        "state": {
+          "low": "Baixo",
+          "standard": "Padrão",
+          "high": "Alto"
+        }
+      },
       "ip_contrast_enhancer": {
         "name": "Otimizador de contraste (IP Control)",
         "state": {

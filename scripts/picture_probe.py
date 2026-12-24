@@ -29,7 +29,6 @@ import time
 
 # Lecture seule (on releve juste la valeur, on n'ecrit pas) :
 READ_ONLY = [
-    ("localDimmingControl", "localDimming"),
     ("gameModeControl", "gameMode"),
     ("colorSpaceGamutControl", "colorSpaceGamut"),
     ("gammaModeControl", "gammaMode"),
@@ -44,6 +43,7 @@ WRITE = [
     ("digitalCleanViewControl", "digitalCleanView", ["Off", "Standard", "High"]),
     ("hdmiBlackLevelControl", "hdmiBlackLevel", ["Normal", "Low", "Auto"]),
     ("contrastEnhancerControl", "contrastEnhancer", ["Off", "Low", "High"]),
+    ("localDimmingControl", "localDimming", ["Low", "Standard", "High"]),
     ("peakBrightnessControl", "peakBrightness", ["Off", "Medium", "High"]),
     ("colorSpaceControl", "colorSpace", ["Auto", "Normal", "Native", "Custom"]),
     ("HDRToneMappingControl", "HDRToneMapping", ["Static", "Active"]),

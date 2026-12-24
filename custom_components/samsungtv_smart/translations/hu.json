@@ -449,6 +449,14 @@
           "high": "Magas"
         }
       },
+      "ip_local_dimming": {
+        "name": "Helyi fényerőszabályzás",
+        "state": {
+          "low": "Alacsony",
+          "standard": "Normál",
+          "high": "Magas"
+        }
+      },
       "ip_contrast_enhancer": {
         "name": "Kontrasztnövelő (IP Control)",
         "state": {

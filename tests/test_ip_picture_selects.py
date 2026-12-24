@@ -12,6 +12,10 @@ from types import SimpleNamespace
 
 import pytest
 
+from custom_components.samsungtv_smart import ip_settings as ips
+from custom_components.samsungtv_smart.api.ipcontrol import (
+    SamsungIPControlModeLockedError,
+)
 from custom_components.samsungtv_smart.ip_settings import IP_SELECTS
 from custom_components.samsungtv_smart.select import SamsungTVIPSettingSelect
 
@@ -87,3 +91,30 @@ def test_color_space_is_named_wherever_hdr_tone_mapping_is():
                 "custom",
             }, path
             assert selects["ip_color_space"]["name"].endswith("(IP Control)"), path
+
+
+@pytest.mark.parametrize(
+    ("reported", "option"),
+    [("Low", "low"), ("Standard", "standard"), ("High", "high"), ("2", "standard")],
+)
+def test_local_dimming_reads_the_word_and_the_index(reported, option):
+    select = _select("ip_local_dimming")
+    select._apply(reported)
+    assert select.current_option == option
+    assert _written(select, "high") == ["High"]
+
+
+def test_local_dimming_is_unavailable_when_the_tv_refuses_the_read(monkeypatch):
+    select = _select("ip_local_dimming")
+
+    class _NoZones:
+        async def async_get_setting(self, method, param):
+            assert (method, param) == ("localDimmingControl", "localDimming")
+            raise SamsungIPControlModeLockedError("Server error (-32002)")
+
+    select._client = lambda: _NoZones()
+    select._live = True
+    monkeypatch.setattr(ips, "tv_normal_viewing", lambda *a: True)
+    asyncio.run(select.async_update())
+    assert select._live is False
+    assert select.current_option is None

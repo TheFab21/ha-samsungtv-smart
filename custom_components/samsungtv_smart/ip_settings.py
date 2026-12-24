@@ -6,7 +6,9 @@ notes/QN55LS03FAFXZA/IPCONTROL_DECOMPILED.md, "Expert Picture Methods" - or on a
 TQ65S95HFTXXC (2026 S95H, Tizen 10) - see notes/TQ65S95HFTXXC/IPCONTROL_LIVE.md -
 or on a QE65S99HATXXU (2026 S99H) - see notes/QE65S99HATXXU/IPCONTROL_LIVE.md -
 or on a QE55LS03DAUXXN (2024 Frame) - see notes/QE55LS03DAUXXN/IPCONTROL_LIVE.md.
-Values a TV rejected are not offered. Like the other IP Control picture
+Values a TV rejected are not offered. One exception, localDimmingControl: no
+measured TV has dimming zones, so its values come from the TV's own menu table
+(Tizen 10) and nobody has written them yet. Like the other IP Control picture
 entities they answer only in normal viewing (not in Art Mode or while off), so
 they poll only then and are unavailable otherwise.
 
@@ -160,6 +162,17 @@ IP_SELECTS = (
         "colorSpace",
         "mdi:palette-outline",
         options={"auto": "Auto", "native": "Native", "custom": "Custom"},
+    ),
+    # Not tried on a TV that has it. The three values and their indexes are the
+    # ones of the TV's menu table. Sets without dimming zones refuse the getter
+    # (three standard Frames and an OLED did), so it stays unavailable there.
+    IPSetting(
+        "ip_local_dimming",
+        "localDimmingControl",
+        "localDimming",
+        "mdi:television-ambient-light",
+        options={"low": "Low", "standard": "Standard", "high": "High"},
+        read_aliases={"1": "low", "2": "standard", "3": "high"},
     ),
     # Read by the sound mode sensor through getTVStates, written here (#523).
     # Standard and Amplify are on nearly every TV. The 2025 Frame also took

@@ -541,6 +541,14 @@
           "high": "Élevé"
         }
       },
+      "ip_local_dimming": {
+        "name": "Gradation locale",
+        "state": {
+          "low": "Bas",
+          "standard": "Standard",
+          "high": "Élevé"
+        }
+      },
       "ip_contrast_enhancer": {
         "name": "Amélioration des contrastes (IP Control)",
         "state": {
