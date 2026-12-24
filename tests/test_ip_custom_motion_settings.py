@@ -38,6 +38,9 @@ class _Client:
         self.refuse = refuse
         self.sent = []
 
+    async def async_get_setting(self, method, param):
+        return "Auto"
+
     async def async_set_setting(self, method, param, value):
         self.sent.append((method, param, value))
         if self.refuse:

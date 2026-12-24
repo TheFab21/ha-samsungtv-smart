@@ -145,6 +145,9 @@ The MobileBFF channel reads factory flags over the local network:
   the same success code. So the integration uses the flags for diagnostics and error
   texts, not to hide entities.
 
+The two Frames also differ in what they take: see
+`../QE55LS03DAUXXN/IPCONTROL_LIVE.md` and `../QE32LS03CBUXXN/IPCONTROL_LIVE.md`.
+
 ## Quick Media Switching
 
 QMS in the firmware (S2): `get_disable_text()` in `libpicture-provider.so` supplies the

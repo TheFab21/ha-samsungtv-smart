@@ -457,6 +457,11 @@ class IPSettingEntity:
         except SamsungIPControlModeLockedError as ex:
             # TV-side state (picture mode, input, content) - not a pairing
             # problem, so the entity stays available for the next attempt.
+            if await self._custom_motion_is_set(client):
+                raise HomeAssistantError(
+                    "The TV refuses this value although Auto Motion Plus is on "
+                    f"Custom: this model may not have it (error {ex.code})"
+                ) from ex
             if needs := self._needs():
                 # The condition was measured: the client's general advice (picture
                 # mode, input...) would only contradict it.
@@ -482,6 +487,22 @@ class IPSettingEntity:
         if not isinstance(entry_data, dict):
             return None
         return entry_data.get(DATA_MOBILEBFF)
+
+    async def _custom_motion_is_set(self, client) -> bool:
+        """Whether a setting that needs Auto Motion Plus on Custom has it.
+
+        A Frame 2023 takes noise reduction Off and Standard there but not High,
+        so advising Custom again would send the user in circles.
+        """
+        if self._setting.needs != NEEDS_CUSTOM_MOTION:
+            return False
+        try:
+            value = await client.async_get_setting(
+                "autoMotionPlusControl", "autoMotionPlus"
+            )
+        except SamsungIPControlError:
+            return False
+        return str(value).lower() == "custom"
 
     def _needs(self) -> str | None:
         """What the TV needs for this write, as far as it applies to the model."""
