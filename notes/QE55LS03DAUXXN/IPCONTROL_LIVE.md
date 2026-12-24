@@ -32,5 +32,6 @@ TV accepted its current value written back; every value was put back afterwards.
 - **HDR content is the condition for HDR tone mapping**, as the firmware analysis in
   `../T-PTMHDEUC/PICTURE_SETTINGS_GATING.md` predicted.
 - **Auto Motion Plus, Film Mode and Digital Clean View are refused together**, with
-  and without a moving picture. Hypothesis, not tested: the TV treats this input as
-  a PC. In the Tizen 10 code, PC mode is one state that disables all three.
+  and without a moving picture. The owner found that the TV gives Quick Media
+  Switching (QMS) as the reason. These runs were made with it on; the same settings
+  with it off are still to be measured.

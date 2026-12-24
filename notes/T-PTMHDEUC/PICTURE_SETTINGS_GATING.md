@@ -105,8 +105,15 @@ On a QE55LS03DAUXXN, seven runs (`../QE55LS03DAUXXN/IPCONTROL_LIVE.md`):
 - Colour space takes `Auto`, `Native` and `Custom` in SDR and HDR.
 - HDR tone mapping takes `Static` and `Active` with HDR content only.
 - Auto Motion Plus, Film Mode and Digital Clean View stayed refused in both picture
-  modes tried, in SDR and HDR. Which state causes it is still open: check whether the
-  TV treats the input as a PC, and try another input.
+  modes tried, in SDR and HDR. The TV gives **Quick Media Switching** (QMS) as the
+  reason.
 
-Still missing: the 2023 QE32LS03C (FHD), another input than HDMI 3, and Auto Motion
-Plus on Custom.
+QMS in the firmware (S2): `get_disable_text()` in `libpicture-provider.so`, which
+supplies the message shown for a greyed picture setting, tests the QMS state and
+returns "This feature isn't available when using Quick Media Switching". The menu key
+is `menu/system/quick-media-switching` (0 off, 1 on) and `avocd` keeps it per input.
+No IP Control method for it was found, so the integration can neither read nor change
+it: a refusal can only be reported.
+
+Still missing: the same runs with QMS off, the 2023 QE32LS03C (FHD), and another input
+than HDMI 3.
