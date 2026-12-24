@@ -426,6 +426,14 @@
           "custom": "Egyéni"
         }
       },
+      "ip_digital_clean_view": {
+        "name": "Zajcsökkentés",
+        "state": {
+          "off": "Ki",
+          "standard": "Normál",
+          "high": "Magas"
+        }
+      },
       "ip_apply_picture_settings": {
         "name": "Képbeállítások alkalmazása",
         "state": {
@@ -438,6 +446,14 @@
         "state": {
           "off": "Ki",
           "medium": "Közepes",
+          "high": "Magas"
+        }
+      },
+      "ip_local_dimming": {
+        "name": "Helyi fényerőszabályzás",
+        "state": {
+          "low": "Alacsony",
+          "standard": "Normál",
           "high": "Magas"
         }
       },
@@ -454,6 +470,14 @@
         "state": {
           "active": "Aktív",
           "static": "Statikus"
+        }
+      },
+      "ip_color_space": {
+        "name": "Színtér (IP Control)",
+        "state": {
+          "auto": "Automatikus",
+          "native": "Natív",
+          "custom": "Egyéni"
         }
       },
       "ip_sound_mode": {
@@ -500,6 +524,9 @@
       },
       "ip_motion_lighting": {
         "name": "Mozgásérzékelős világítás"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
       },
       "ip_auto_power_saving": {
         "name": "Automatikus energiatakarékosság"
@@ -577,6 +604,12 @@
     "number": {
       "ip_gamma_bt1886": {
         "name": "Gamma (BT.1886)"
+      },
+      "ip_blur_reduction": {
+        "name": "Elmosódáscsökkentés"
+      },
+      "ip_judder_reduction": {
+        "name": "Akadozáscsökkentés"
       },
       "ip_backlight": {
         "name": "Háttérvilágítás"

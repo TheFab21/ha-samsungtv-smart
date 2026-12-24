@@ -403,6 +403,9 @@
       "ip_motion_lighting": {
         "name": "Motion lighting"
       },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
+      },
       "ip_auto_power_saving": {
         "name": "Auto power saving"
       },
@@ -515,6 +518,14 @@
           "custom": "Custom"
         }
       },
+      "ip_digital_clean_view": {
+        "name": "Noise reduction",
+        "state": {
+          "off": "Off",
+          "standard": "Standard",
+          "high": "High"
+        }
+      },
       "ip_apply_picture_settings": {
         "name": "Apply picture settings",
         "state": {
@@ -527,6 +538,14 @@
         "state": {
           "off": "Off",
           "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "ip_local_dimming": {
+        "name": "Local dimming",
+        "state": {
+          "low": "Low",
+          "standard": "Standard",
           "high": "High"
         }
       },
@@ -543,6 +562,14 @@
         "state": {
           "active": "Active",
           "static": "Static"
+        }
+      },
+      "ip_color_space": {
+        "name": "Color space (IP Control)",
+        "state": {
+          "auto": "Auto",
+          "native": "Native",
+          "custom": "Custom"
         }
       },
       "ip_sound_mode": {
@@ -577,6 +604,12 @@
     "number": {
       "ip_gamma_bt1886": {
         "name": "Gamma (BT.1886)"
+      },
+      "ip_blur_reduction": {
+        "name": "Blur reduction"
+      },
+      "ip_judder_reduction": {
+        "name": "Judder reduction"
       },
       "ip_backlight": {
         "name": "Backlight"

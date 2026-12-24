@@ -105,6 +105,14 @@
           "custom": "Aangepast"
         }
       },
+      "ip_digital_clean_view": {
+        "name": "Ruisonderdrukking",
+        "state": {
+          "off": "Uit",
+          "standard": "Standaard",
+          "high": "Hoog"
+        }
+      },
       "ip_apply_picture_settings": {
         "name": "Beeldinstellingen toepassen",
         "state": {
@@ -117,6 +125,14 @@
         "state": {
           "off": "Uit",
           "medium": "Gemiddeld",
+          "high": "Hoog"
+        }
+      },
+      "ip_local_dimming": {
+        "name": "Lokaal dimmen",
+        "state": {
+          "low": "Laag",
+          "standard": "Standaard",
           "high": "Hoog"
         }
       },
@@ -133,6 +149,14 @@
         "state": {
           "active": "Actief",
           "static": "Statisch"
+        }
+      },
+      "ip_color_space": {
+        "name": "Kleurruimte (IP Control)",
+        "state": {
+          "auto": "Automatisch",
+          "native": "Native",
+          "custom": "Aangepast"
         }
       },
       "ip_sound_mode": {
@@ -179,6 +203,9 @@
       },
       "ip_motion_lighting": {
         "name": "Bewegingsverlichting"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
       },
       "ip_auto_power_saving": {
         "name": "Automatische energiebesparing"
@@ -264,6 +291,12 @@
     "number": {
       "ip_gamma_bt1886": {
         "name": "Gamma (BT.1886)"
+      },
+      "ip_blur_reduction": {
+        "name": "Onscherptereductie"
+      },
+      "ip_judder_reduction": {
+        "name": "Schokreductie"
       },
       "ip_backlight": {
         "name": "Achtergrondverlichting"

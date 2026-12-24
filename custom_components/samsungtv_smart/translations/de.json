@@ -105,6 +105,14 @@
           "custom": "Benutzerdefiniert"
         }
       },
+      "ip_digital_clean_view": {
+        "name": "Rauschunterdrückung",
+        "state": {
+          "off": "Aus",
+          "standard": "Standard",
+          "high": "Hoch"
+        }
+      },
       "ip_apply_picture_settings": {
         "name": "Bildeinstellungen anwenden",
         "state": {
@@ -117,6 +125,14 @@
         "state": {
           "off": "Aus",
           "medium": "Mittel",
+          "high": "Hoch"
+        }
+      },
+      "ip_local_dimming": {
+        "name": "Lokales Dimming",
+        "state": {
+          "low": "Niedrig",
+          "standard": "Standard",
           "high": "Hoch"
         }
       },
@@ -133,6 +149,14 @@
         "state": {
           "active": "Aktiv",
           "static": "Statisch"
+        }
+      },
+      "ip_color_space": {
+        "name": "Farbraum (IP Control)",
+        "state": {
+          "auto": "Automatisch",
+          "native": "Nativ",
+          "custom": "Benutzerdefiniert"
         }
       },
       "ip_sound_mode": {
@@ -179,6 +203,9 @@
       },
       "ip_motion_lighting": {
         "name": "Bewegungsbeleuchtung"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
       },
       "ip_auto_power_saving": {
         "name": "Automatisches Energiesparen"
@@ -264,6 +291,12 @@
     "number": {
       "ip_gamma_bt1886": {
         "name": "Gamma (BT.1886)"
+      },
+      "ip_blur_reduction": {
+        "name": "Unschärfereduzierung"
+      },
+      "ip_judder_reduction": {
+        "name": "Ruckelreduzierung"
       },
       "ip_backlight": {
         "name": "Hintergrundbeleuchtung"

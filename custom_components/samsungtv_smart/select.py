@@ -3298,6 +3298,7 @@ class SamsungTVIPSettingSelect(IPSettingEntity, SelectEntity, RestoreEntity):
         setting: IPSetting = self._setting
         self._to_tv = dict(setting.options or {})
         self._from_tv = {tv: key for key, tv in self._to_tv.items()}
+        self._from_tv.update(setting.read_aliases or {})
         self._attr_options = list(self._to_tv)
         self._attr_current_option = None
 

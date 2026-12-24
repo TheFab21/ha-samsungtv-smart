@@ -4,8 +4,11 @@ Every setting below was accepted, read and written, in normal viewing on a
 QN55LS03FAFXZA (2025 Frame, firmware T-PTMFAKUC-0090-1296.8) - see
 notes/QN55LS03FAFXZA/IPCONTROL_DECOMPILED.md, "Expert Picture Methods" - or on a
 TQ65S95HFTXXC (2026 S95H, Tizen 10) - see notes/TQ65S95HFTXXC/IPCONTROL_LIVE.md -
-or on a QE65S99HATXXU (2026 S99H) - see notes/QE65S99HATXXU/IPCONTROL_LIVE.md.
-Values a TV rejected are not offered. Like the other IP Control picture
+or on a QE65S99HATXXU (2026 S99H) - see notes/QE65S99HATXXU/IPCONTROL_LIVE.md -
+or on a QE55LS03DAUXXN (2024 Frame) - see notes/QE55LS03DAUXXN/IPCONTROL_LIVE.md.
+Values a TV rejected are not offered. One exception, localDimmingControl: no
+measured TV has dimming zones, so its values come from the TV's own menu table
+(Tizen 10) and nobody has written them yet. Like the other IP Control picture
 entities they answer only in normal viewing (not in Art Mode or while off), so
 they poll only then and are unavailable otherwise.
 
@@ -45,6 +48,15 @@ from .token_notify import METHOD_IP_CONTROL, clear_token_problem, notify_token_p
 
 _LOGGER = logging.getLogger(__name__)
 
+# Conditions measured on a 2024 Frame, each with and without it. The TV keeps
+# Quick Media Switching per input, and no IP Control method reads it.
+NEEDS_QMS_OFF = "turn off Quick Media Switching for this input in the TV's menu"
+NEEDS_CUSTOM_MOTION = (
+    "set Auto Motion Plus to Custom first, which itself needs Quick Media "
+    "Switching off for this input in the TV's menu"
+)
+NEEDS_HDR = "it can only be changed while HDR content is playing"
+
 # Seconds between two reads of one setting. Home Assistant polls a platform at
 # its own SCAN_INTERVAL, and this integration's switch platform uses 5 s for the
 # Art Mode switch, so without this every expert switch read the TV every 5 s.
@@ -62,6 +74,9 @@ class IPSetting:
     icon: str
     # select: option key (translated, lowercase) -> the TV's value
     options: dict[str, str] | None = None
+    # select: other spellings the TV reports -> option key. Read only: the
+    # values in ``options`` are the ones written.
+    read_aliases: dict[str, str] | None = None
     # number
     min_value: int | None = None
     max_value: int | None = None
@@ -77,6 +92,9 @@ class IPSetting:
     # select with ``learn``: the getTVStates field with the same value, read by
     # the shared state poll more often than this entity reads the TV.
     state_field: str | None = None
+    # What the TV needs before it takes a write, added to the error shown when
+    # it refuses one with -32002: the code alone never says why.
+    needs: str | None = None
 
 
 IP_SELECTS = (
@@ -86,6 +104,18 @@ IP_SELECTS = (
         "autoMotionPlus",
         "mdi:motion-play-outline",
         options={"off": "Off", "auto": "Auto", "custom": "Custom"},
+        needs=NEEDS_QMS_OFF,
+    ),
+    # The next four settings (this one, the two sliders and the LED Clear Motion
+    # switch) are written only while Auto Motion Plus is on Custom. The menu
+    # calls this one Noise Reduction.
+    IPSetting(
+        "ip_digital_clean_view",
+        "digitalCleanViewControl",
+        "digitalCleanView",
+        "mdi:blur-off",
+        options={"off": "Off", "standard": "Standard", "high": "High"},
+        needs=NEEDS_CUSTOM_MOTION,
     ),
     IPSetting(
         "ip_apply_picture_settings",
@@ -112,14 +142,37 @@ IP_SELECTS = (
         options={"off": "Off", "low": "Low", "high": "High"},
     ),
     # The menu's two values, accepted on the S99H with HDR content playing.
-    # Off / On / Dynamic are refused. The 2025 Frame's getter reports "0",
-    # which matches no option, so the select stays unknown there.
+    # Off / On / Dynamic are refused. Frames report the menu index instead of
+    # the word: on the 2024 one, writing Static reads back "0" and Active "1".
+    # The setter is refused with -32002 in SDR, where the getter still answers.
     IPSetting(
         "ip_hdr_tone_mapping",
         "HDRToneMappingControl",
         "HDRToneMapping",
         "mdi:chart-bell-curve-cumulative",
         options={"active": "Active", "static": "Static"},
+        read_aliases={"0": "static", "1": "active"},
+        needs=NEEDS_HDR,
+    ),
+    # Accepted and read back as words in SDR and HDR on the 2024 Frame, and
+    # accepted on the 2025 one. The menu's fourth value, "Normal", is refused.
+    IPSetting(
+        "ip_color_space",
+        "colorSpaceControl",
+        "colorSpace",
+        "mdi:palette-outline",
+        options={"auto": "Auto", "native": "Native", "custom": "Custom"},
+    ),
+    # Not tried on a TV that has it. The three values and their indexes are the
+    # ones of the TV's menu table. Sets without dimming zones refuse the getter
+    # (three standard Frames and an OLED did), so it stays unavailable there.
+    IPSetting(
+        "ip_local_dimming",
+        "localDimmingControl",
+        "localDimming",
+        "mdi:television-ambient-light",
+        options={"low": "Low", "standard": "Standard", "high": "High"},
+        read_aliases={"1": "low", "2": "standard", "3": "high"},
     ),
     # Read by the sound mode sensor through getTVStates, written here (#523).
     # Standard and Amplify are on nearly every TV. The 2025 Frame also took
@@ -186,6 +239,13 @@ IP_SWITCHES = (
         "energySavingSolution",
         "mdi:leaf-circle-outline",
     ),
+    IPSetting(
+        "ip_led_clear_motion",
+        "AMP.LEDClearMotionControl",
+        "AMP.LEDClearMotion",
+        "mdi:led-on",
+        needs=NEEDS_CUSTOM_MOTION,
+    ),
 )
 
 IP_NUMBERS = (
@@ -196,6 +256,25 @@ IP_NUMBERS = (
         "mdi:gamma",
         min_value=-3,
         max_value=3,
+    ),
+    # 3 and 10 accepted; 0 to 10 is the range of the TV's own menu.
+    IPSetting(
+        "ip_blur_reduction",
+        "AMP.blurReductionControl",
+        "AMP.blurReduction",
+        "mdi:blur",
+        min_value=0,
+        max_value=10,
+        needs=NEEDS_CUSTOM_MOTION,
+    ),
+    IPSetting(
+        "ip_judder_reduction",
+        "AMP.judderReductionControl",
+        "AMP.judderReduction",
+        "mdi:filmstrip",
+        min_value=0,
+        max_value=10,
+        needs=NEEDS_CUSTOM_MOTION,
     ),
 )
 
@@ -362,7 +441,10 @@ class IPSettingEntity:
         except SamsungIPControlModeLockedError as ex:
             # TV-side state (picture mode, input, content) - not a pairing
             # problem, so the entity stays available for the next attempt.
-            raise HomeAssistantError(f"The TV refuses this right now: {ex}") from ex
+            hint = f" - {self._setting.needs}" if self._setting.needs else ""
+            raise HomeAssistantError(
+                f"The TV refuses this right now{hint} ({ex})"
+            ) from ex
         except SamsungIPControlError as ex:
             self._clear()
             raise HomeAssistantError(f"IP Control write failed: {ex}") from ex

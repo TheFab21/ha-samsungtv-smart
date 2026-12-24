@@ -426,6 +426,14 @@
           "custom": "Personalizado"
         }
       },
+      "ip_digital_clean_view": {
+        "name": "Reducción de ruido",
+        "state": {
+          "off": "Desactivado",
+          "standard": "Estándar",
+          "high": "Alto"
+        }
+      },
       "ip_apply_picture_settings": {
         "name": "Aplicar ajustes de imagen",
         "state": {
@@ -438,6 +446,14 @@
         "state": {
           "off": "Desactivado",
           "medium": "Medio",
+          "high": "Alto"
+        }
+      },
+      "ip_local_dimming": {
+        "name": "Atenuación local",
+        "state": {
+          "low": "Bajo",
+          "standard": "Estándar",
           "high": "Alto"
         }
       },
@@ -454,6 +470,14 @@
         "state": {
           "active": "Activo",
           "static": "Estático"
+        }
+      },
+      "ip_color_space": {
+        "name": "Espacio de color (IP Control)",
+        "state": {
+          "auto": "Automático",
+          "native": "Nativo",
+          "custom": "Personalizado"
         }
       },
       "ip_sound_mode": {
@@ -500,6 +524,9 @@
       },
       "ip_motion_lighting": {
         "name": "Iluminación por movimiento"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
       },
       "ip_auto_power_saving": {
         "name": "Ahorro de energía automático"
@@ -577,6 +604,12 @@
     "number": {
       "ip_gamma_bt1886": {
         "name": "Gamma (BT.1886)"
+      },
+      "ip_blur_reduction": {
+        "name": "Reducción de desenfoque"
+      },
+      "ip_judder_reduction": {
+        "name": "Reducción de saltos"
       },
       "ip_backlight": {
         "name": "Retroiluminación"
