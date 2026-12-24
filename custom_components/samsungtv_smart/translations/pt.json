@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Temporizador de movimento",
         "state": {
           "5": "5 minutos",
           "15": "15 minutos",
@@ -45,23 +46,289 @@
           "60": "1 hora",
           "120": "2 horas",
           "180": "3 horas",
-          "240": "4 horas"
+          "240": "4 horas",
+          "off": "Desligado",
+          "always": "Sempre"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Esbatimento Local",
+        "state": {
+          "low": "Baixo",
+          "standard": "Padrão",
+          "high": "Alto"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "Brilho Máximo",
+        "state": {
+          "off": "Desligado",
+          "medium": "Médio",
+          "high": "Alto"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "Redução do Ruído",
+        "state": {
+          "off": "Desligado",
+          "standard": "Padrão",
+          "high": "Alto"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Mapeamento de Tons HDR",
+        "state": {
+          "active": "Ativo",
+          "static": "Estático"
+        }
+      },
+      "ip_color_space": {
+        "name": "Espaço de Cores (IP Control)",
+        "state": {
+          "auto": "Automático",
+          "native": "Nativo",
+          "custom": "Personalizado"
+        }
+      },
+      "qs_color_space": {
+        "name": "Espaço de Cores"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Melhoramento de Contraste (IP Control)",
+        "state": {
+          "off": "Desligado",
+          "low": "Baixo",
+          "high": "Alto"
+        }
+      },
+      "qs_contrast_enhancer": {
+        "name": "Melhoramento de Contraste"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Aplicar Definições de Imagem",
+        "state": {
+          "current_source": "Fonte atual",
+          "all_sources": "Todas as fontes"
+        }
+      },
+      "qs_picture_size": {
+        "name": "Tamanho da Imagem"
+      },
+      "qs_picture_clarity": {
+        "name": "Claridade da Imagem"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Solução de Poupança de Energia"
+      },
+      "art_motion_sensitivity": {
+        "name": "Sensibilidade ao movimento"
+      },
+      "art_brightness_sensor": {
+        "name": "Sensor de brilho"
+      },
+      "picture_mode": {
+        "name": "Modo de imagem",
+        "state": {
+          "dynamic": "Dinâmico",
+          "standard": "Padrão",
+          "natural": "Natural",
+          "movie": "Filme",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eco",
+          "intelligent": "Otimizado por IA",
+          "ai_customization": "Personalização de IA"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Modo de som"
+      },
+      "qs_ai_mode": {
+        "name": "Modo IA"
+      },
+      "qs_sleep_timer": {
+        "name": "Temporizador"
+      },
+      "qs_game_mode": {
+        "name": "Modo Jogo"
+      },
+      "qs_color_tone": {
+        "name": "Tonalidade"
+      },
+      "qs_digital_audio_format": {
+        "name": "Formato de áudio de saída digital"
+      },
+      "source": {
+        "name": "Fonte"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Desligado",
+          "auto": "Automático",
+          "custom": "Personalizado"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Modo de som (IP Control)",
+        "state": {
+          "standard": "Padrão",
+          "amplify": "Amplificar",
+          "externalstandard": "Barra de som: Padrão",
+          "external3dsurround": "Barra de som: Surround 3D",
+          "externaldtsvirtualx": "Barra de som: DTS Virtual:X",
+          "externalbassboost": "Barra de som: Bass Boost",
+          "externalgame": "Barra de som: Jogos",
+          "externaladaptive": "Barra de som: Adaptativo"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Tonalidade (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Selecionar altifalante"
+      },
+      "st_picture_mode": {
+        "name": "Modo de imagem"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Modo Artístico"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Remasterização HDR Auto"
+      },
+      "ip_brightness_optimization": {
+        "name": "Otimização de Brilho"
+      },
+      "ip_motion_lighting": {
+        "name": "Iluminação do Movimento"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Solução de Poupança de Energia (IP Control)"
+      },
+      "power": {
+        "name": "Alimentação"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
+      },
+      "ip_auto_power_saving": {
+        "name": "Poupança de energia automática"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Repor Brilho"
+      },
+      "reboot": {
+        "name": "Reiniciar o televisor"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Nível de luz ambiente"
+      },
+      "art_orientation": {
+        "name": "Orientação da obra",
+        "state": {
+          "landscape": "Horizontal",
+          "portrait": "Vertical"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadados da obra"
+      },
+      "art_folder_personal": {
+        "name": "As Minhas Fotografias"
+      },
+      "art_folder_other": {
+        "name": "Outras obras de arte"
+      },
+      "illuminance": {
+        "name": "Iluminância"
+      },
+      "brightness_intensity": {
+        "name": "Intensidade do brilho"
+      },
+      "ip_input_source": {
+        "name": "Fonte de entrada"
+      },
+      "ip_picture_mode": {
+        "name": "Modo de imagem"
+      },
+      "ip_sound_mode": {
+        "name": "Modo de som"
+      },
+      "ip_picture_size": {
+        "name": "Tamanho da Imagem"
+      },
+      "ip_mute": {
+        "name": "Sem som"
+      },
+      "ip_volume": {
+        "name": "Volume"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Potência"
+      },
+      "st_energy": {
+        "name": "Energia"
+      },
+      "st_energy_difference": {
+        "name": "Diferença de energia"
+      },
+      "st_power_energy": {
+        "name": "Energia de potência"
+      },
+      "st_energy_saved": {
+        "name": "Energia poupada"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Redução da desfocagem"
+      },
+      "ip_judder_reduction": {
+        "name": "Redução da vibração"
+      },
+      "art_brightness": {
+        "name": "Brilho do Modo Artístico"
+      },
+      "art_color_temperature": {
+        "name": "Temperatura da cor do Modo Artístico"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Retroiluminação"
+      },
+      "ip_contrast": {
+        "name": "Contraste"
+      },
+      "ip_brightness": {
+        "name": "Brilho"
+      },
+      "ip_sharpness": {
+        "name": "Nitidez"
+      },
+      "ip_color": {
+        "name": "Cor"
+      },
+      "ip_tint": {
+        "name": "Matiz"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Obra de Arte Atual"
       }
     }
   }

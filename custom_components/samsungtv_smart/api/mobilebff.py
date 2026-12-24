@@ -100,6 +100,37 @@ SETTINGS_REFRESH_DELAY = 1.5
 # the TV announces the greying, but not always its end.
 SETTINGS_RECHECK_DELAYS = (15, 60)
 
+# What the model has, read once per run: name -> (request, key). A fixed list,
+# for diagnostics and error texts. A key the firmware does not know also answers
+# False or 0, and noise_reduction_support is False on a Frame 2024 that takes the
+# setting: a False here is a hint, never a reason to hide an entity.
+_FEATURE = "com.samsung/featureconf/"
+QUICK_MEDIA_SWITCHING = "quick_media_switching"
+MODEL_FLAGS = {
+    "tv_year": ("get.system.info.int", _FEATURE + "product.tv_year"),
+    "local_dimming": ("get.systemInfo.getValue.int", "56"),
+    "micro_dimming_type": ("get.system.info.int", _FEATURE + "micro_dimming_type"),
+    "peak_brightness": ("get.system.info.bool", _FEATURE + "product.peak_brightness"),
+    "uhd_panel": ("get.system.info.bool", _FEATURE + "ud_panel_supported"),
+    "hdr": ("get.system.info.bool", _FEATURE + "hdr_support"),
+    "auto_hdr_remastering": (
+        "get.system.info.bool",
+        _FEATURE + "hdr.auto_remastering_support",
+    ),
+    "motion_plus": (
+        "get.system.info.bool",
+        _FEATURE + "product.motion_plus_supported",
+    ),
+    "led_clear_motion": (
+        "get.system.info.bool",
+        _FEATURE + "led_clear_motion_supported",
+    ),
+    QUICK_MEDIA_SWITCHING: (
+        "get.system.info.bool",
+        _FEATURE + "hdmi.quick_media_switching_support",
+    ),
+}
+
 
 @dataclass(frozen=True)
 class PictureModeLayer:
@@ -585,6 +616,8 @@ class SamsungMobileBFF:
         self._background_tasks: set[asyncio.Task] = set()
         self._settings_refresh: asyncio.TimerHandle | None = None
         self._settings_rechecks: list[asyncio.TimerHandle] = []
+        # What the model has (MODEL_FLAGS); kept once read, it cannot change.
+        self.model_flags: dict[str, bool | int] = {}
         self._ws: aiohttp.ClientWebSocketResponse | None = None
         self._seq = 0
         self._pending: dict[str, asyncio.Future] = {}
@@ -831,6 +864,10 @@ class SamsungMobileBFF:
             )
             self._background_tasks.add(tiles_retry)
             tiles_retry.add_done_callback(self._background_tasks.discard)
+            if not self.model_flags:
+                flags = asyncio.get_running_loop().create_task(self._read_model_flags())
+                self._background_tasks.add(flags)
+                flags.add_done_callback(self._background_tasks.discard)
             async for msg in ws:
                 if msg.type != aiohttp.WSMsgType.TEXT:
                     break
@@ -845,6 +882,19 @@ class SamsungMobileBFF:
                 tiles_retry.cancel()
             if not ws.closed:
                 await ws.close()
+
+    async def _read_model_flags(self) -> None:
+        """Ask what the model has; give up at the first request left unanswered."""
+        found: dict[str, bool | int] = {}
+        for name, (request, key) in MODEL_FLAGS.items():
+            answer = await self._request(request, {"key": key})
+            if answer is None:
+                return
+            response = answer.get("response")
+            value = response.get("value") if isinstance(response, dict) else None
+            if isinstance(value, (bool, int)):
+                found[name] = value
+        self.model_flags = found
 
     async def _ensure_app_tiles(self) -> None:
         """Ask for the home-screen apps again while the list is still empty."""

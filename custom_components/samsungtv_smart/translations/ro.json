@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Temporizator de mișcare",
         "state": {
           "5": "5 minute",
           "15": "15 minute",
@@ -45,23 +46,289 @@
           "60": "1 oră",
           "120": "2 ore",
           "180": "3 ore",
-          "240": "4 ore"
+          "240": "4 ore",
+          "off": "Dezactivat",
+          "always": "Întotdeauna"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Întunecare locală",
+        "state": {
+          "low": "Scăzut",
+          "standard": "Standard",
+          "high": "Ridicat"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "Luminozitate maximă",
+        "state": {
+          "off": "Dezactivat",
+          "medium": "Mediu",
+          "high": "Ridicat"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "Reducere zgomot",
+        "state": {
+          "off": "Dezactivat",
+          "standard": "Standard",
+          "high": "Ridicat"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Mapare tonuri HDR",
+        "state": {
+          "active": "Activ",
+          "static": "Static"
+        }
+      },
+      "ip_color_space": {
+        "name": "Spațiu de culoare (IP Control)",
+        "state": {
+          "auto": "Automat",
+          "native": "Nativ",
+          "custom": "Personalizat"
+        }
+      },
+      "qs_color_space": {
+        "name": "Spațiu de culoare"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Amplificator contrast (IP Control)",
+        "state": {
+          "off": "Dezactivat",
+          "low": "Scăzut",
+          "high": "Ridicat"
+        }
+      },
+      "qs_contrast_enhancer": {
+        "name": "Amplificator contrast"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Aplicare Setări imagine",
+        "state": {
+          "current_source": "Sursa actuală",
+          "all_sources": "Toate sursele"
+        }
+      },
+      "qs_picture_size": {
+        "name": "Dimensiune imagine"
+      },
+      "qs_picture_clarity": {
+        "name": "Claritatea imaginii"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Soluție de economisire a energiei"
+      },
+      "art_motion_sensitivity": {
+        "name": "Sensibilitate la mișcare"
+      },
+      "art_brightness_sensor": {
+        "name": "Senzor de luminozitate"
+      },
+      "picture_mode": {
+        "name": "Mod imagine",
+        "state": {
+          "dynamic": "Dinamic",
+          "standard": "Standard",
+          "natural": "Natural",
+          "movie": "Film",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eco",
+          "intelligent": "Optimizare prin AI",
+          "ai_customization": "Personalizare AI"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Mod sunet"
+      },
+      "qs_ai_mode": {
+        "name": "Mod AI"
+      },
+      "qs_sleep_timer": {
+        "name": "Temporizator oprire"
+      },
+      "qs_game_mode": {
+        "name": "Mod Joc"
+      },
+      "qs_color_tone": {
+        "name": "Ton culoare"
+      },
+      "qs_digital_audio_format": {
+        "name": "Format ieșire audio digitală"
+      },
+      "source": {
+        "name": "Sursă"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Dezactivat",
+          "auto": "Automat",
+          "custom": "Personalizat"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Mod sunet (IP Control)",
+        "state": {
+          "standard": "Standard",
+          "amplify": "Amplificare",
+          "externalstandard": "Soundbar: Standard",
+          "external3dsurround": "Soundbar: Surround 3D",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Joc",
+          "externaladaptive": "Soundbar: Adaptabil"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Ton culoare (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Selectare difuzor"
+      },
+      "st_picture_mode": {
+        "name": "Mod imagine"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Mod Artă"
+      },
+      "ip_led_clear_motion": {
+        "name": "Mișcare clară LED"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Remasterizare automată HDR"
+      },
+      "ip_brightness_optimization": {
+        "name": "Optimizare luminozitate"
+      },
+      "ip_motion_lighting": {
+        "name": "Iluminare mișcare"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Soluție de economisire a energiei (IP Control)"
+      },
+      "power": {
+        "name": "Alimentare"
+      },
+      "ip_auto_power_saving": {
+        "name": "Economisire automată energie"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Resetare luminozitate"
+      },
+      "reboot": {
+        "name": "Repornire televizor"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Nivel lumină ambiantă"
+      },
+      "art_orientation": {
+        "name": "Orientarea lucrării",
+        "state": {
+          "landscape": "Orizontală",
+          "portrait": "Verticală"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadatele lucrării"
+      },
+      "art_folder_personal": {
+        "name": "Fotografiile mele"
+      },
+      "art_folder_other": {
+        "name": "Alte lucrări de artă"
+      },
+      "illuminance": {
+        "name": "Iluminare ambientală"
+      },
+      "brightness_intensity": {
+        "name": "Intensitatea luminozității"
+      },
+      "ip_input_source": {
+        "name": "Sursă de intrare"
+      },
+      "ip_picture_mode": {
+        "name": "Mod imagine"
+      },
+      "ip_sound_mode": {
+        "name": "Mod sunet"
+      },
+      "ip_picture_size": {
+        "name": "Dimensiune imagine"
+      },
+      "ip_mute": {
+        "name": "Fără sonor"
+      },
+      "ip_volume": {
+        "name": "Volum"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Putere"
+      },
+      "st_energy": {
+        "name": "Energie"
+      },
+      "st_energy_difference": {
+        "name": "Diferență de energie"
+      },
+      "st_power_energy": {
+        "name": "Energie putere"
+      },
+      "st_energy_saved": {
+        "name": "Energie economisită"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Reducere estompare"
+      },
+      "ip_judder_reduction": {
+        "name": "Reducere pâlpâire"
+      },
+      "art_brightness": {
+        "name": "Luminozitate Mod Artă"
+      },
+      "art_color_temperature": {
+        "name": "Temperatură culoare Mod Artă"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Iluminare spate"
+      },
+      "ip_contrast": {
+        "name": "Contrast"
+      },
+      "ip_brightness": {
+        "name": "Luminozitate"
+      },
+      "ip_sharpness": {
+        "name": "Claritate"
+      },
+      "ip_color": {
+        "name": "Culoare"
+      },
+      "ip_tint": {
+        "name": "Tentă"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Lucrare de artă curentă"
       }
     }
   }

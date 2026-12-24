@@ -413,7 +413,7 @@
         "name": "Spazio colore"
       },
       "qs_picture_size": {
-        "name": "Dimensioni immagine"
+        "name": "Dimensione immagine"
       },
       "qs_digital_audio_format": {
         "name": "Formato di uscita audio digitale"
@@ -453,7 +453,7 @@
         }
       },
       "ip_local_dimming": {
-        "name": "Local dimming",
+        "name": "Attenuazione locale",
         "state": {
           "low": "Basso",
           "standard": "Standard",
@@ -529,7 +529,7 @@
         "name": "Illuminazione a rilevamento movimento"
       },
       "ip_led_clear_motion": {
-        "name": "LED Clear Motion"
+        "name": "Movimento nitido LED"
       },
       "ip_auto_power_saving": {
         "name": "Risparmio energetico automatico"
@@ -609,10 +609,10 @@
         "name": "Gamma (BT.1886)"
       },
       "ip_blur_reduction": {
-        "name": "Riduzione della sfocatura"
+        "name": "Riduzione distorsioni"
       },
       "ip_judder_reduction": {
-        "name": "Riduzione degli scatti"
+        "name": "Riduzione vibrazioni"
       },
       "ip_backlight": {
         "name": "Retroilluminazione"

@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Rörelsetimer",
         "state": {
           "5": "5 minuter",
           "15": "15 minuter",
@@ -45,23 +46,289 @@
           "60": "1 timme",
           "120": "2 timmar",
           "180": "3 timmar",
-          "240": "4 timmar"
+          "240": "4 timmar",
+          "off": "Av",
+          "always": "Alltid"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Lokal nedtoning",
+        "state": {
+          "low": "Låg",
+          "standard": "Standard",
+          "high": "Hög"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "Högsta ljusstyrka",
+        "state": {
+          "off": "Av",
+          "medium": "Medium",
+          "high": "Hög"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "Brusreducering",
+        "state": {
+          "off": "Av",
+          "standard": "Standard",
+          "high": "Hög"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "HDR-tonmappning",
+        "state": {
+          "active": "Aktiv",
+          "static": "Statisk"
+        }
+      },
+      "ip_color_space": {
+        "name": "Färgområde (IP Control)",
+        "state": {
+          "auto": "Auto",
+          "native": "Ursprunglig",
+          "custom": "Personlig"
+        }
+      },
+      "qs_color_space": {
+        "name": "Färgområde"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Kontrastförbättring (IP Control)",
+        "state": {
+          "off": "Av",
+          "low": "Låg",
+          "high": "Hög"
+        }
+      },
+      "qs_contrast_enhancer": {
+        "name": "Kontrastförbättring"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Använd bildinställningar",
+        "state": {
+          "current_source": "Aktuell källa",
+          "all_sources": "Alla källor"
+        }
+      },
+      "qs_picture_size": {
+        "name": "Bildstorlek"
+      },
+      "qs_picture_clarity": {
+        "name": "Bildskärpa"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Energisparlösning"
+      },
+      "art_motion_sensitivity": {
+        "name": "Rörelsekänslighet"
+      },
+      "art_brightness_sensor": {
+        "name": "Ljusstyrkesensor"
+      },
+      "picture_mode": {
+        "name": "Bildläge",
+        "state": {
+          "dynamic": "Dynamisk",
+          "standard": "Standard",
+          "natural": "Naturlig",
+          "movie": "Film",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eko",
+          "intelligent": "AI-optimerad",
+          "ai_customization": "AI-anpassat"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Ljudläge"
+      },
+      "qs_ai_mode": {
+        "name": "AI-läge"
+      },
+      "qs_sleep_timer": {
+        "name": "Sovtimer"
+      },
+      "qs_game_mode": {
+        "name": "Spelläge"
+      },
+      "qs_color_tone": {
+        "name": "Färgton"
+      },
+      "qs_digital_audio_format": {
+        "name": "Digitalt utgångsljudformat"
+      },
+      "source": {
+        "name": "Källa"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Av",
+          "auto": "Auto",
+          "custom": "Personlig"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Ljudläge (IP Control)",
+        "state": {
+          "standard": "Standard",
+          "amplify": "Förstärk",
+          "externalstandard": "Soundbar: Standard",
+          "external3dsurround": "Soundbar: 3D-surround",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Spel",
+          "externaladaptive": "Soundbar: Adaptivt"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Färgton (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Välj högtalare"
+      },
+      "st_picture_mode": {
+        "name": "Bildläge"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Konstläge"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Automatisk HDR-bearbetning"
+      },
+      "ip_brightness_optimization": {
+        "name": "Optimering av ljusstyrka"
+      },
+      "ip_motion_lighting": {
+        "name": "Rörelsebelysning"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Energisparlösning (IP Control)"
+      },
+      "power": {
+        "name": "Ström"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
+      },
+      "ip_auto_power_saving": {
+        "name": "Automatiskt energisparläge"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Återställa ljusstyrka"
+      },
+      "reboot": {
+        "name": "Starta om tv:n"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Omgivningsljusnivå"
+      },
+      "art_orientation": {
+        "name": "Konstverkets riktning",
+        "state": {
+          "landscape": "Liggande",
+          "portrait": "Stående"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadata för konstverk"
+      },
+      "art_folder_personal": {
+        "name": "Mina foton"
+      },
+      "art_folder_other": {
+        "name": "Andra konstverk"
+      },
+      "illuminance": {
+        "name": "Belysningsstyrka"
+      },
+      "brightness_intensity": {
+        "name": "Ljusstyrkeintensitet"
+      },
+      "ip_input_source": {
+        "name": "Ingångskälla"
+      },
+      "ip_picture_mode": {
+        "name": "Bildläge"
+      },
+      "ip_sound_mode": {
+        "name": "Ljudläge"
+      },
+      "ip_picture_size": {
+        "name": "Bildstorlek"
+      },
+      "ip_mute": {
+        "name": "Ljud av"
+      },
+      "ip_volume": {
+        "name": "Volym"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Effekt"
+      },
+      "st_energy": {
+        "name": "Energi"
+      },
+      "st_energy_difference": {
+        "name": "Energiskillnad"
+      },
+      "st_power_energy": {
+        "name": "Effektenergi"
+      },
+      "st_energy_saved": {
+        "name": "Sparad energi"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Oskärpereducering"
+      },
+      "ip_judder_reduction": {
+        "name": "Skakreducering"
+      },
+      "art_brightness": {
+        "name": "Ljusstyrka i konstläge"
+      },
+      "art_color_temperature": {
+        "name": "Färgtemperatur i konstläge"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Bakgrundsljus"
+      },
+      "ip_contrast": {
+        "name": "Kontrast"
+      },
+      "ip_brightness": {
+        "name": "Ljusstyrka"
+      },
+      "ip_sharpness": {
+        "name": "Skärpa"
+      },
+      "ip_color": {
+        "name": "Färg"
+      },
+      "ip_tint": {
+        "name": "Ton"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Aktuellt konstverk"
       }
     }
   }

@@ -38,6 +38,7 @@ from .api.ipcontrol import (
     SamsungIPControlError,
     SamsungIPControlModeLockedError,
 )
+from .api.mobilebff import QUICK_MEDIA_SWITCHING, SamsungMobileBFF
 from .const import (
     CONF_ENABLE_IP_CONTROL,
     CONF_IP_CONTROL_TOKEN,
@@ -52,10 +53,16 @@ _LOGGER = logging.getLogger(__name__)
 # Conditions measured on a 2024 Frame, each with and without it. The TV keeps
 # Quick Media Switching per input, and no IP Control method reads it.
 NEEDS_QMS_OFF = "turn off Quick Media Switching for this input in the TV's menu"
+NEEDS_CUSTOM_MOTION_ONLY = "set Auto Motion Plus to Custom first"
 NEEDS_CUSTOM_MOTION = (
-    "set Auto Motion Plus to Custom first, which itself needs Quick Media "
+    f"{NEEDS_CUSTOM_MOTION_ONLY}, which itself needs Quick Media "
     "Switching off for this input in the TV's menu"
 )
+# The same advice for a model without Quick Media Switching.
+_NEEDS_WITHOUT_QMS = {
+    NEEDS_QMS_OFF: None,
+    NEEDS_CUSTOM_MOTION: NEEDS_CUSTOM_MOTION_ONLY,
+}
 NEEDS_HDR = "it can only be changed while HDR content is playing"
 
 # Seconds between two reads of one setting. Home Assistant polls a platform at
@@ -450,12 +457,11 @@ class IPSettingEntity:
         except SamsungIPControlModeLockedError as ex:
             # TV-side state (picture mode, input, content) - not a pairing
             # problem, so the entity stays available for the next attempt.
-            if self._setting.needs:
+            if needs := self._needs():
                 # The condition was measured: the client's general advice (picture
                 # mode, input...) would only contradict it.
                 raise HomeAssistantError(
-                    f"The TV refuses this right now: {self._setting.needs} "
-                    f"(error {ex.code})"
+                    f"The TV refuses this right now: {needs} " f"(error {ex.code})"
                 ) from ex
             raise HomeAssistantError(f"The TV refuses this right now ({ex})") from ex
         except SamsungIPControlError as ex:
@@ -469,10 +475,25 @@ class IPSettingEntity:
         if self._setting.in_quick_settings:
             self._refresh_quick_settings()
 
+    def _mobilebff(self) -> SamsungMobileBFF | None:
+        """The TV's quick-settings channel, once it is set up."""
+        data = getattr(self.hass, "data", None) or {}
+        entry_data = data.get(DOMAIN, {}).get(self._entry_id)
+        if not isinstance(entry_data, dict):
+            return None
+        return entry_data.get(DATA_MOBILEBFF)
+
+    def _needs(self) -> str | None:
+        """What the TV needs for this write, as far as it applies to the model."""
+        needs = self._setting.needs
+        if needs not in _NEEDS_WITHOUT_QMS:
+            return needs
+        flags = getattr(self._mobilebff(), "model_flags", {})
+        if flags.get(QUICK_MEDIA_SWITCHING) is False:
+            return _NEEDS_WITHOUT_QMS[needs]
+        return needs
+
     def _refresh_quick_settings(self) -> None:
         """Have the quick-settings entities pick up the change just written."""
-        entry_data = self.hass.data.get(DOMAIN, {}).get(self._entry_id)
-        if not isinstance(entry_data, dict):
-            return
-        if (mobilebff := entry_data.get(DATA_MOBILEBFF)) is not None:
+        if (mobilebff := self._mobilebff()) is not None:
             mobilebff.schedule_settings_refresh()

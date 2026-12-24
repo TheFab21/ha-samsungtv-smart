@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "移動定時器",
         "state": {
           "5": "5 分鐘",
           "15": "15 分鐘",
@@ -45,23 +46,289 @@
           "60": "1 小時",
           "120": "2 小時",
           "180": "3 小時",
-          "240": "4 小時"
+          "240": "4 小時",
+          "off": "關",
+          "always": "永遠"
         }
+      },
+      "art_motion_sensitivity": {
+        "name": "移動靈敏度"
+      },
+      "art_brightness_sensor": {
+        "name": "亮度感應器"
+      },
+      "picture_mode": {
+        "name": "圖像模式",
+        "state": {
+          "dynamic": "鮮豔",
+          "standard": "標準",
+          "natural": "自然",
+          "movie": "電影",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "節能",
+          "intelligent": "AI 最佳化",
+          "ai_customization": "AI 自訂"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "聲音模式"
+      },
+      "qs_ai_mode": {
+        "name": "AI 模式"
+      },
+      "qs_energy_saving_solution": {
+        "name": "節能方案"
+      },
+      "qs_sleep_timer": {
+        "name": "睡眠定時器"
+      },
+      "qs_game_mode": {
+        "name": "遊戲模式"
+      },
+      "qs_picture_clarity": {
+        "name": "圖像清晰度"
+      },
+      "qs_contrast_enhancer": {
+        "name": "對比增強"
+      },
+      "qs_color_tone": {
+        "name": "色溫"
+      },
+      "qs_color_space": {
+        "name": "色彩空間"
+      },
+      "qs_picture_size": {
+        "name": "圖像尺寸"
+      },
+      "qs_digital_audio_format": {
+        "name": "數位輸出音訊格式"
+      },
+      "source": {
+        "name": "訊號源"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "關",
+          "auto": "自動",
+          "custom": "自訂"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "降噪",
+        "state": {
+          "off": "關",
+          "standard": "標準",
+          "high": "高"
+        }
+      },
+      "ip_apply_picture_settings": {
+        "name": "套用圖像設定",
+        "state": {
+          "current_source": "目前訊號源",
+          "all_sources": "所有訊號源"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "峰值亮度",
+        "state": {
+          "off": "關",
+          "medium": "中",
+          "high": "高"
+        }
+      },
+      "ip_local_dimming": {
+        "name": "區域調光",
+        "state": {
+          "low": "低",
+          "standard": "標準",
+          "high": "高"
+        }
+      },
+      "ip_contrast_enhancer": {
+        "name": "對比增強 (IP Control)",
+        "state": {
+          "off": "關",
+          "low": "低",
+          "high": "高"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "HDR 色調映射",
+        "state": {
+          "active": "動態",
+          "static": "靜態"
+        }
+      },
+      "ip_color_space": {
+        "name": "色彩空間 (IP Control)",
+        "state": {
+          "auto": "自動",
+          "native": "原始",
+          "custom": "自訂"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "聲音模式 (IP Control)",
+        "state": {
+          "standard": "標準",
+          "amplify": "放大",
+          "externalstandard": "聲霸: 標準",
+          "external3dsurround": "聲霸: 3D 環繞聲",
+          "externaldtsvirtualx": "聲霸: DTS Virtual:X",
+          "externalbassboost": "聲霸: Bass Boost",
+          "externalgame": "聲霸: 遊戲",
+          "externaladaptive": "聲霸: 自適應"
+        }
+      },
+      "ip_color_tone": {
+        "name": "色溫 (IP Control)"
+      },
+      "speaker_select": {
+        "name": "選擇喇叭"
+      },
+      "st_picture_mode": {
+        "name": "圖像模式"
       }
     },
     "switch": {
       "art_mode": {
         "name": "藝術模式"
+      },
+      "power": {
+        "name": "電源"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "自動 HDR 重製"
+      },
+      "ip_brightness_optimization": {
+        "name": "亮度最佳化"
+      },
+      "ip_motion_lighting": {
+        "name": "動態照明"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
+      },
+      "ip_auto_power_saving": {
+        "name": "自動省電"
+      },
+      "ip_energy_saving_solution": {
+        "name": "節能方案 (IP Control)"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "亮度重設"
+      },
+      "reboot": {
+        "name": "重新啟動電視"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "環境光水平"
+      },
+      "art_orientation": {
+        "name": "作品方向",
+        "state": {
+          "landscape": "橫向",
+          "portrait": "直向"
+        }
+      },
+      "art_metadata": {
+        "name": "作品中繼資料"
+      },
+      "art_folder_personal": {
+        "name": "我的相片"
+      },
+      "art_folder_other": {
+        "name": "其他藝術作品"
+      },
+      "illuminance": {
+        "name": "照度"
+      },
+      "brightness_intensity": {
+        "name": "亮度強度"
+      },
+      "ip_input_source": {
+        "name": "輸入訊號源"
+      },
+      "ip_picture_mode": {
+        "name": "圖像模式"
+      },
+      "ip_sound_mode": {
+        "name": "聲音模式"
+      },
+      "ip_picture_size": {
+        "name": "圖像尺寸"
+      },
+      "ip_mute": {
+        "name": "靜音"
+      },
+      "ip_volume": {
+        "name": "音量"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "功率"
+      },
+      "st_energy": {
+        "name": "能源"
+      },
+      "st_energy_difference": {
+        "name": "能源差異"
+      },
+      "st_power_energy": {
+        "name": "功率能源"
+      },
+      "st_energy_saved": {
+        "name": "節省的能源"
+      }
+    },
+    "number": {
+      "art_brightness": {
+        "name": "藝術模式亮度"
+      },
+      "art_color_temperature": {
+        "name": "藝術模式色溫"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_blur_reduction": {
+        "name": "減少模糊"
+      },
+      "ip_judder_reduction": {
+        "name": "減少抖動"
+      },
+      "ip_backlight": {
+        "name": "背光"
+      },
+      "ip_contrast": {
+        "name": "對比"
+      },
+      "ip_brightness": {
+        "name": "亮度"
+      },
+      "ip_sharpness": {
+        "name": "清晰度"
+      },
+      "ip_color": {
+        "name": "色彩"
+      },
+      "ip_tint": {
+        "name": "色調"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "目前藝術作品"
       }
     }
   }

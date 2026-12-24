@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Časovač pohybu",
         "state": {
           "5": "5 minút",
           "15": "15 minút",
@@ -45,23 +46,289 @@
           "60": "1 hodina",
           "120": "2 hodín",
           "180": "3 hodín",
-          "240": "4 hodín"
+          "240": "4 hodín",
+          "off": "Vypnuté",
+          "always": "Vždy"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Lokálne stmievanie",
+        "state": {
+          "low": "Nízke",
+          "standard": "Štandardné",
+          "high": "Vysoké"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "Najvyšší jas",
+        "state": {
+          "off": "Vypnuté",
+          "medium": "Stredné",
+          "high": "Vysoké"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "Redukcia šumu",
+        "state": {
+          "off": "Vypnuté",
+          "standard": "Štandardné",
+          "high": "Vysoké"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Mapovanie odtieňa HDR",
+        "state": {
+          "active": "Aktívne",
+          "static": "Statické"
+        }
+      },
+      "ip_color_space": {
+        "name": "Farebný priestor (IP Control)",
+        "state": {
+          "auto": "Automatické",
+          "native": "Natívne",
+          "custom": "Vlastné"
+        }
+      },
+      "qs_color_space": {
+        "name": "Farebný priestor"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Vylepšenie kontrastu (IP Control)",
+        "state": {
+          "off": "Vypnuté",
+          "low": "Nízke",
+          "high": "Vysoké"
+        }
+      },
+      "qs_contrast_enhancer": {
+        "name": "Vylepšenie kontrastu"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Použiť nastavenia obrazu",
+        "state": {
+          "current_source": "Aktuálny zdroj",
+          "all_sources": "Všetky zdroje"
+        }
+      },
+      "qs_picture_size": {
+        "name": "Veľkosť obrazu"
+      },
+      "qs_picture_clarity": {
+        "name": "Jasnosť obrazu"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Riešenie na úsporu energie"
+      },
+      "art_motion_sensitivity": {
+        "name": "Citlivosť na pohyb"
+      },
+      "art_brightness_sensor": {
+        "name": "Snímač jasu"
+      },
+      "picture_mode": {
+        "name": "Režim obrazu",
+        "state": {
+          "dynamic": "Dynamické",
+          "standard": "Štandardné",
+          "natural": "Prirodzené",
+          "movie": "Film",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eko",
+          "intelligent": "Optimalizované AI",
+          "ai_customization": "Prispôsobenie pomocou AI"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Režim zvuku"
+      },
+      "qs_ai_mode": {
+        "name": "Režim AI"
+      },
+      "qs_sleep_timer": {
+        "name": "Časovač spánku"
+      },
+      "qs_game_mode": {
+        "name": "Herný režim"
+      },
+      "qs_color_tone": {
+        "name": "Odtieň farby"
+      },
+      "qs_digital_audio_format": {
+        "name": "Formát digitálneho výstupu zvuku"
+      },
+      "source": {
+        "name": "Zdroj"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Vypnuté",
+          "auto": "Automatické",
+          "custom": "Vlastné"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Režim zvuku (IP Control)",
+        "state": {
+          "standard": "Štandardné",
+          "amplify": "Zosilnené",
+          "externalstandard": "Soundbar: Štandardné",
+          "external3dsurround": "Soundbar: Priestorový zvuk 3D",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Hra",
+          "externaladaptive": "Soundbar: Prispôsobivé"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Odtieň farby (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Výber reproduktora"
+      },
+      "st_picture_mode": {
+        "name": "Režim obrazu"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Režim Umenie"
+      },
+      "ip_led_clear_motion": {
+        "name": "Čistota pohybu LED"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Automatické remasterovanie HDR"
+      },
+      "ip_brightness_optimization": {
+        "name": "Optimalizácia jasu"
+      },
+      "ip_motion_lighting": {
+        "name": "Pohybové osvetlenie"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Riešenie na úsporu energie (IP Control)"
+      },
+      "power": {
+        "name": "Napájanie"
+      },
+      "ip_auto_power_saving": {
+        "name": "Automatická úspora energie"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Obnoviť jas"
+      },
+      "reboot": {
+        "name": "Reštartovať televízor"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Úroveň okolitého osvetlenia"
+      },
+      "art_orientation": {
+        "name": "Orientácia diela",
+        "state": {
+          "landscape": "Na šírku",
+          "portrait": "Na výšku"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadáta diela"
+      },
+      "art_folder_personal": {
+        "name": "Moje fotografie"
+      },
+      "art_folder_other": {
+        "name": "Ostatné umelecké diela"
+      },
+      "illuminance": {
+        "name": "Osvetlenosť"
+      },
+      "brightness_intensity": {
+        "name": "Intenzita jasu"
+      },
+      "ip_input_source": {
+        "name": "Vstupný zdroj"
+      },
+      "ip_picture_mode": {
+        "name": "Režim obrazu"
+      },
+      "ip_sound_mode": {
+        "name": "Režim zvuku"
+      },
+      "ip_picture_size": {
+        "name": "Veľkosť obrazu"
+      },
+      "ip_mute": {
+        "name": "Stlmenie"
+      },
+      "ip_volume": {
+        "name": "Hlasitosť"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Výkon"
+      },
+      "st_energy": {
+        "name": "Energia"
+      },
+      "st_energy_difference": {
+        "name": "Rozdiel energie"
+      },
+      "st_power_energy": {
+        "name": "Energia výkonu"
+      },
+      "st_energy_saved": {
+        "name": "Ušetrená energia"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Redukcia rozmazania"
+      },
+      "ip_judder_reduction": {
+        "name": "Redukcia trhania"
+      },
+      "art_brightness": {
+        "name": "Jas režimu Umenie"
+      },
+      "art_color_temperature": {
+        "name": "Teplota farieb režimu Umenie"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Podsvietenie"
+      },
+      "ip_contrast": {
+        "name": "Kontrast"
+      },
+      "ip_brightness": {
+        "name": "Jas"
+      },
+      "ip_sharpness": {
+        "name": "Ostrosť"
+      },
+      "ip_color": {
+        "name": "Farba"
+      },
+      "ip_tint": {
+        "name": "Odtieň"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Aktuálne umelecké dielo"
       }
     }
   }

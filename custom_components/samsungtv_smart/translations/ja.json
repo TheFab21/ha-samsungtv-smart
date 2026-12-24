@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "モーション タイマー",
         "state": {
           "5": "5 分",
           "15": "15 分",
@@ -45,23 +46,289 @@
           "60": "1 時間",
           "120": "2 時間",
           "180": "3 時間",
-          "240": "4 時間"
+          "240": "4 時間",
+          "off": "オフ",
+          "always": "常時"
         }
+      },
+      "art_motion_sensitivity": {
+        "name": "動きの感度"
+      },
+      "art_brightness_sensor": {
+        "name": "明るさセンサー"
+      },
+      "picture_mode": {
+        "name": "映像モード",
+        "state": {
+          "dynamic": "ダイナミック",
+          "standard": "標準",
+          "natural": "ナチュラル",
+          "movie": "映画",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "エコ",
+          "intelligent": "AI 最適化",
+          "ai_customization": "AI カスタマイズ"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "音声モード"
+      },
+      "qs_ai_mode": {
+        "name": "AI モード"
+      },
+      "qs_energy_saving_solution": {
+        "name": "省エネ ソリューション"
+      },
+      "qs_sleep_timer": {
+        "name": "スリープ タイマー"
+      },
+      "qs_game_mode": {
+        "name": "ゲーム モード"
+      },
+      "qs_picture_clarity": {
+        "name": "映像の明瞭さ"
+      },
+      "qs_contrast_enhancer": {
+        "name": "コントラスト強調"
+      },
+      "qs_color_tone": {
+        "name": "色調"
+      },
+      "qs_color_space": {
+        "name": "色空間"
+      },
+      "qs_picture_size": {
+        "name": "画面サイズ"
+      },
+      "qs_digital_audio_format": {
+        "name": "デジタル出力音声フォーマット"
+      },
+      "source": {
+        "name": "ソース"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "オフ",
+          "auto": "自動",
+          "custom": "カスタム"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "ノイズ低減",
+        "state": {
+          "off": "オフ",
+          "standard": "標準",
+          "high": "強"
+        }
+      },
+      "ip_apply_picture_settings": {
+        "name": "映像設定の適用",
+        "state": {
+          "current_source": "現在のソース",
+          "all_sources": "すべてのソース"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "ピーク輝度",
+        "state": {
+          "off": "オフ",
+          "medium": "中",
+          "high": "強"
+        }
+      },
+      "ip_local_dimming": {
+        "name": "ローカル ディミング",
+        "state": {
+          "low": "弱",
+          "standard": "標準",
+          "high": "強"
+        }
+      },
+      "ip_contrast_enhancer": {
+        "name": "コントラスト強調 (IP Control)",
+        "state": {
+          "off": "オフ",
+          "low": "弱",
+          "high": "強"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "HDR トーン マッピング",
+        "state": {
+          "active": "アクティブ",
+          "static": "スタティック"
+        }
+      },
+      "ip_color_space": {
+        "name": "色空間 (IP Control)",
+        "state": {
+          "auto": "自動",
+          "native": "ネイティブ",
+          "custom": "カスタム"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "音声モード (IP Control)",
+        "state": {
+          "standard": "標準",
+          "amplify": "増幅",
+          "externalstandard": "サウンドバー: 標準",
+          "external3dsurround": "サウンドバー: 3D サラウンド",
+          "externaldtsvirtualx": "サウンドバー: DTS Virtual:X",
+          "externalbassboost": "サウンドバー: Bass Boost",
+          "externalgame": "サウンドバー: ゲーム",
+          "externaladaptive": "サウンドバー: アダプティブ"
+        }
+      },
+      "ip_color_tone": {
+        "name": "色調 (IP Control)"
+      },
+      "speaker_select": {
+        "name": "スピーカーの選択"
+      },
+      "st_picture_mode": {
+        "name": "映像モード"
       }
     },
     "switch": {
       "art_mode": {
         "name": "アート モード"
+      },
+      "power": {
+        "name": "電源"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "自動 HDR リマスタリング"
+      },
+      "ip_brightness_optimization": {
+        "name": "明るさの最適化"
+      },
+      "ip_motion_lighting": {
+        "name": "動きに応じた明るさ"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
+      },
+      "ip_auto_power_saving": {
+        "name": "自動省電力"
+      },
+      "ip_energy_saving_solution": {
+        "name": "省エネ ソリューション (IP Control)"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "明るさのリセット"
+      },
+      "reboot": {
+        "name": "テレビを再起動"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "周囲の明るさレベル"
+      },
+      "art_orientation": {
+        "name": "アートワークの向き",
+        "state": {
+          "landscape": "横向き",
+          "portrait": "縦向き"
+        }
+      },
+      "art_metadata": {
+        "name": "アートワークのメタデータ"
+      },
+      "art_folder_personal": {
+        "name": "マイ フォト"
+      },
+      "art_folder_other": {
+        "name": "その他のアートワーク"
+      },
+      "illuminance": {
+        "name": "照度"
+      },
+      "brightness_intensity": {
+        "name": "明るさの強度"
+      },
+      "ip_input_source": {
+        "name": "入力ソース"
+      },
+      "ip_picture_mode": {
+        "name": "映像モード"
+      },
+      "ip_sound_mode": {
+        "name": "音声モード"
+      },
+      "ip_picture_size": {
+        "name": "画面サイズ"
+      },
+      "ip_mute": {
+        "name": "ミュート"
+      },
+      "ip_volume": {
+        "name": "音量"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "消費電力"
+      },
+      "st_energy": {
+        "name": "電力量"
+      },
+      "st_energy_difference": {
+        "name": "電力量の差"
+      },
+      "st_power_energy": {
+        "name": "電力の電力量"
+      },
+      "st_energy_saved": {
+        "name": "節約した電力量"
+      }
+    },
+    "number": {
+      "art_brightness": {
+        "name": "アート モードの明るさ"
+      },
+      "art_color_temperature": {
+        "name": "アート モードの色温度"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_blur_reduction": {
+        "name": "ぼやけ低減"
+      },
+      "ip_judder_reduction": {
+        "name": "ジャダー低減"
+      },
+      "ip_backlight": {
+        "name": "バックライト"
+      },
+      "ip_contrast": {
+        "name": "コントラスト"
+      },
+      "ip_brightness": {
+        "name": "明るさ"
+      },
+      "ip_sharpness": {
+        "name": "シャープネス"
+      },
+      "ip_color": {
+        "name": "色の濃さ"
+      },
+      "ip_tint": {
+        "name": "色合い"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "現在のアートワーク"
       }
     }
   }

@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Hẹn giờ chuyển động",
         "state": {
           "5": "5 phút",
           "15": "15 phút",
@@ -45,23 +46,289 @@
           "60": "1 giờ",
           "120": "2 giờ",
           "180": "3 giờ",
-          "240": "4 giờ"
+          "240": "4 giờ",
+          "off": "Tắt",
+          "always": "Luôn luôn"
         }
+      },
+      "art_motion_sensitivity": {
+        "name": "Độ nhạy chuyển động"
+      },
+      "art_brightness_sensor": {
+        "name": "Cảm biến độ sáng"
+      },
+      "picture_mode": {
+        "name": "Chế độ hình ảnh",
+        "state": {
+          "dynamic": "Sống động",
+          "standard": "Tiêu chuẩn",
+          "natural": "Tự nhiên",
+          "movie": "Phim",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Tiết kiệm",
+          "intelligent": "Tối ưu hóa bằng AI",
+          "ai_customization": "Tùy chỉnh bằng AI"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Chế độ âm thanh"
+      },
+      "qs_ai_mode": {
+        "name": "Chế độ AI"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Giải pháp tiết kiệm năng lượng"
+      },
+      "qs_sleep_timer": {
+        "name": "Hẹn giờ ngủ"
+      },
+      "qs_game_mode": {
+        "name": "Chế độ trò chơi"
+      },
+      "qs_picture_clarity": {
+        "name": "Độ rõ hình ảnh"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Tăng cường độ tương phản"
+      },
+      "qs_color_tone": {
+        "name": "Tông màu"
+      },
+      "qs_color_space": {
+        "name": "Không gian màu"
+      },
+      "qs_picture_size": {
+        "name": "Kích thước hình ảnh"
+      },
+      "qs_digital_audio_format": {
+        "name": "Định dạng âm thanh đầu ra kỹ thuật số"
+      },
+      "source": {
+        "name": "Nguồn phát"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Tắt",
+          "auto": "Tự động",
+          "custom": "Tùy chỉnh"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "Giảm nhiễu",
+        "state": {
+          "off": "Tắt",
+          "standard": "Tiêu chuẩn",
+          "high": "Cao"
+        }
+      },
+      "ip_apply_picture_settings": {
+        "name": "Áp dụng cài đặt hình ảnh",
+        "state": {
+          "current_source": "Nguồn hiện tại",
+          "all_sources": "Tất cả các nguồn"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "Độ sáng tối đa",
+        "state": {
+          "off": "Tắt",
+          "medium": "Trung bình",
+          "high": "Cao"
+        }
+      },
+      "ip_local_dimming": {
+        "name": "Làm mờ cục bộ",
+        "state": {
+          "low": "Thấp",
+          "standard": "Tiêu chuẩn",
+          "high": "Cao"
+        }
+      },
+      "ip_contrast_enhancer": {
+        "name": "Tăng cường độ tương phản (IP Control)",
+        "state": {
+          "off": "Tắt",
+          "low": "Thấp",
+          "high": "Cao"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Ánh xạ tông màu HDR",
+        "state": {
+          "active": "Chủ động",
+          "static": "Tĩnh"
+        }
+      },
+      "ip_color_space": {
+        "name": "Không gian màu (IP Control)",
+        "state": {
+          "auto": "Tự động",
+          "native": "Gốc",
+          "custom": "Tùy chỉnh"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Chế độ âm thanh (IP Control)",
+        "state": {
+          "standard": "Tiêu chuẩn",
+          "amplify": "Khuếch đại",
+          "externalstandard": "Loa thanh: Tiêu chuẩn",
+          "external3dsurround": "Loa thanh: Âm thanh vòm 3D",
+          "externaldtsvirtualx": "Loa thanh: DTS Virtual:X",
+          "externalbassboost": "Loa thanh: Bass Boost",
+          "externalgame": "Loa thanh: Trò chơi",
+          "externaladaptive": "Loa thanh: Thích ứng"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Tông màu (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Chọn loa"
+      },
+      "st_picture_mode": {
+        "name": "Chế độ hình ảnh"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Chế độ tranh nghệ thuật"
+      },
+      "power": {
+        "name": "Nguồn điện"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Tự động chuyển đổi HDR"
+      },
+      "ip_brightness_optimization": {
+        "name": "Tối ưu hóa độ sáng"
+      },
+      "ip_motion_lighting": {
+        "name": "Chiếu sáng theo chuyển động"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
+      },
+      "ip_auto_power_saving": {
+        "name": "Tự động tiết kiệm điện"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Giải pháp tiết kiệm năng lượng (IP Control)"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Đặt lại độ sáng"
+      },
+      "reboot": {
+        "name": "Khởi động lại TV"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Mức ánh sáng xung quanh"
+      },
+      "art_orientation": {
+        "name": "Hướng tranh",
+        "state": {
+          "landscape": "Ngang",
+          "portrait": "Dọc"
+        }
+      },
+      "art_metadata": {
+        "name": "Siêu dữ liệu tranh"
+      },
+      "art_folder_personal": {
+        "name": "Ảnh của tôi"
+      },
+      "art_folder_other": {
+        "name": "Tranh nghệ thuật khác"
+      },
+      "illuminance": {
+        "name": "Độ rọi"
+      },
+      "brightness_intensity": {
+        "name": "Cường độ sáng"
+      },
+      "ip_input_source": {
+        "name": "Nguồn vào"
+      },
+      "ip_picture_mode": {
+        "name": "Chế độ hình ảnh"
+      },
+      "ip_sound_mode": {
+        "name": "Chế độ âm thanh"
+      },
+      "ip_picture_size": {
+        "name": "Kích thước hình ảnh"
+      },
+      "ip_mute": {
+        "name": "Tắt tiếng"
+      },
+      "ip_volume": {
+        "name": "Âm lượng"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Công suất"
+      },
+      "st_energy": {
+        "name": "Năng lượng"
+      },
+      "st_energy_difference": {
+        "name": "Chênh lệch năng lượng"
+      },
+      "st_power_energy": {
+        "name": "Năng lượng công suất"
+      },
+      "st_energy_saved": {
+        "name": "Năng lượng tiết kiệm được"
+      }
+    },
+    "number": {
+      "art_brightness": {
+        "name": "Độ sáng chế độ tranh nghệ thuật"
+      },
+      "art_color_temperature": {
+        "name": "Nhiệt độ màu chế độ tranh nghệ thuật"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_blur_reduction": {
+        "name": "Giảm nhòe"
+      },
+      "ip_judder_reduction": {
+        "name": "Giảm rung"
+      },
+      "ip_backlight": {
+        "name": "Đèn nền"
+      },
+      "ip_contrast": {
+        "name": "Độ tương phản"
+      },
+      "ip_brightness": {
+        "name": "Độ sáng"
+      },
+      "ip_sharpness": {
+        "name": "Độ nét"
+      },
+      "ip_color": {
+        "name": "Màu sắc"
+      },
+      "ip_tint": {
+        "name": "Sắc thái"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Tranh nghệ thuật hiện tại"
       }
     }
   }

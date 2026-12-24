@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "移动定时器",
         "state": {
           "5": "5 分钟",
           "15": "15 分钟",
@@ -45,23 +46,289 @@
           "60": "1 小时",
           "120": "2 小时",
           "180": "3 小时",
-          "240": "4 小时"
+          "240": "4 小时",
+          "off": "关",
+          "always": "始终"
         }
+      },
+      "art_motion_sensitivity": {
+        "name": "移动灵敏度"
+      },
+      "art_brightness_sensor": {
+        "name": "亮度传感器"
+      },
+      "picture_mode": {
+        "name": "图像模式",
+        "state": {
+          "dynamic": "鲜艳",
+          "standard": "标准",
+          "natural": "自然",
+          "movie": "电影",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "节能",
+          "intelligent": "AI 优化",
+          "ai_customization": "AI 自定义"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "声音模式"
+      },
+      "qs_ai_mode": {
+        "name": "AI 模式"
+      },
+      "qs_energy_saving_solution": {
+        "name": "节能方案"
+      },
+      "qs_sleep_timer": {
+        "name": "睡眠定时器"
+      },
+      "qs_game_mode": {
+        "name": "游戏模式"
+      },
+      "qs_picture_clarity": {
+        "name": "图像清晰度"
+      },
+      "qs_contrast_enhancer": {
+        "name": "对比度增强"
+      },
+      "qs_color_tone": {
+        "name": "色温"
+      },
+      "qs_color_space": {
+        "name": "色彩空间"
+      },
+      "qs_picture_size": {
+        "name": "图像尺寸"
+      },
+      "qs_digital_audio_format": {
+        "name": "数字输出音频格式"
+      },
+      "source": {
+        "name": "信号源"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "关",
+          "auto": "自动",
+          "custom": "自定义"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "降噪",
+        "state": {
+          "off": "关",
+          "standard": "标准",
+          "high": "高"
+        }
+      },
+      "ip_apply_picture_settings": {
+        "name": "应用图像设置",
+        "state": {
+          "current_source": "当前信号源",
+          "all_sources": "所有信号源"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "峰值亮度",
+        "state": {
+          "off": "关",
+          "medium": "中",
+          "high": "高"
+        }
+      },
+      "ip_local_dimming": {
+        "name": "局部调光",
+        "state": {
+          "low": "低",
+          "standard": "标准",
+          "high": "高"
+        }
+      },
+      "ip_contrast_enhancer": {
+        "name": "对比度增强 (IP Control)",
+        "state": {
+          "off": "关",
+          "low": "低",
+          "high": "高"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "HDR 色调映射",
+        "state": {
+          "active": "动态",
+          "static": "静态"
+        }
+      },
+      "ip_color_space": {
+        "name": "色彩空间 (IP Control)",
+        "state": {
+          "auto": "自动",
+          "native": "原始",
+          "custom": "自定义"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "声音模式 (IP Control)",
+        "state": {
+          "standard": "标准",
+          "amplify": "放大",
+          "externalstandard": "条形音箱: 标准",
+          "external3dsurround": "条形音箱: 3D 环绕声",
+          "externaldtsvirtualx": "条形音箱: DTS Virtual:X",
+          "externalbassboost": "条形音箱: Bass Boost",
+          "externalgame": "条形音箱: 游戏",
+          "externaladaptive": "条形音箱: 自适应"
+        }
+      },
+      "ip_color_tone": {
+        "name": "色温 (IP Control)"
+      },
+      "speaker_select": {
+        "name": "选择扬声器"
+      },
+      "st_picture_mode": {
+        "name": "图像模式"
       }
     },
     "switch": {
       "art_mode": {
         "name": "艺术模式"
+      },
+      "power": {
+        "name": "电源"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "自动 HDR 重制"
+      },
+      "ip_brightness_optimization": {
+        "name": "亮度优化"
+      },
+      "ip_motion_lighting": {
+        "name": "动态照明"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
+      },
+      "ip_auto_power_saving": {
+        "name": "自动节能"
+      },
+      "ip_energy_saving_solution": {
+        "name": "节能方案 (IP Control)"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "亮度重设"
+      },
+      "reboot": {
+        "name": "重启电视"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "环境光水平"
+      },
+      "art_orientation": {
+        "name": "作品方向",
+        "state": {
+          "landscape": "横向",
+          "portrait": "纵向"
+        }
+      },
+      "art_metadata": {
+        "name": "作品元数据"
+      },
+      "art_folder_personal": {
+        "name": "我的照片"
+      },
+      "art_folder_other": {
+        "name": "其他艺术作品"
+      },
+      "illuminance": {
+        "name": "照度"
+      },
+      "brightness_intensity": {
+        "name": "亮度强度"
+      },
+      "ip_input_source": {
+        "name": "输入信号源"
+      },
+      "ip_picture_mode": {
+        "name": "图像模式"
+      },
+      "ip_sound_mode": {
+        "name": "声音模式"
+      },
+      "ip_picture_size": {
+        "name": "图像尺寸"
+      },
+      "ip_mute": {
+        "name": "静音"
+      },
+      "ip_volume": {
+        "name": "音量"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "功率"
+      },
+      "st_energy": {
+        "name": "能耗"
+      },
+      "st_energy_difference": {
+        "name": "能耗差"
+      },
+      "st_power_energy": {
+        "name": "功率能耗"
+      },
+      "st_energy_saved": {
+        "name": "节省的能耗"
+      }
+    },
+    "number": {
+      "art_brightness": {
+        "name": "艺术模式亮度"
+      },
+      "art_color_temperature": {
+        "name": "艺术模式色温"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_blur_reduction": {
+        "name": "减少模糊"
+      },
+      "ip_judder_reduction": {
+        "name": "减少抖动"
+      },
+      "ip_backlight": {
+        "name": "背光"
+      },
+      "ip_contrast": {
+        "name": "对比度"
+      },
+      "ip_brightness": {
+        "name": "亮度"
+      },
+      "ip_sharpness": {
+        "name": "清晰度"
+      },
+      "ip_color": {
+        "name": "颜色"
+      },
+      "ip_tint": {
+        "name": "色调"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "当前插图"
       }
     }
   }

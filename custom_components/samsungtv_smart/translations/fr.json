@@ -395,7 +395,7 @@
         "name": "Mode Art"
       },
       "ip_auto_hdr_remastering": {
-        "name": "Remastering HDR auto"
+        "name": "Remasterisation HDR auto"
       },
       "ip_brightness_optimization": {
         "name": "Optimisation de la luminosité"
@@ -530,7 +530,7 @@
         }
       },
       "ip_apply_picture_settings": {
-        "name": "Appliquer les réglages d'image",
+        "name": "Appliquer les paramètres d'image",
         "state": {
           "current_source": "Source actuelle",
           "all_sources": "Toutes les sources"
@@ -545,7 +545,7 @@
         }
       },
       "ip_local_dimming": {
-        "name": "Gradation locale",
+        "name": "Atténuation locale",
         "state": {
           "low": "Bas",
           "standard": "Standard",
@@ -561,7 +561,7 @@
         }
       },
       "ip_hdr_tone_mapping": {
-        "name": "Mappage des tons HDR",
+        "name": "Mappage tonal HDR",
         "state": {
           "active": "Actif",
           "static": "Statique"
@@ -609,10 +609,10 @@
         "name": "Gamma (BT.1886)"
       },
       "ip_blur_reduction": {
-        "name": "Réduction du flou"
+        "name": "Réduction de flou"
       },
       "ip_judder_reduction": {
-        "name": "Réduction des saccades"
+        "name": "Réduction des vibrations"
       },
       "ip_backlight": {
         "name": "Rétroéclairage"

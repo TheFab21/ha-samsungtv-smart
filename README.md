@@ -961,7 +961,7 @@ delete them. A Frame's own confirmation is never touched. Off by default.
 - `art_picture_mode` — Art Mode picture type (raw value from the TV, see `art_set_picture_mode`)
 - `art_device_info` — the art app's capability flags (`support_motion_sensor`, `support_brightness_sensor`, `support_color_tone`, `resolution_type`, `tv_flash_size`…)
 
-Entity names, matte type/colour states and motion-timer durations use the TV's own labels, taken from the art app's translations (36 languages).
+Entity names and their options are translated in 36 languages. They follow the TV's own labels where it has them; the others are translated here and mostly not reviewed by native speakers, so corrections are welcome. The setup screens and the actions are fully translated in Bulgarian, English, French, Italian and Spanish; German, Dutch, Hungarian and Brazilian Portuguese have the setup screens and part of the actions.
 
 ---
 

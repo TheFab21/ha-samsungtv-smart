@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Bevægelsestimer",
         "state": {
           "5": "5 minutter",
           "15": "15 min.",
@@ -45,23 +46,289 @@
           "60": "1 time",
           "120": "2 timer",
           "180": "3 timer",
-          "240": "4 timer"
+          "240": "4 timer",
+          "off": "Fra",
+          "always": "Altid"
         }
+      },
+      "ip_peak_brightness": {
+        "name": "Maksimal lysstyrke",
+        "state": {
+          "off": "Fra",
+          "medium": "Medium",
+          "high": "Høj"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "Støjreduktion",
+        "state": {
+          "off": "Fra",
+          "standard": "Standard",
+          "high": "Høj"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "HDR-tonemapping",
+        "state": {
+          "active": "Aktiv",
+          "static": "Statisk"
+        }
+      },
+      "ip_color_space": {
+        "name": "Farverum (IP Control)",
+        "state": {
+          "auto": "Auto",
+          "native": "Indbygget",
+          "custom": "Brugertilpasset"
+        }
+      },
+      "qs_color_space": {
+        "name": "Farverum"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Kontrastforbedring (IP Control)",
+        "state": {
+          "off": "Fra",
+          "low": "Lav",
+          "high": "Høj"
+        }
+      },
+      "qs_contrast_enhancer": {
+        "name": "Kontrastforbedring"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Anvend billedindstillinger",
+        "state": {
+          "current_source": "Aktuel kilde",
+          "all_sources": "Alle kilder"
+        }
+      },
+      "qs_picture_size": {
+        "name": "Billedstørrelse"
+      },
+      "qs_picture_clarity": {
+        "name": "Billedklarhed"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Energibesparende løsning"
+      },
+      "art_motion_sensitivity": {
+        "name": "Bevægelsesfølsomhed"
+      },
+      "art_brightness_sensor": {
+        "name": "Lysstyrkesensor"
+      },
+      "picture_mode": {
+        "name": "Billedtilstand",
+        "state": {
+          "dynamic": "Dynamisk",
+          "standard": "Standard",
+          "natural": "Naturlig",
+          "movie": "Film",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eco",
+          "intelligent": "AI-optimeret",
+          "ai_customization": "AI-tilpasning"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Lydtilstand"
+      },
+      "qs_ai_mode": {
+        "name": "AI-tilstand"
+      },
+      "qs_sleep_timer": {
+        "name": "Sleep-timer"
+      },
+      "qs_game_mode": {
+        "name": "Spiltilstand"
+      },
+      "qs_color_tone": {
+        "name": "Farvetone"
+      },
+      "qs_digital_audio_format": {
+        "name": "Format for digital outputlyd"
+      },
+      "source": {
+        "name": "Kilde"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Fra",
+          "auto": "Auto",
+          "custom": "Brugertilpasset"
+        }
+      },
+      "ip_local_dimming": {
+        "name": "Local dimming",
+        "state": {
+          "low": "Lav",
+          "standard": "Standard",
+          "high": "Høj"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Lydtilstand (IP Control)",
+        "state": {
+          "standard": "Standard",
+          "amplify": "Forstærket",
+          "externalstandard": "Soundbar: Standard",
+          "external3dsurround": "Soundbar: 3D-surround",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Spil",
+          "externaladaptive": "Soundbar: Tilpasset"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Farvetone (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Vælg højttaler"
+      },
+      "st_picture_mode": {
+        "name": "Billedtilstand"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Kunsttilstand"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED tydelig bevægelse"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Automatisk HDR-redigering"
+      },
+      "ip_brightness_optimization": {
+        "name": "Optimering af lysstyrke"
+      },
+      "ip_motion_lighting": {
+        "name": "Bevægelseslys"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Energibesparende løsning (IP Control)"
+      },
+      "power": {
+        "name": "Strøm"
+      },
+      "ip_auto_power_saving": {
+        "name": "Automatisk strømbesparelse"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Nulstilling af lysstyrke"
+      },
+      "reboot": {
+        "name": "Genstart tv"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Niveau for omgivende lys"
+      },
+      "art_orientation": {
+        "name": "Kunstværkets retning",
+        "state": {
+          "landscape": "Liggende",
+          "portrait": "Stående"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadata for kunstværk"
+      },
+      "art_folder_personal": {
+        "name": "Mine billeder"
+      },
+      "art_folder_other": {
+        "name": "Andre kunstværker"
+      },
+      "illuminance": {
+        "name": "Belysningsstyrke"
+      },
+      "brightness_intensity": {
+        "name": "Lysstyrkeintensitet"
+      },
+      "ip_input_source": {
+        "name": "Indgangskilde"
+      },
+      "ip_picture_mode": {
+        "name": "Billedtilstand"
+      },
+      "ip_sound_mode": {
+        "name": "Lydtilstand"
+      },
+      "ip_picture_size": {
+        "name": "Billedstørrelse"
+      },
+      "ip_mute": {
+        "name": "Lydløs"
+      },
+      "ip_volume": {
+        "name": "Lydstyrke"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Effekt"
+      },
+      "st_energy": {
+        "name": "Energi"
+      },
+      "st_energy_difference": {
+        "name": "Energiforskel"
+      },
+      "st_power_energy": {
+        "name": "Effektenergi"
+      },
+      "st_energy_saved": {
+        "name": "Sparet energi"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Slørreduktion"
+      },
+      "ip_judder_reduction": {
+        "name": "Rystereduktion"
+      },
+      "art_brightness": {
+        "name": "Lysstyrke i Kunsttilstand"
+      },
+      "art_color_temperature": {
+        "name": "Farvetemperatur i Kunsttilstand"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Baggrundslys"
+      },
+      "ip_contrast": {
+        "name": "Kontrast"
+      },
+      "ip_brightness": {
+        "name": "Lysstyrke"
+      },
+      "ip_sharpness": {
+        "name": "Skarphed"
+      },
+      "ip_color": {
+        "name": "Farve"
+      },
+      "ip_tint": {
+        "name": "Tone"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Aktuelt kunstværk"
       }
     }
   }

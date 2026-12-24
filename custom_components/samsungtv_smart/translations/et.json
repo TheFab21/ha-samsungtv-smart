@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Liikumistaimer",
         "state": {
           "5": "5 minutit",
           "15": "15 minutit",
@@ -45,23 +46,289 @@
           "60": "1 tund",
           "120": "2 tundi",
           "180": "3 tundi",
-          "240": "4 tundi"
+          "240": "4 tundi",
+          "off": "Väljas",
+          "always": "Alati"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Kohalik hämardamine",
+        "state": {
+          "low": "Madal",
+          "standard": "Standardne",
+          "high": "Kõrge"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "Suurim heledus",
+        "state": {
+          "off": "Väljas",
+          "medium": "Keskmine",
+          "high": "Kõrge"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "Müravähendus",
+        "state": {
+          "off": "Väljas",
+          "standard": "Standardne",
+          "high": "Kõrge"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "HDR-i toonivastendus",
+        "state": {
+          "active": "Aktiivne",
+          "static": "Staatiline"
+        }
+      },
+      "ip_color_space": {
+        "name": "Värvikooslus (IP Control)",
+        "state": {
+          "auto": "Automaatne",
+          "native": "Algne",
+          "custom": "Kohandatud"
+        }
+      },
+      "qs_color_space": {
+        "name": "Värvikooslus"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Kontrastsuse parandaja (IP Control)",
+        "state": {
+          "off": "Väljas",
+          "low": "Madal",
+          "high": "Kõrge"
+        }
+      },
+      "qs_contrast_enhancer": {
+        "name": "Kontrastsuse parandaja"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Rakenda pildi seaded",
+        "state": {
+          "current_source": "Praegune allikas",
+          "all_sources": "Kõik allikad"
+        }
+      },
+      "qs_picture_size": {
+        "name": "Pildi suurus"
+      },
+      "qs_picture_clarity": {
+        "name": "Pildi selgus"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Energiasäästulahendus"
+      },
+      "art_motion_sensitivity": {
+        "name": "Liikumistundlikkus"
+      },
+      "art_brightness_sensor": {
+        "name": "Heledusandur"
+      },
+      "picture_mode": {
+        "name": "Pildirežiim",
+        "state": {
+          "dynamic": "Dünaamiline",
+          "standard": "Standardne",
+          "natural": "Loomulik",
+          "movie": "Film",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Säästlik",
+          "intelligent": "Tehisintellekti optimeeritud",
+          "ai_customization": "Tehisintellekti kohandus"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Helirežiim"
+      },
+      "qs_ai_mode": {
+        "name": "Tehisintellekti režiim"
+      },
+      "qs_sleep_timer": {
+        "name": "Unetaimer"
+      },
+      "qs_game_mode": {
+        "name": "Mängurežiim"
+      },
+      "qs_color_tone": {
+        "name": "Värvitoon"
+      },
+      "qs_digital_audio_format": {
+        "name": "Digitaalväljundi heli vorming"
+      },
+      "source": {
+        "name": "Allikas"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Väljas",
+          "auto": "Automaatne",
+          "custom": "Kohandatud"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Helirežiim (IP Control)",
+        "state": {
+          "standard": "Standardne",
+          "amplify": "Võimendus",
+          "externalstandard": "Soundbar: Standardne",
+          "external3dsurround": "Soundbar: 3D ruumiline heli",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Mäng",
+          "externaladaptive": "Soundbar: Kohanduv"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Värvitoon (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Kõlari valik"
+      },
+      "st_picture_mode": {
+        "name": "Pildirežiim"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Kunstirežiim"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED-ide selge liikumine"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Automaatne HDR-järeltöötlus"
+      },
+      "ip_brightness_optimization": {
+        "name": "Heleduse optimeerimine"
+      },
+      "ip_motion_lighting": {
+        "name": "Liikumisvalgustus"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Energiasäästulahendus (IP Control)"
+      },
+      "power": {
+        "name": "Toide"
+      },
+      "ip_auto_power_saving": {
+        "name": "Automaatne energiasääst"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Heleduse lähtestamine"
+      },
+      "reboot": {
+        "name": "Taaskäivita teler"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Ümbritseva valguse tase"
+      },
+      "art_orientation": {
+        "name": "Kunstiteose suund",
+        "state": {
+          "landscape": "Horisontaalne",
+          "portrait": "Vertikaalne"
+        }
+      },
+      "art_metadata": {
+        "name": "Kunstiteose metaandmed"
+      },
+      "art_folder_personal": {
+        "name": "Minu fotod"
+      },
+      "art_folder_other": {
+        "name": "Muud kunstiteosed"
+      },
+      "illuminance": {
+        "name": "Valgustustihedus"
+      },
+      "brightness_intensity": {
+        "name": "Heleduse intensiivsus"
+      },
+      "ip_input_source": {
+        "name": "Sisendallikas"
+      },
+      "ip_picture_mode": {
+        "name": "Pildirežiim"
+      },
+      "ip_sound_mode": {
+        "name": "Helirežiim"
+      },
+      "ip_picture_size": {
+        "name": "Pildi suurus"
+      },
+      "ip_mute": {
+        "name": "Vaigista"
+      },
+      "ip_volume": {
+        "name": "Helitugevus"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Võimsus"
+      },
+      "st_energy": {
+        "name": "Energia"
+      },
+      "st_energy_difference": {
+        "name": "Energia vahe"
+      },
+      "st_power_energy": {
+        "name": "Võimsuse energia"
+      },
+      "st_energy_saved": {
+        "name": "Säästetud energia"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Hägususe vähendus"
+      },
+      "ip_judder_reduction": {
+        "name": "Värinavähendus"
+      },
+      "art_brightness": {
+        "name": "Kunstirežiimi heledus"
+      },
+      "art_color_temperature": {
+        "name": "Kunstirežiimi värvitemperatuur"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Taustavalgus"
+      },
+      "ip_contrast": {
+        "name": "Kontrastsus"
+      },
+      "ip_brightness": {
+        "name": "Heledus"
+      },
+      "ip_sharpness": {
+        "name": "Teravus"
+      },
+      "ip_color": {
+        "name": "Värv"
+      },
+      "ip_tint": {
+        "name": "Toon"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Praegune kunstiteos"
       }
     }
   }

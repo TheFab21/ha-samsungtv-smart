@@ -430,7 +430,7 @@
         }
       },
       "ip_digital_clean_view": {
-        "name": "Redução de ruído",
+        "name": "Redução de ruídos",
         "state": {
           "off": "Desligado",
           "standard": "Padrão",
@@ -601,7 +601,7 @@
         "name": "Energia economizada"
       },
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Nível de luz ambiente"
       }
     },
     "number": {
@@ -609,10 +609,10 @@
         "name": "Gama (BT.1886)"
       },
       "ip_blur_reduction": {
-        "name": "Redução de desfoque"
+        "name": "Redução de arrasto"
       },
       "ip_judder_reduction": {
-        "name": "Redução de trepidação"
+        "name": "Redução de vibração"
       },
       "ip_backlight": {
         "name": "Luz de fundo"

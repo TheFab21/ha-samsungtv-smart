@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "움직임 타이머",
         "state": {
           "5": "5분",
           "15": "15분",
@@ -45,23 +46,289 @@
           "60": "1시간",
           "120": "2시간",
           "180": "3시간",
-          "240": "4시간"
+          "240": "4시간",
+          "off": "꺼짐",
+          "always": "항상"
         }
+      },
+      "ip_local_dimming": {
+        "name": "로컬 디밍",
+        "state": {
+          "low": "낮음",
+          "standard": "표준",
+          "high": "높음"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "피크 휘도",
+        "state": {
+          "off": "꺼짐",
+          "medium": "중간",
+          "high": "높음"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "잡음 제거",
+        "state": {
+          "off": "꺼짐",
+          "standard": "표준",
+          "high": "높음"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "HDR 톤매핑",
+        "state": {
+          "active": "액티브",
+          "static": "스태틱"
+        }
+      },
+      "ip_color_space": {
+        "name": "색 재현 범위 (IP Control)",
+        "state": {
+          "auto": "자동",
+          "native": "네이티브",
+          "custom": "사용자 조정"
+        }
+      },
+      "qs_color_space": {
+        "name": "색 재현 범위"
+      },
+      "ip_contrast_enhancer": {
+        "name": "자동 명암 조정 (IP Control)",
+        "state": {
+          "off": "꺼짐",
+          "low": "낮음",
+          "high": "높음"
+        }
+      },
+      "qs_contrast_enhancer": {
+        "name": "자동 명암 조정"
+      },
+      "ip_apply_picture_settings": {
+        "name": "화면 설정 적용",
+        "state": {
+          "current_source": "현재 소스",
+          "all_sources": "전체 소스"
+        }
+      },
+      "qs_picture_size": {
+        "name": "화면 크기"
+      },
+      "qs_picture_clarity": {
+        "name": "동영상 최적화"
+      },
+      "qs_energy_saving_solution": {
+        "name": "에너지 절약 솔루션"
+      },
+      "art_motion_sensitivity": {
+        "name": "움직임 감도"
+      },
+      "art_brightness_sensor": {
+        "name": "밝기 센서"
+      },
+      "picture_mode": {
+        "name": "화면 모드",
+        "state": {
+          "dynamic": "선명한 화면",
+          "standard": "표준",
+          "natural": "자연스러운 화면",
+          "movie": "영화",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "에코",
+          "intelligent": "AI 최적화",
+          "ai_customization": "AI 맞춤 설정"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "음향 모드"
+      },
+      "qs_ai_mode": {
+        "name": "AI 모드"
+      },
+      "qs_sleep_timer": {
+        "name": "취침 예약"
+      },
+      "qs_game_mode": {
+        "name": "게임 모드"
+      },
+      "qs_color_tone": {
+        "name": "컬러 톤"
+      },
+      "qs_digital_audio_format": {
+        "name": "디지털 출력 오디오 형식"
+      },
+      "source": {
+        "name": "소스"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "꺼짐",
+          "auto": "자동",
+          "custom": "사용자 조정"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "음향 모드 (IP Control)",
+        "state": {
+          "standard": "표준",
+          "amplify": "증폭",
+          "externalstandard": "사운드바: 표준",
+          "external3dsurround": "사운드바: 3D 서라운드",
+          "externaldtsvirtualx": "사운드바: DTS Virtual:X",
+          "externalbassboost": "사운드바: Bass Boost",
+          "externalgame": "사운드바: 게임",
+          "externaladaptive": "사운드바: 적응형"
+        }
+      },
+      "ip_color_tone": {
+        "name": "컬러 톤 (IP Control)"
+      },
+      "speaker_select": {
+        "name": "스피커 선택"
+      },
+      "st_picture_mode": {
+        "name": "화면 모드"
       }
     },
     "switch": {
       "art_mode": {
         "name": "아트 모드"
+      },
+      "ip_led_clear_motion": {
+        "name": "빠른 영상 모드"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "오토 HDR 리마스터링"
+      },
+      "ip_brightness_optimization": {
+        "name": "밝기 최적화"
+      },
+      "ip_motion_lighting": {
+        "name": "모션 밝기 조정"
+      },
+      "ip_energy_saving_solution": {
+        "name": "에너지 절약 솔루션 (IP Control)"
+      },
+      "power": {
+        "name": "전원"
+      },
+      "ip_auto_power_saving": {
+        "name": "자동 절전"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "밝기 초기화"
+      },
+      "reboot": {
+        "name": "TV 다시 시작"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "주변 조도 수준"
+      },
+      "art_orientation": {
+        "name": "작품 방향",
+        "state": {
+          "landscape": "가로",
+          "portrait": "세로"
+        }
+      },
+      "art_metadata": {
+        "name": "작품 메타데이터"
+      },
+      "art_folder_personal": {
+        "name": "나의 사진"
+      },
+      "art_folder_other": {
+        "name": "기타 작품"
+      },
+      "illuminance": {
+        "name": "조도"
+      },
+      "brightness_intensity": {
+        "name": "밝기 강도"
+      },
+      "ip_input_source": {
+        "name": "입력 소스"
+      },
+      "ip_picture_mode": {
+        "name": "화면 모드"
+      },
+      "ip_sound_mode": {
+        "name": "음향 모드"
+      },
+      "ip_picture_size": {
+        "name": "화면 크기"
+      },
+      "ip_mute": {
+        "name": "음소거"
+      },
+      "ip_volume": {
+        "name": "음량"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "전력"
+      },
+      "st_energy": {
+        "name": "에너지"
+      },
+      "st_energy_difference": {
+        "name": "에너지 차이"
+      },
+      "st_power_energy": {
+        "name": "전력 에너지"
+      },
+      "st_energy_saved": {
+        "name": "절약한 에너지"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "화면 흐림 제거"
+      },
+      "ip_judder_reduction": {
+        "name": "화면 떨림 제거"
+      },
+      "art_brightness": {
+        "name": "아트 모드 밝기"
+      },
+      "art_color_temperature": {
+        "name": "아트 모드 색 온도"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "백라이트"
+      },
+      "ip_contrast": {
+        "name": "명암"
+      },
+      "ip_brightness": {
+        "name": "밝기"
+      },
+      "ip_sharpness": {
+        "name": "선명도"
+      },
+      "ip_color": {
+        "name": "색상"
+      },
+      "ip_tint": {
+        "name": "색조"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "현재 감상 작품"
       }
     }
   }

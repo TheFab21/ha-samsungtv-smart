@@ -404,7 +404,7 @@
         "name": "Осветление според движението"
       },
       "ip_led_clear_motion": {
-        "name": "LED Clear Motion"
+        "name": "LED чисто движение"
       },
       "ip_auto_power_saving": {
         "name": "Автоматично енергоспестяване"
@@ -612,7 +612,7 @@
         "name": "Намаляване на размазването"
       },
       "ip_judder_reduction": {
-        "name": "Намаляване на насичането"
+        "name": "Намаляване на трептенето"
       },
       "ip_backlight": {
         "name": "Подсветка"

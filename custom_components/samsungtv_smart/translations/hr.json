@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Mjerač vremena pokreta",
         "state": {
           "5": "5 minuta",
           "15": "15 minuta",
@@ -45,23 +46,289 @@
           "60": "1 sat",
           "120": "2 sata/sati",
           "180": "3 sata/sati",
-          "240": "4 sata/sati"
+          "240": "4 sata/sati",
+          "off": "Isključeno",
+          "always": "Uvijek"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Lokalno zatamnjenje",
+        "state": {
+          "low": "Nizak",
+          "standard": "Standardno",
+          "high": "Visok"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "Vršna svjetlina",
+        "state": {
+          "off": "Isključeno",
+          "medium": "Srednji",
+          "high": "Visok"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "Smanjenje šuma",
+        "state": {
+          "off": "Isključeno",
+          "standard": "Standardno",
+          "high": "Visok"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Mapiranje tona HDR",
+        "state": {
+          "active": "Aktivno",
+          "static": "Statički"
+        }
+      },
+      "ip_color_space": {
+        "name": "Područje boje (IP Control)",
+        "state": {
+          "auto": "Automatski",
+          "native": "Izvorno",
+          "custom": "Prilagođeno"
+        }
+      },
+      "qs_color_space": {
+        "name": "Područje boje"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Pojačivač kontrasta (IP Control)",
+        "state": {
+          "off": "Isključeno",
+          "low": "Nizak",
+          "high": "Visok"
+        }
+      },
+      "qs_contrast_enhancer": {
+        "name": "Pojačivač kontrasta"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Primijenite postavke slike",
+        "state": {
+          "current_source": "Trenutačni izvor",
+          "all_sources": "Svi izvori"
+        }
+      },
+      "qs_picture_size": {
+        "name": "Veličina slike"
+      },
+      "qs_picture_clarity": {
+        "name": "Jasnoća slike"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Rješenje za uštedu energije"
+      },
+      "art_motion_sensitivity": {
+        "name": "Osjetljivost na pokret"
+      },
+      "art_brightness_sensor": {
+        "name": "Senzor svjetline"
+      },
+      "picture_mode": {
+        "name": "Način prikaza slike",
+        "state": {
+          "dynamic": "Dinamičan",
+          "standard": "Standardno",
+          "natural": "Prirodno",
+          "movie": "Film",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eko",
+          "intelligent": "Optimizirano umjetnom inteligencijom",
+          "ai_customization": "Prilagodba umjetnom inteligencijom"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Način zvuka"
+      },
+      "qs_ai_mode": {
+        "name": "Način AI"
+      },
+      "qs_sleep_timer": {
+        "name": "Mjerač vremena za spavanje"
+      },
+      "qs_game_mode": {
+        "name": "Način igranja"
+      },
+      "qs_color_tone": {
+        "name": "Ton boje"
+      },
+      "qs_digital_audio_format": {
+        "name": "Audio format digitalnog izlaza"
+      },
+      "source": {
+        "name": "Izvor"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Isključeno",
+          "auto": "Automatski",
+          "custom": "Prilagođeno"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Način zvuka (IP Control)",
+        "state": {
+          "standard": "Standardno",
+          "amplify": "Pojačano",
+          "externalstandard": "Soundbar: Standardno",
+          "external3dsurround": "Soundbar: 3D prostorno ozvučenje",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Igra",
+          "externaladaptive": "Soundbar: Prilagodljivo"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Ton boje (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Odabir zvučnika"
+      },
+      "st_picture_mode": {
+        "name": "Način prikaza slike"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Umjetnički način rada"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED za čiste pokrete"
+      },
+      "ip_brightness_optimization": {
+        "name": "Optimizacija svjetline"
+      },
+      "ip_motion_lighting": {
+        "name": "Osvjetljenje pokretnog objekta"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Rješenje za uštedu energije (IP Control)"
+      },
+      "power": {
+        "name": "Napajanje"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Auto HDR Remastering"
+      },
+      "ip_auto_power_saving": {
+        "name": "Automatska ušteda energije"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Poništavanje svjetline"
+      },
+      "reboot": {
+        "name": "Ponovno pokreni televizor"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Razina osvjetljenja okoline"
+      },
+      "art_orientation": {
+        "name": "Orijentacija djela",
+        "state": {
+          "landscape": "Vodoravno",
+          "portrait": "Okomito"
+        }
+      },
+      "art_metadata": {
+        "name": "Metapodaci djela"
+      },
+      "art_folder_personal": {
+        "name": "Moje fotografije"
+      },
+      "art_folder_other": {
+        "name": "Ostala umjetnička djela"
+      },
+      "illuminance": {
+        "name": "Osvijetljenost"
+      },
+      "brightness_intensity": {
+        "name": "Intenzitet svjetline"
+      },
+      "ip_input_source": {
+        "name": "Ulazni izvor"
+      },
+      "ip_picture_mode": {
+        "name": "Način prikaza slike"
+      },
+      "ip_sound_mode": {
+        "name": "Način zvuka"
+      },
+      "ip_picture_size": {
+        "name": "Veličina slike"
+      },
+      "ip_mute": {
+        "name": "Isključi zvuk"
+      },
+      "ip_volume": {
+        "name": "Glasnoća"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Snaga"
+      },
+      "st_energy": {
+        "name": "Energija"
+      },
+      "st_energy_difference": {
+        "name": "Razlika energije"
+      },
+      "st_power_energy": {
+        "name": "Energija snage"
+      },
+      "st_energy_saved": {
+        "name": "Ušteđena energija"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Smanjenje zamućenosti"
+      },
+      "ip_judder_reduction": {
+        "name": "Smanjenje podrhtavanja"
+      },
+      "art_brightness": {
+        "name": "Svjetlina umjetničkog načina rada"
+      },
+      "art_color_temperature": {
+        "name": "Temperatura boje umjetničkog načina rada"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Pozadinsko osvjetljenje"
+      },
+      "ip_contrast": {
+        "name": "Kontrast"
+      },
+      "ip_brightness": {
+        "name": "Svjetlina"
+      },
+      "ip_sharpness": {
+        "name": "Oštrina"
+      },
+      "ip_color": {
+        "name": "Boja"
+      },
+      "ip_tint": {
+        "name": "Nijansa"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Trenutačno umjetničko djelo"
       }
     }
   }

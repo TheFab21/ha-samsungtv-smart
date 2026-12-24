@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "مؤقت الحركة",
         "state": {
           "5": "5 دقائق",
           "15": "15 دقيقة",
@@ -45,23 +46,289 @@
           "60": "1 ساعة",
           "120": "2 ساعات",
           "180": "3 ساعات",
-          "240": "4 ساعات"
+          "240": "4 ساعات",
+          "off": "إيقاف",
+          "always": "دومًا"
         }
+      },
+      "ip_local_dimming": {
+        "name": "تعتيم محلي",
+        "state": {
+          "low": "منخفض",
+          "standard": "قياسي",
+          "high": "عالٍ"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "ذروة السطوع",
+        "state": {
+          "off": "إيقاف",
+          "medium": "متوسط",
+          "high": "عالٍ"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "تقليل الضوضاء",
+        "state": {
+          "off": "إيقاف",
+          "standard": "قياسي",
+          "high": "عالٍ"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "تعيين درجة اللون HDR",
+        "state": {
+          "active": "نشط",
+          "static": "ثابت"
+        }
+      },
+      "ip_color_space": {
+        "name": "مسافة اللون (IP Control)",
+        "state": {
+          "auto": "تلقائي",
+          "native": "أصلي",
+          "custom": "مخصص"
+        }
+      },
+      "qs_color_space": {
+        "name": "مسافة اللون"
+      },
+      "ip_contrast_enhancer": {
+        "name": "محسِّن التباين (IP Control)",
+        "state": {
+          "off": "إيقاف",
+          "low": "منخفض",
+          "high": "عالٍ"
+        }
+      },
+      "qs_contrast_enhancer": {
+        "name": "محسِّن التباين"
+      },
+      "ip_apply_picture_settings": {
+        "name": "تطبيق إعدادات الصورة",
+        "state": {
+          "current_source": "المصدر الحالي",
+          "all_sources": "جميع المصادر"
+        }
+      },
+      "qs_picture_size": {
+        "name": "حجم الصورة"
+      },
+      "qs_picture_clarity": {
+        "name": "وضوح الصورة"
+      },
+      "qs_energy_saving_solution": {
+        "name": "حل توفير الطاقة"
+      },
+      "art_motion_sensitivity": {
+        "name": "حساسية الحركة"
+      },
+      "art_brightness_sensor": {
+        "name": "مستشعر السطوع"
+      },
+      "picture_mode": {
+        "name": "وضع الصورة",
+        "state": {
+          "dynamic": "ديناميكي",
+          "standard": "قياسي",
+          "natural": "طبيعي",
+          "movie": "أفلام",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "اقتصادي",
+          "intelligent": "محسّن بالذكاء الاصطناعي",
+          "ai_customization": "تخصيص الذكاء الاصطناعي"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "وضع الصوت"
+      },
+      "qs_ai_mode": {
+        "name": "وضع الذكاء الاصطناعي"
+      },
+      "qs_sleep_timer": {
+        "name": "مؤقت النوم"
+      },
+      "qs_game_mode": {
+        "name": "وضع الألعاب"
+      },
+      "qs_color_tone": {
+        "name": "درجة اللون"
+      },
+      "qs_digital_audio_format": {
+        "name": "تنسيق إخراج الصوت الرقمي"
+      },
+      "source": {
+        "name": "المصدر"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "إيقاف",
+          "auto": "تلقائي",
+          "custom": "مخصص"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "وضع الصوت (IP Control)",
+        "state": {
+          "standard": "قياسي",
+          "amplify": "تضخيم",
+          "externalstandard": "Soundbar: قياسي",
+          "external3dsurround": "Soundbar: صوت محيطي ثلاثي الأبعاد",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: ألعاب",
+          "externaladaptive": "Soundbar: تكيّفي"
+        }
+      },
+      "ip_color_tone": {
+        "name": "درجة اللون (IP Control)"
+      },
+      "speaker_select": {
+        "name": "اختيار مكبر الصوت"
+      },
+      "st_picture_mode": {
+        "name": "وضع الصورة"
       }
     },
     "switch": {
       "art_mode": {
         "name": "وضع الفن"
+      },
+      "ip_led_clear_motion": {
+        "name": "حركة LED واضحة"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "ريماستر HDR تلقائي"
+      },
+      "ip_brightness_optimization": {
+        "name": "تحسين السطوع"
+      },
+      "ip_motion_lighting": {
+        "name": "إضاءة الحركة"
+      },
+      "ip_energy_saving_solution": {
+        "name": "حل توفير الطاقة (IP Control)"
+      },
+      "power": {
+        "name": "التشغيل"
+      },
+      "ip_auto_power_saving": {
+        "name": "توفير الطاقة التلقائي"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "إعادة ضبط السطوع"
+      },
+      "reboot": {
+        "name": "إعادة تشغيل التلفزيون"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "مستوى الضوء المحيط"
+      },
+      "art_orientation": {
+        "name": "اتجاه العمل الفني",
+        "state": {
+          "landscape": "أفقي",
+          "portrait": "عمودي"
+        }
+      },
+      "art_metadata": {
+        "name": "بيانات العمل الفني"
+      },
+      "art_folder_personal": {
+        "name": "الصور"
+      },
+      "art_folder_other": {
+        "name": "أعمال فنية أخرى"
+      },
+      "illuminance": {
+        "name": "شدة الإضاءة"
+      },
+      "brightness_intensity": {
+        "name": "شدة السطوع"
+      },
+      "ip_input_source": {
+        "name": "مصدر الإدخال"
+      },
+      "ip_picture_mode": {
+        "name": "وضع الصورة"
+      },
+      "ip_sound_mode": {
+        "name": "وضع الصوت"
+      },
+      "ip_picture_size": {
+        "name": "حجم الصورة"
+      },
+      "ip_mute": {
+        "name": "كتم الصوت"
+      },
+      "ip_volume": {
+        "name": "مستوى الصوت"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "القدرة"
+      },
+      "st_energy": {
+        "name": "الطاقة"
+      },
+      "st_energy_difference": {
+        "name": "فرق الطاقة"
+      },
+      "st_power_energy": {
+        "name": "طاقة القدرة"
+      },
+      "st_energy_saved": {
+        "name": "الطاقة الموفرة"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "تقليل التشويش"
+      },
+      "ip_judder_reduction": {
+        "name": "تقليل الاهتزاز"
+      },
+      "art_brightness": {
+        "name": "سطوع وضع الفن"
+      },
+      "art_color_temperature": {
+        "name": "درجة حرارة لون وضع الفن"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "الإضاءة الخلفية"
+      },
+      "ip_contrast": {
+        "name": "التباين"
+      },
+      "ip_brightness": {
+        "name": "السطوع"
+      },
+      "ip_sharpness": {
+        "name": "حدة الوضوح"
+      },
+      "ip_color": {
+        "name": "اللون"
+      },
+      "ip_tint": {
+        "name": "تدرج اللون"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "عمل فني حالي"
       }
     }
   }

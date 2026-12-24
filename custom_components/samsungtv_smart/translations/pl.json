@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Czasomierz ruchu",
         "state": {
           "5": "5 minut",
           "15": "15 minut",
@@ -45,23 +46,289 @@
           "60": "1 godzina",
           "120": "2 godz.",
           "180": "3 godz.",
-          "240": "4 godz."
+          "240": "4 godz.",
+          "off": "Wyłączone",
+          "always": "Zawsze"
         }
+      },
+      "ip_peak_brightness": {
+        "name": "Szczytowa jasność",
+        "state": {
+          "off": "Wyłączone",
+          "medium": "Średni",
+          "high": "Wysoki"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "Redukcja szumu",
+        "state": {
+          "off": "Wyłączone",
+          "standard": "Standardowy",
+          "high": "Wysoki"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Mapowanie tonów HDR",
+        "state": {
+          "active": "Aktywny",
+          "static": "Statyczny"
+        }
+      },
+      "ip_color_space": {
+        "name": "Przestrzeń kolorów (IP Control)",
+        "state": {
+          "auto": "Automatyczny",
+          "native": "Natywny",
+          "custom": "Użytkownika"
+        }
+      },
+      "qs_color_space": {
+        "name": "Przestrzeń kolorów"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Zastosuj ustawienia obrazu",
+        "state": {
+          "current_source": "Bieżące źródło",
+          "all_sources": "Wszystkie źródła"
+        }
+      },
+      "qs_picture_size": {
+        "name": "Rozmiar obrazu"
+      },
+      "qs_picture_clarity": {
+        "name": "Wyrazistość obrazu"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Rozwiązanie oszczędzające energię"
+      },
+      "art_motion_sensitivity": {
+        "name": "Czułość na ruch"
+      },
+      "art_brightness_sensor": {
+        "name": "Czujnik jasności"
+      },
+      "picture_mode": {
+        "name": "Tryb obrazu",
+        "state": {
+          "dynamic": "Dynamiczny",
+          "standard": "Standardowy",
+          "natural": "Naturalny",
+          "movie": "Film",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eko",
+          "intelligent": "Zoptymalizowany przez AI",
+          "ai_customization": "Dostosowywanie AI"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Tryb dźwięku"
+      },
+      "qs_ai_mode": {
+        "name": "Tryb AI"
+      },
+      "qs_sleep_timer": {
+        "name": "Automatyczne wyłączanie"
+      },
+      "qs_game_mode": {
+        "name": "Tryb gry"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Contrast enhancer"
+      },
+      "qs_color_tone": {
+        "name": "Tonacja kolorów"
+      },
+      "qs_digital_audio_format": {
+        "name": "Format wyjściowego dźwięku cyfrowego"
+      },
+      "source": {
+        "name": "Źródło"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Wyłączone",
+          "auto": "Automatyczny",
+          "custom": "Użytkownika"
+        }
+      },
+      "ip_local_dimming": {
+        "name": "Local dimming",
+        "state": {
+          "low": "Niski",
+          "standard": "Standardowy",
+          "high": "Wysoki"
+        }
+      },
+      "ip_contrast_enhancer": {
+        "name": "Contrast enhancer (IP Control)",
+        "state": {
+          "off": "Wyłączone",
+          "low": "Niski",
+          "high": "Wysoki"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Tryb dźwięku (IP Control)",
+        "state": {
+          "standard": "Standardowy",
+          "amplify": "Wzmocnienie",
+          "externalstandard": "Soundbar: Standardowy",
+          "external3dsurround": "Soundbar: Dźwięk przestrzenny 3D",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Gra",
+          "externaladaptive": "Soundbar: Adaptacyjny"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Tonacja kolorów (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Wybór głośników"
+      },
+      "st_picture_mode": {
+        "name": "Tryb obrazu"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Tryb Sztuka"
+      },
+      "ip_led_clear_motion": {
+        "name": "Wyraźny ruch (LED)"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Automatyczne remasterowanie HDR"
+      },
+      "ip_brightness_optimization": {
+        "name": "Optymalizacja jasności"
+      },
+      "ip_motion_lighting": {
+        "name": "Oświetlenie dynamiczne"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Rozwiązanie oszczędzające energię (IP Control)"
+      },
+      "power": {
+        "name": "Zasilanie"
+      },
+      "ip_auto_power_saving": {
+        "name": "Automatyczne oszczędzanie energii"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Resetowanie jasności"
+      },
+      "reboot": {
+        "name": "Uruchom ponownie telewizor"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Poziom światła otoczenia"
+      },
+      "art_orientation": {
+        "name": "Orientacja dzieła",
+        "state": {
+          "landscape": "Pozioma",
+          "portrait": "Pionowa"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadane dzieła"
+      },
+      "art_folder_personal": {
+        "name": "Moje zdjęcia"
+      },
+      "art_folder_other": {
+        "name": "Inne dzieła sztuki"
+      },
+      "illuminance": {
+        "name": "Natężenie oświetlenia"
+      },
+      "brightness_intensity": {
+        "name": "Intensywność jasności"
+      },
+      "ip_input_source": {
+        "name": "Źródło wejścia"
+      },
+      "ip_picture_mode": {
+        "name": "Tryb obrazu"
+      },
+      "ip_sound_mode": {
+        "name": "Tryb dźwięku"
+      },
+      "ip_picture_size": {
+        "name": "Rozmiar obrazu"
+      },
+      "ip_mute": {
+        "name": "Wyciszenie"
+      },
+      "ip_volume": {
+        "name": "Głośność"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Moc"
+      },
+      "st_energy": {
+        "name": "Energia"
+      },
+      "st_energy_difference": {
+        "name": "Różnica energii"
+      },
+      "st_power_energy": {
+        "name": "Energia mocy"
+      },
+      "st_energy_saved": {
+        "name": "Zaoszczędzona energia"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Redukcja rozmycia"
+      },
+      "ip_judder_reduction": {
+        "name": "Redukcja drgań"
+      },
+      "art_brightness": {
+        "name": "Jasność trybu Sztuka"
+      },
+      "art_color_temperature": {
+        "name": "Temperatura koloru trybu Sztuka"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Podświetlenie"
+      },
+      "ip_contrast": {
+        "name": "Kontrast"
+      },
+      "ip_brightness": {
+        "name": "Jasność"
+      },
+      "ip_sharpness": {
+        "name": "Ostrość"
+      },
+      "ip_color": {
+        "name": "Kolor"
+      },
+      "ip_tint": {
+        "name": "Odcień"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Bieżące dzieło sztuki"
       }
     }
   }

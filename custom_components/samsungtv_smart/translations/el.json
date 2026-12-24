@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Χρονοδιακόπτης κίνησης",
         "state": {
           "5": "5 λεπτά",
           "15": "15 λεπτά",
@@ -45,23 +46,289 @@
           "60": "1 ώρα",
           "120": "2 ώρες",
           "180": "3 ώρες",
-          "240": "4 ώρες"
+          "240": "4 ώρες",
+          "off": "Ανενεργό",
+          "always": "Πάντα"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Τοπική μείωση φωτισμού",
+        "state": {
+          "low": "Χαμηλό",
+          "standard": "Τυπικό",
+          "high": "Υψηλό"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "Μέγιστη φωτεινότητα",
+        "state": {
+          "off": "Ανενεργό",
+          "medium": "Μέτριο",
+          "high": "Υψηλό"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "Μείωση θορύβου",
+        "state": {
+          "off": "Ανενεργό",
+          "standard": "Τυπικό",
+          "high": "Υψηλό"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Τονική αντιστοίχιση HDR",
+        "state": {
+          "active": "Ενεργό",
+          "static": "Στατικό"
+        }
+      },
+      "ip_color_space": {
+        "name": "Χρωματική περιοχή (IP Control)",
+        "state": {
+          "auto": "Αυτόματο",
+          "native": "Εγγενές",
+          "custom": "Προσαρμοσμένο"
+        }
+      },
+      "qs_color_space": {
+        "name": "Χρωματική περιοχή"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Βελτίωση αντίθεσης (IP Control)",
+        "state": {
+          "off": "Ανενεργό",
+          "low": "Χαμηλό",
+          "high": "Υψηλό"
+        }
+      },
+      "qs_contrast_enhancer": {
+        "name": "Βελτίωση αντίθεσης"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Εφαρμογή ρυθμίσεων εικόνας",
+        "state": {
+          "current_source": "Τρέχουσα πηγή",
+          "all_sources": "Όλες οι πηγές"
+        }
+      },
+      "qs_picture_size": {
+        "name": "Μέγεθος εικόνας"
+      },
+      "qs_picture_clarity": {
+        "name": "Καθαρότητα εικόνας"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Λύση εξοικονόμησης ενέργειας"
+      },
+      "art_motion_sensitivity": {
+        "name": "Ευαισθησία στην κίνηση"
+      },
+      "art_brightness_sensor": {
+        "name": "Αισθητήρας φωτεινότητας"
+      },
+      "picture_mode": {
+        "name": "Λειτουργία εικόνας",
+        "state": {
+          "dynamic": "Δυναμικό",
+          "standard": "Τυπικό",
+          "natural": "Φυσικό",
+          "movie": "Ταινία",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eco",
+          "intelligent": "Βελτιστοποίηση μέσω AI",
+          "ai_customization": "Προσαρμογή AI"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Λειτουργία ήχου"
+      },
+      "qs_ai_mode": {
+        "name": "Λειτουργία AI"
+      },
+      "qs_sleep_timer": {
+        "name": "Χρονοδιακόπτης ύπνου"
+      },
+      "qs_game_mode": {
+        "name": "Λειτουργία παιχνιδιού"
+      },
+      "qs_color_tone": {
+        "name": "Τόνος χρώματος"
+      },
+      "qs_digital_audio_format": {
+        "name": "Μορφή ήχου ψηφιακής εξόδου"
+      },
+      "source": {
+        "name": "Πηγή"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Ανενεργό",
+          "auto": "Αυτόματο",
+          "custom": "Προσαρμοσμένο"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Λειτουργία ήχου (IP Control)",
+        "state": {
+          "standard": "Τυπικό",
+          "amplify": "Ενίσχυση",
+          "externalstandard": "Soundbar: Τυπικό",
+          "external3dsurround": "Soundbar: Ήχος Surround 3D",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Παιχνίδι",
+          "externaladaptive": "Soundbar: Προσαρμόσιμο"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Τόνος χρώματος (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Επιλογή ηχείου"
+      },
+      "st_picture_mode": {
+        "name": "Λειτουργία εικόνας"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Λειτουργία τέχνης"
+      },
+      "ip_led_clear_motion": {
+        "name": "Καθαρή κίνηση LED"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Αυτόματο HDR Remastering"
+      },
+      "ip_brightness_optimization": {
+        "name": "Βελτιστοποίηση φωτεινότητας"
+      },
+      "ip_motion_lighting": {
+        "name": "Φωτισμός κινούμενης εικόνας"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Λύση εξοικονόμησης ενέργειας (IP Control)"
+      },
+      "power": {
+        "name": "Τροφοδοσία"
+      },
+      "ip_auto_power_saving": {
+        "name": "Αυτόματη εξοικονόμηση ενέργειας"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Επαναφορά φωτεινότητας"
+      },
+      "reboot": {
+        "name": "Επανεκκίνηση τηλεόρασης"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Επίπεδο φωτισμού περιβάλλοντος"
+      },
+      "art_orientation": {
+        "name": "Προσανατολισμός έργου",
+        "state": {
+          "landscape": "Οριζόντιος",
+          "portrait": "Κατακόρυφος"
+        }
+      },
+      "art_metadata": {
+        "name": "Μεταδεδομένα έργου"
+      },
+      "art_folder_personal": {
+        "name": "Οι φωτογραφίες μου"
+      },
+      "art_folder_other": {
+        "name": "Άλλα έργα τέχνης"
+      },
+      "illuminance": {
+        "name": "Φωτισμός χώρου"
+      },
+      "brightness_intensity": {
+        "name": "Ένταση φωτεινότητας"
+      },
+      "ip_input_source": {
+        "name": "Πηγή εισόδου"
+      },
+      "ip_picture_mode": {
+        "name": "Λειτουργία εικόνας"
+      },
+      "ip_sound_mode": {
+        "name": "Λειτουργία ήχου"
+      },
+      "ip_picture_size": {
+        "name": "Μέγεθος εικόνας"
+      },
+      "ip_mute": {
+        "name": "Σίγαση"
+      },
+      "ip_volume": {
+        "name": "Ένταση ήχου"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Ισχύς"
+      },
+      "st_energy": {
+        "name": "Ενέργεια"
+      },
+      "st_energy_difference": {
+        "name": "Διαφορά ενέργειας"
+      },
+      "st_power_energy": {
+        "name": "Ενέργεια ισχύος"
+      },
+      "st_energy_saved": {
+        "name": "Ενέργεια που εξοικονομήθηκε"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Μείωση θολότητας"
+      },
+      "ip_judder_reduction": {
+        "name": "Μείωση τρεμοπαίγματος"
+      },
+      "art_brightness": {
+        "name": "Φωτεινότητα λειτουργίας τέχνης"
+      },
+      "art_color_temperature": {
+        "name": "Θερμοκρασία χρώματος λειτουργίας τέχνης"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Οπίσθιος φωτισμός"
+      },
+      "ip_contrast": {
+        "name": "Αντίθεση"
+      },
+      "ip_brightness": {
+        "name": "Φωτεινότητα"
+      },
+      "ip_sharpness": {
+        "name": "Ευκρίνεια"
+      },
+      "ip_color": {
+        "name": "Χρώμα"
+      },
+      "ip_tint": {
+        "name": "Απόχρωση"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Τρέχον έργο τέχνης"
       }
     }
   }

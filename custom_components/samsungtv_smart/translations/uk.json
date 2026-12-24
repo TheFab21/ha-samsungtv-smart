@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Таймер руху",
         "state": {
           "5": "5 хвилин",
           "15": "15 хвилин",
@@ -45,23 +46,289 @@
           "60": "1 година",
           "120": "2 год.",
           "180": "3 год.",
-          "240": "4 год."
+          "240": "4 год.",
+          "off": "Вимкнено",
+          "always": "Завжди"
         }
+      },
+      "ip_local_dimming": {
+        "name": "Локальне затінення",
+        "state": {
+          "low": "Низький",
+          "standard": "Стандартний",
+          "high": "Високий"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "Пікова яскравість",
+        "state": {
+          "off": "Вимкнено",
+          "medium": "Середній",
+          "high": "Високий"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "Зменшення шуму",
+        "state": {
+          "off": "Вимкнено",
+          "standard": "Стандартний",
+          "high": "Високий"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Зіставлення тонів HDR",
+        "state": {
+          "active": "Активний",
+          "static": "Статичний"
+        }
+      },
+      "ip_color_space": {
+        "name": "Колірний простір (IP Control)",
+        "state": {
+          "auto": "Авто",
+          "native": "Рідний",
+          "custom": "Користувацький"
+        }
+      },
+      "qs_color_space": {
+        "name": "Колірний простір"
+      },
+      "ip_contrast_enhancer": {
+        "name": "Підсилювач контрастності (IP Control)",
+        "state": {
+          "off": "Вимкнено",
+          "low": "Низький",
+          "high": "Високий"
+        }
+      },
+      "qs_contrast_enhancer": {
+        "name": "Підсилювач контрастності"
+      },
+      "ip_apply_picture_settings": {
+        "name": "Застосувати параметри зображення",
+        "state": {
+          "current_source": "Поточне джерело",
+          "all_sources": "Усі джерела"
+        }
+      },
+      "qs_picture_size": {
+        "name": "Формат зображення"
+      },
+      "qs_picture_clarity": {
+        "name": "Чіткість зображення"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Технології енергозбереження"
+      },
+      "art_motion_sensitivity": {
+        "name": "Чутливість до руху"
+      },
+      "art_brightness_sensor": {
+        "name": "Датчик яскравості"
+      },
+      "picture_mode": {
+        "name": "Режим зображення",
+        "state": {
+          "dynamic": "Динамічний",
+          "standard": "Стандартний",
+          "natural": "Природний",
+          "movie": "Фільм",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Еко",
+          "intelligent": "Оптимізовано ШІ",
+          "ai_customization": "Персоналізація ШІ"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Режим звуку"
+      },
+      "qs_ai_mode": {
+        "name": "Режим ШІ"
+      },
+      "qs_sleep_timer": {
+        "name": "Таймер сну"
+      },
+      "qs_game_mode": {
+        "name": "Ігровий режим"
+      },
+      "qs_color_tone": {
+        "name": "Відтінок"
+      },
+      "qs_digital_audio_format": {
+        "name": "Аудіоформат для цифрового виходу"
+      },
+      "source": {
+        "name": "Джерело"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Вимкнено",
+          "auto": "Авто",
+          "custom": "Користувацький"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Режим звуку (IP Control)",
+        "state": {
+          "standard": "Стандартний",
+          "amplify": "Підсилення",
+          "externalstandard": "Саундбар: Стандартний",
+          "external3dsurround": "Саундбар: Об’ємний звук 3D",
+          "externaldtsvirtualx": "Саундбар: DTS Virtual:X",
+          "externalbassboost": "Саундбар: Bass Boost",
+          "externalgame": "Саундбар: Гра",
+          "externaladaptive": "Саундбар: Адаптивний"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Відтінок (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Вибір динаміків"
+      },
+      "st_picture_mode": {
+        "name": "Режим зображення"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Режим перегляду картин"
+      },
+      "ip_led_clear_motion": {
+        "name": "Чіткий рух LED"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Автоматичне оновлення якості до HDR"
+      },
+      "ip_brightness_optimization": {
+        "name": "Оптимізація яскравості"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Технології енергозбереження (IP Control)"
+      },
+      "power": {
+        "name": "Живлення"
+      },
+      "ip_motion_lighting": {
+        "name": "Motion lighting"
+      },
+      "ip_auto_power_saving": {
+        "name": "Автоматичне енергозбереження"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Скидання яскравості"
+      },
+      "reboot": {
+        "name": "Перезавантажити телевізор"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Рівень навколишнього освітлення"
+      },
+      "art_orientation": {
+        "name": "Орієнтація твору",
+        "state": {
+          "landscape": "Горизонтальна",
+          "portrait": "Вертикальна"
+        }
+      },
+      "art_metadata": {
+        "name": "Метадані твору"
+      },
+      "art_folder_personal": {
+        "name": "Мої фотографії"
+      },
+      "art_folder_other": {
+        "name": "Інші твори мистецтва"
+      },
+      "illuminance": {
+        "name": "Освітленість"
+      },
+      "brightness_intensity": {
+        "name": "Інтенсивність яскравості"
+      },
+      "ip_input_source": {
+        "name": "Джерело входу"
+      },
+      "ip_picture_mode": {
+        "name": "Режим зображення"
+      },
+      "ip_sound_mode": {
+        "name": "Режим звуку"
+      },
+      "ip_picture_size": {
+        "name": "Формат зображення"
+      },
+      "ip_mute": {
+        "name": "Без звуку"
+      },
+      "ip_volume": {
+        "name": "Гучність"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Потужність"
+      },
+      "st_energy": {
+        "name": "Енергія"
+      },
+      "st_energy_difference": {
+        "name": "Різниця енергії"
+      },
+      "st_power_energy": {
+        "name": "Енергія потужності"
+      },
+      "st_energy_saved": {
+        "name": "Заощаджена енергія"
+      }
+    },
+    "number": {
+      "ip_blur_reduction": {
+        "name": "Зменшення розмитості"
+      },
+      "ip_judder_reduction": {
+        "name": "Зменшення мерехтіння"
+      },
+      "art_brightness": {
+        "name": "Яскравість режиму перегляду картин"
+      },
+      "art_color_temperature": {
+        "name": "Колірна температура режиму перегляду картин"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_backlight": {
+        "name": "Підсвічування"
+      },
+      "ip_contrast": {
+        "name": "Контраст"
+      },
+      "ip_brightness": {
+        "name": "Яскравість"
+      },
+      "ip_sharpness": {
+        "name": "Різкість"
+      },
+      "ip_color": {
+        "name": "Колір"
+      },
+      "ip_tint": {
+        "name": "Тон"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Поточний витвір мистецтва"
       }
     }
   }

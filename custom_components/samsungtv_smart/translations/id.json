@@ -38,6 +38,7 @@
         }
       },
       "art_motion_timer": {
+        "name": "Pengatur waktu gerakan",
         "state": {
           "5": "5 menit",
           "15": "15 menit",
@@ -45,23 +46,289 @@
           "60": "1 jam",
           "120": "2 jam",
           "180": "3 jam",
-          "240": "4 jam"
+          "240": "4 jam",
+          "off": "Mati",
+          "always": "Selalu"
         }
+      },
+      "art_motion_sensitivity": {
+        "name": "Sensitivitas gerakan"
+      },
+      "art_brightness_sensor": {
+        "name": "Sensor kecerahan"
+      },
+      "picture_mode": {
+        "name": "Mode gambar",
+        "state": {
+          "dynamic": "Dinamis",
+          "standard": "Standar",
+          "natural": "Alami",
+          "movie": "Film",
+          "filmmaker_mode": "FILMMAKER MODE",
+          "eco": "Eco",
+          "intelligent": "Dioptimalkan AI",
+          "ai_customization": "Penyesuaian AI"
+        }
+      },
+      "qs_sound_mode": {
+        "name": "Mode suara"
+      },
+      "qs_ai_mode": {
+        "name": "Mode AI"
+      },
+      "qs_energy_saving_solution": {
+        "name": "Solusi hemat energi"
+      },
+      "qs_sleep_timer": {
+        "name": "Pengatur waktu tidur"
+      },
+      "qs_game_mode": {
+        "name": "Mode game"
+      },
+      "qs_picture_clarity": {
+        "name": "Kejernihan gambar"
+      },
+      "qs_contrast_enhancer": {
+        "name": "Peningkat kontras"
+      },
+      "qs_color_tone": {
+        "name": "Nada warna"
+      },
+      "qs_color_space": {
+        "name": "Ruang warna"
+      },
+      "qs_picture_size": {
+        "name": "Ukuran gambar"
+      },
+      "qs_digital_audio_format": {
+        "name": "Format audio output digital"
+      },
+      "source": {
+        "name": "Sumber"
+      },
+      "ip_auto_motion_plus": {
+        "name": "Auto Motion Plus",
+        "state": {
+          "off": "Mati",
+          "auto": "Otomatis",
+          "custom": "Kustom"
+        }
+      },
+      "ip_digital_clean_view": {
+        "name": "Pengurangan noise",
+        "state": {
+          "off": "Mati",
+          "standard": "Standar",
+          "high": "Tinggi"
+        }
+      },
+      "ip_apply_picture_settings": {
+        "name": "Terapkan pengaturan gambar",
+        "state": {
+          "current_source": "Sumber saat ini",
+          "all_sources": "Semua sumber"
+        }
+      },
+      "ip_peak_brightness": {
+        "name": "Kecerahan puncak",
+        "state": {
+          "off": "Mati",
+          "medium": "Sedang",
+          "high": "Tinggi"
+        }
+      },
+      "ip_local_dimming": {
+        "name": "Peredupan lokal",
+        "state": {
+          "low": "Rendah",
+          "standard": "Standar",
+          "high": "Tinggi"
+        }
+      },
+      "ip_contrast_enhancer": {
+        "name": "Peningkat kontras (IP Control)",
+        "state": {
+          "off": "Mati",
+          "low": "Rendah",
+          "high": "Tinggi"
+        }
+      },
+      "ip_hdr_tone_mapping": {
+        "name": "Pemetaan nada HDR",
+        "state": {
+          "active": "Aktif",
+          "static": "Statis"
+        }
+      },
+      "ip_color_space": {
+        "name": "Ruang warna (IP Control)",
+        "state": {
+          "auto": "Otomatis",
+          "native": "Asli",
+          "custom": "Kustom"
+        }
+      },
+      "ip_sound_mode": {
+        "name": "Mode suara (IP Control)",
+        "state": {
+          "standard": "Standar",
+          "amplify": "Perkuat",
+          "externalstandard": "Soundbar: Standar",
+          "external3dsurround": "Soundbar: Surround 3D",
+          "externaldtsvirtualx": "Soundbar: DTS Virtual:X",
+          "externalbassboost": "Soundbar: Bass Boost",
+          "externalgame": "Soundbar: Game",
+          "externaladaptive": "Soundbar: Adaptif"
+        }
+      },
+      "ip_color_tone": {
+        "name": "Nada warna (IP Control)"
+      },
+      "speaker_select": {
+        "name": "Pilih speaker"
+      },
+      "st_picture_mode": {
+        "name": "Mode gambar"
       }
     },
     "switch": {
       "art_mode": {
         "name": "Mode Seni"
+      },
+      "power": {
+        "name": "Daya TV"
+      },
+      "ip_auto_hdr_remastering": {
+        "name": "Remastering HDR otomatis"
+      },
+      "ip_brightness_optimization": {
+        "name": "Pengoptimalan kecerahan"
+      },
+      "ip_motion_lighting": {
+        "name": "Pencahayaan gerakan"
+      },
+      "ip_led_clear_motion": {
+        "name": "LED Clear Motion"
+      },
+      "ip_auto_power_saving": {
+        "name": "Hemat daya otomatis"
+      },
+      "ip_energy_saving_solution": {
+        "name": "Solusi hemat energi (IP Control)"
       }
     },
     "button": {
       "art_brightness_reset": {
         "name": "Pengaturan Ulang Kecerahan"
+      },
+      "reboot": {
+        "name": "Mulai ulang TV"
       }
     },
     "sensor": {
       "ambient_light": {
-        "name": "Ambient light level"
+        "name": "Tingkat cahaya sekitar"
+      },
+      "art_orientation": {
+        "name": "Orientasi karya seni",
+        "state": {
+          "landscape": "Lanskap",
+          "portrait": "Potret"
+        }
+      },
+      "art_metadata": {
+        "name": "Metadata karya seni"
+      },
+      "art_folder_personal": {
+        "name": "Foto Saya"
+      },
+      "art_folder_other": {
+        "name": "Karya seni lainnya"
+      },
+      "illuminance": {
+        "name": "Iluminansi"
+      },
+      "brightness_intensity": {
+        "name": "Intensitas kecerahan"
+      },
+      "ip_input_source": {
+        "name": "Sumber input"
+      },
+      "ip_picture_mode": {
+        "name": "Mode gambar"
+      },
+      "ip_sound_mode": {
+        "name": "Mode suara"
+      },
+      "ip_picture_size": {
+        "name": "Ukuran gambar"
+      },
+      "ip_mute": {
+        "name": "Bisukan"
+      },
+      "ip_volume": {
+        "name": "Volume"
+      },
+      "art_folder_store": {
+        "name": "Art Store"
+      },
+      "frame_art": {
+        "name": "Frame Art"
+      },
+      "st_power": {
+        "name": "Daya"
+      },
+      "st_energy": {
+        "name": "Energi"
+      },
+      "st_energy_difference": {
+        "name": "Selisih energi"
+      },
+      "st_power_energy": {
+        "name": "Energi daya"
+      },
+      "st_energy_saved": {
+        "name": "Energi yang dihemat"
+      }
+    },
+    "number": {
+      "art_brightness": {
+        "name": "Kecerahan Mode Seni"
+      },
+      "art_color_temperature": {
+        "name": "Suhu warna Mode Seni"
+      },
+      "ip_gamma_bt1886": {
+        "name": "Gamma (BT.1886)"
+      },
+      "ip_blur_reduction": {
+        "name": "Pengurangan blur"
+      },
+      "ip_judder_reduction": {
+        "name": "Pengurangan getaran"
+      },
+      "ip_backlight": {
+        "name": "Lampu latar"
+      },
+      "ip_contrast": {
+        "name": "Kontras"
+      },
+      "ip_brightness": {
+        "name": "Kecerahan"
+      },
+      "ip_sharpness": {
+        "name": "Ketajaman"
+      },
+      "ip_color": {
+        "name": "Warna"
+      },
+      "ip_tint": {
+        "name": "Rona"
+      }
+    },
+    "camera": {
+      "art_current": {
+        "name": "Karya Seni Terkini"
       }
     }
   }
