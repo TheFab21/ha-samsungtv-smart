@@ -111,6 +111,7 @@ def test_frame_art_api_active_waits_until_media_player_exists(monkeypatch):
 async def test_matte_loader_defers_without_spending_tv_attempts(monkeypatch):
     """Sleeping checks followed by wake produce only one real TV request."""
     local_state = iter((False, False, True))
+    monkeypatch.setattr(select_module, "_art_app_rest", lambda _hass, _entry_id: None)
     monkeypatch.setattr(
         select_module,
         "_frame_art_api_active",
@@ -216,6 +217,7 @@ async def test_disabled_media_player_gets_fallback_then_real_catalogue(monkeypat
     disabled = True
     sleep_count = 0
 
+    monkeypatch.setattr(select_module, "_art_app_rest", lambda _hass, _entry_id: None)
     monkeypatch.setattr(
         select_module,
         "_frame_art_api_active",

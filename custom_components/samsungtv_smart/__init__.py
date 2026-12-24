@@ -56,6 +56,7 @@ from .art_files import (
     async_check_legacy_art_folder_watchers,
     migrate_legacy_art,
 )
+from .art_select_cache import ArtSelectCache
 from .const import (
     ATTR_DEVICE_MAC,
     ATTR_DEVICE_MODEL,
@@ -1501,6 +1502,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Remove a config entry."""
     await hass.async_add_executor_job(_remove_token_file, hass, entry.data[CONF_HOST])
+    await ArtSelectCache(hass, entry.entry_id).async_remove()
     if DOMAIN in hass.data:
         hass.data[DOMAIN].pop(entry.entry_id, None)
         if not hass.data[DOMAIN]:
