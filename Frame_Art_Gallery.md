@@ -359,6 +359,11 @@ falls back to **All**.
 | `action` | Execute the configured action directly |
 | `more-info` | Show entity more-info dialog |
 
+After an action from this integration (`samsungtv_smart.*`), the message shown
+by the card is the TV's real answer: the artwork's name on success, the error
+when the TV refused or did not answer, or a note that nothing was done because
+Art Mode is off (`wake: false`).
+
 ### Example: tap = preview, double-tap = select, hold = select
 
 ```yaml
@@ -1053,6 +1058,9 @@ ls /config/www/art_library/Monet/
 1. TV off or not in Art Mode
 2. Invalid content_id
 3. Wrong entity_id
+
+The message shown after the click tells them apart: *"no answer from the TV"*
+means the request got no reply, *"the TV refused: …"* gives the TV's own reason.
 
 **Solutions:**
 

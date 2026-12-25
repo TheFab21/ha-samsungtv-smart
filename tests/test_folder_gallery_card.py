@@ -16,6 +16,7 @@ CARD = ROOT / "custom_components" / "samsungtv_smart" / "www" / "folder-gallery-
 JS_TEST = ROOT / "tests" / "js" / "folder_gallery_helpers.test.mjs"
 JS_OVERLAY_TEST = ROOT / "tests" / "js" / "folder_gallery_overlay.test.mjs"
 JS_RESPONSE_TEST = ROOT / "tests" / "js" / "folder_gallery_service_response.test.mjs"
+JS_ACTION_TEST = ROOT / "tests" / "js" / "folder_gallery_action_result.test.mjs"
 JS_GESTURES_TEST = ROOT / "tests" / "js" / "folder_gallery_gestures.test.mjs"
 
 
@@ -115,6 +116,18 @@ def test_private_frame_art_files_use_their_urls_and_real_paths():
     """file_urls give the image URLs, file_list the {{file_path}} (#472)."""
     result = subprocess.run(
         ["node", str(ROOT / "tests" / "js" / "folder_gallery_private_files.test.mjs")],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stderr or result.stdout
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not available")
+def test_actions_toast_the_real_outcome():
+    # Select toasted success over {"error": "no answer from the TV"} (#572).
+    result = subprocess.run(
+        ["node", str(JS_ACTION_TEST)],
         capture_output=True,
         text=True,
         timeout=60,
