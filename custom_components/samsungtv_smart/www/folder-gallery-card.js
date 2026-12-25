@@ -51,6 +51,7 @@ const TRANSLATIONS = {
     upload_to: 'Upload → {name}',
     cancel: 'Cancel',
     action_executed: 'Action executed: {name}',
+    action_skipped: 'Not done: Art Mode is off',
     error: 'Error: {msg}',
     no_tv: 'No Frame TV entity: set frame_tv_entity on the card, or a target in one of its actions',
     g_nothing: 'Nothing',
@@ -111,6 +112,7 @@ const TRANSLATIONS = {
     upload_to: 'Envoyer → {name}',
     cancel: 'Annuler',
     action_executed: 'Action exécutée : {name}',
+    action_skipped: 'Non effectué : le Mode Art est éteint',
     error: 'Erreur : {msg}',
     no_tv: 'Aucune TV Frame : renseignez frame_tv_entity sur la carte, ou une cible dans l\'une de ses actions',
     g_nothing: 'Aucune',
@@ -171,6 +173,7 @@ const TRANSLATIONS = {
     upload_to: 'Subir → {name}',
     cancel: 'Cancelar',
     action_executed: 'Acción ejecutada: {name}',
+    action_skipped: 'No realizado: el Modo Arte está apagado',
     error: 'Error: {msg}',
     no_tv: 'Ninguna TV Frame: indique frame_tv_entity en la tarjeta, o un destino en una de sus acciones',
     g_nothing: 'Nada',
@@ -231,6 +234,7 @@ const TRANSLATIONS = {
     upload_to: 'Carica → {name}',
     cancel: 'Annulla',
     action_executed: 'Azione eseguita: {name}',
+    action_skipped: 'Non eseguito: la Modalità Arte è spenta',
     error: 'Errore: {msg}',
     no_tv: 'Nessuna TV Frame: imposta frame_tv_entity nella scheda, o un target in una delle sue azioni',
     g_nothing: 'Niente',
@@ -291,6 +295,7 @@ const TRANSLATIONS = {
     upload_to: 'Enviar → {name}',
     cancel: 'Cancelar',
     action_executed: 'Ação executada: {name}',
+    action_skipped: 'Não executado: o Modo Arte está desligado',
     error: 'Erro: {msg}',
     no_tv: 'Nenhuma TV Frame: defina frame_tv_entity no cartão, ou um destino em uma das suas ações',
     g_nothing: 'Nada',
@@ -351,6 +356,7 @@ const TRANSLATIONS = {
     upload_to: 'Feltöltés → {name}',
     cancel: 'Mégse',
     action_executed: 'Művelet végrehajtva: {name}',
+    action_skipped: 'Nem történt meg: a Művészet mód ki van kapcsolva',
     error: 'Hiba: {msg}',
     no_tv: 'Nincs Frame TV: adja meg a frame_tv_entity értéket a kártyán, vagy egy célt valamelyik műveletében',
     g_nothing: 'Semmi',
@@ -1681,15 +1687,53 @@ class FolderGalleryCard extends HTMLElement {
 
     console.log(`[FolderGalleryCard] Calling ${service}`, { serviceData, target });
 
-    return this._hass.callService(domain, serviceName, serviceData, target)
-      .then(() => {
-        // Visual feedback
-        this.showToast(this._t('action_executed', { name: serviceName }));
+    // Our services answer {error} instead of raising when the TV refuses or
+    // stays silent, so ask for the answer and toast the real outcome (#572).
+    // Home Assistant rejects returnResponse on a service that has none: ask
+    // only where it declares one, and leave other integrations' calls alone.
+    const readsResponse = this._answersWithResult(domain, serviceName);
+    const call = readsResponse
+      ? this._hass.callService(domain, serviceName, serviceData, target, false, true)
+      : this._hass.callService(domain, serviceName, serviceData, target);
+
+    return call
+      .then(result => {
+        if (!readsResponse) {
+          this.showToast(this._t('action_executed', { name: serviceName }));
+          return;
+        }
+        const targeted = [].concat(
+          (target && target.entity_id) || serviceData.entity_id || []
+        );
+        // One entry per targeted TV; none when the target is a device or area,
+        // which _serviceError resolves on its own.
+        const err = (targeted.length ? targeted : [undefined])
+          .map(id => this._serviceError(result, id))
+          .find(Boolean);
+        if (err) {
+          this.showToast(this._t('error', { msg: err }), true);
+          return;
+        }
+        const answers = Object.values((result && result.response) || {});
+        if (answers.length && answers.every(a => a && a.skipped === true)) {
+          this.showToast(this._t('action_skipped'), true);
+          return;
+        }
+        const artwork = imageData.content_id || imageData.name || imageData.filename;
+        this.showToast(this._t('action_executed', {
+          name: artwork ? `${serviceName} (${artwork})` : serviceName
+        }));
       })
       .catch(err => {
         console.error('[FolderGalleryCard] Service call failed:', err);
         this.showToast(this._t('error', { msg: err.message }), true);
       });
+  }
+
+  _answersWithResult(domain, serviceName) {
+    if (domain !== 'samsungtv_smart') return false;
+    const services = (this._hass.services && this._hass.services[domain]) || {};
+    return !!(services[serviceName] && services[serviceName].response);
   }
 
   _isUploadAction(action) {

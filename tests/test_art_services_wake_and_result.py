@@ -51,6 +51,8 @@ class _Log:
 
 
 class _ArtApi:
+    last_select_error = None  # silent, not refused
+
     def __init__(self, answers):
         self.answers = answers
         self.calls = []

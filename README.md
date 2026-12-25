@@ -1162,7 +1162,7 @@ These services require a Samsung **Frame TV** with Art Mode. They are called on 
 | `samsungtv_smart.art_set_artmode` | Enable or disable Art Mode. `success: true` only once the TV confirms the change; otherwise `success: false` with an `error` saying whether the request reached the TV |
 | `samsungtv_smart.art_available` | List all available artworks (optionally filtered by category) |
 | `samsungtv_smart.art_get_current` | Get info about the currently displayed artwork |
-| `samsungtv_smart.art_select_image` | Display a specific artwork by content ID. Powers the TV on into Art Mode first, unless `wake: false` (then only acts while Art Mode is already on) |
+| `samsungtv_smart.art_select_image` | Display a specific artwork by content ID. Powers the TV on into Art Mode first, unless `wake: false` (then only acts while Art Mode is already on). Returns an `error` when the TV refused or did not answer |
 | `samsungtv_smart.art_upload` | Upload a local image to the TV — see [What happens to your image](#what-happens-to-your-image) |
 | `samsungtv_smart.art_upload_batch` | Upload every image in a folder — idempotent re-runs (skips unchanged files) + throttle for large batches + optional perceptual duplicate check |
 | `samsungtv_smart.art_folder_sync` | Run a [folder sync](#folder-sync) pass now and return what was uploaded, deleted or failed (folder sync must be enabled in the options) |

@@ -91,6 +91,32 @@ class WakeTest(unittest.TestCase):
         self.assertEqual(device._art_api.selected, ["MY_F0001"])
 
 
+class RefusalTest(unittest.TestCase):
+    """The error says whether the TV refused or stayed silent (#572)."""
+
+    def _error(self, refusal):
+        device = _Device(art_on=True)
+
+        async def select_image(content_id, category_id, show):
+            device._art_api.last_select_error = refusal
+            return False
+
+        device._art_api.select_image = select_image
+        result = _run(device)
+        self.assertNotIn("success", result)
+        self.assertEqual(result["content_id"], "MY_F0001")
+        return result["error"]
+
+    def test_silence(self):
+        self.assertEqual(self._error(None), "no answer from the TV")
+
+    def test_refusal(self):
+        self.assertEqual(
+            self._error("FILE_NOT_FOUND (-4)"),
+            "the TV refused: FILE_NOT_FOUND (-4)",
+        )
+
+
 class SchemaTest(unittest.TestCase):
     def test_the_service_accepts_wake_defaulting_to_true(self):
         block = MEDIA_PLAYER[

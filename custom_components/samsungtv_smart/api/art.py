@@ -444,6 +444,8 @@ class SamsungTVAsyncArt:
         # when the channel could not be opened (failed, rate-limited, backing
         # off): nothing reached the TV. See set_artmode.
         self.last_set_artmode_sent = False
+        # Why the TV refused the last select_image, None otherwise.
+        self.last_select_error: str | None = None
         self._recv_task: asyncio.Task | None = None
         self._connected = False
 
@@ -2422,7 +2424,13 @@ class SamsungTVAsyncArt:
         category: str | None = None,
         show: bool = True,
     ) -> bool:
-        """Select and display a piece of art."""
+        """Select and display a piece of art.
+
+        False when the TV did not answer or refused; ``last_select_error`` then
+        holds the refusal, or None for silence. An error reply is an answer, so
+        it used to count as success.
+        """
+        self.last_select_error = None
         data = await self._send_art_request(
             {
                 "request": "select_image",
@@ -2431,6 +2439,14 @@ class SamsungTVAsyncArt:
                 "show": show,
             }
         )
+        if isinstance(data, dict) and data.get("event") == "error":
+            self.last_select_error = _describe_art_error(data.get("error_code"))
+            self._log.warning(
+                "Art API: the TV refused select_image for %s: %s",
+                content_id,
+                self.last_select_error,
+            )
+            return False
         return data is not None
 
     async def get_artmode(self) -> str | None:

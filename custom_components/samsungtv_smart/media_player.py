@@ -7581,8 +7581,16 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                 # False when the TV never answered: a silent channel, or an
                 # artwork it stored but cannot display — a portrait upload
                 # taller than a landscape panel got no answer at all (#389).
-                # Don't claim success (#401).
-                return {"error": "no answer from the TV", "content_id": content_id}
+                # Don't claim success (#401). A refusal is an answer, so name it.
+                refusal = self._art_api.last_select_error
+                return {
+                    "error": (
+                        f"the TV refused: {refusal}"
+                        if refusal
+                        else "no answer from the TV"
+                    ),
+                    "content_id": content_id,
+                }
             return {"success": True, "content_id": content_id}
         except Exception as ex:
             self._log.error("Error selecting artwork: %s", ex)
