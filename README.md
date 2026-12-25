@@ -2157,6 +2157,16 @@ Assistant drives the AVR directly — turning it off on the TV (*Settings →
 General → External Device Manager → Anynet+ (HDMI-CEC)*) removes the conflict
 at the source.
 
+#### Artworks appear long after they were selected
+
+A milder form, seen on a GQ75LS03A: `art_select_image` returned *"no answer from
+the TV"* while the Frame Art sensor kept updating, and the artworks appeared on
+their own later, one of them 48 seconds after the request. The TV seems to keep
+the requests and work through them in order, so selecting again only adds to the
+list. Wait a minute; if it keeps happening, try `art_restart_app` (not yet
+confirmed for this case), then power the TV off at the wall for a minute, which
+did clear it.
+
 ### IP Control reports Art Mode "on" when it isn't
 
 > [!WARNING]

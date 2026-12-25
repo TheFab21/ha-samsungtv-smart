@@ -1059,8 +1059,10 @@ ls /config/www/art_library/Monet/
 2. Invalid content_id
 3. Wrong entity_id
 
-The message shown after the click tells them apart: *"no answer from the TV"*
-means the request got no reply, *"the TV refused: …"* gives the TV's own reason.
+The message shown after the click tells them apart: *"no answer from the TV; it
+may still apply it later"* means the request got no reply, *"the TV refused: …"*
+gives the TV's own reason. No need to click again after the first one: see
+[Artworks appear long after they were selected](README.md#artworks-appear-long-after-they-were-selected).
 
 **Solutions:**
 

@@ -170,7 +170,10 @@ class ResultTest(unittest.TestCase):
             with self.subTest(service=name):
                 device = _Device(art_on=True, answers=False)
                 result = _run(name, device, args)
-                self.assertEqual(result.get("error"), "no answer from the TV")
+                self.assertTrue(
+                    result.get("error", "").startswith("no answer from the TV"),
+                    result,
+                )
                 self.assertNotIn("success", result)
 
     def test_an_answer_from_the_tv_is_still_success(self):

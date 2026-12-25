@@ -7582,12 +7582,14 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                 # artwork it stored but cannot display — a portrait upload
                 # taller than a landscape panel got no answer at all (#389).
                 # Don't claim success (#401). A refusal is an answer, so name it.
+                # Silence is not proof it was dropped: a Frame whose art app was
+                # stuck showed the artwork 48 s after the request (#572).
                 refusal = self._art_api.last_select_error
                 return {
                     "error": (
                         f"the TV refused: {refusal}"
                         if refusal
-                        else "no answer from the TV"
+                        else "no answer from the TV; it may still apply it later"
                     ),
                     "content_id": content_id,
                 }
