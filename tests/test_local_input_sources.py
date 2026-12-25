@@ -212,6 +212,48 @@ def test_the_inputs_stay_offered_while_the_channel_is_closed():
     assert device.source_list == offered
 
 
+def _frame(client, **kwargs):
+    device = _device(client, **kwargs)
+    device._device_info = {"device": {"FrameTVSupport": "true"}}
+    device._ws.artmode_status = ArtModeStatus.Off
+    return device
+
+
+# A 2026 Frame (GQ55LS03HAUXZG, 26_PTM_FTV, firmware T-PTMHDEUC-0100-1245.5),
+# one console on HDMI4: listed as "PC", then under the name typed in on the TV.
+FRAME_HDMI4 = {
+    "sourceId": "s/source.layer.hdmi@HDMI4",
+    "title": "PC",
+    "powerState": "1",
+    "currentSource": "true",
+}
+
+
+def test_a_frame_offers_its_inputs_and_follows_a_rename_on_the_tv():
+    client = _client([TV, FRAME_HDMI4])
+    device = _frame(client, apps={})
+    assert device.source_list == ["TV", "HDMI", "PC"]
+    assert device.source == "PC"
+    renamed = {**FRAME_HDMI4, "title": "Game Console"}
+    client._handle(_msg("get.extsources", [TV, renamed]))
+    assert device.source_list == ["TV", "HDMI", "Game Console"]
+    assert device.source == "Game Console"
+
+
+def test_a_frame_input_renamed_through_cec_stays_selectable():
+    # A Frame 2024 renames HDMI3 as its receiver comes on ("CINEMA 60" before).
+    title = "Périphérique externe avec CINEMA 60"
+    hdmi3 = {"sourceId": "s/source.layer.hdmi@HDMI3", "currentSource": "true"}
+    client = _client([TV, {**hdmi3, "title": "CINEMA 60"}])
+    device = _frame(client, apps={})
+    assert device.source_list == ["TV", "HDMI", "CINEMA 60"]
+    client._handle(_msg("get.extsources", [TV, {**hdmi3, "title": title}]))
+    assert device.source_list == ["TV", "HDMI", title]
+    assert device.source == title
+    _select(device, title)
+    assert client.launched == ["s/source.layer.hdmi@HDMI3"]
+
+
 # --- selecting -------------------------------------------------------------------
 
 
@@ -305,30 +347,6 @@ def test_a_tv_with_smartthings_configured_keeps_its_list():
     )
     assert device.source_list == ["TV", "HDMI", *S90C_APPS]
     assert device._source_list == DEFAULT_SOURCE_LIST
-
-
-def test_a_frame_keeps_its_list():
-    # A Frame 2024 renames HDMI3 through CEC as its receiver comes on
-    # ("CINEMA 60", then "Périphérique externe avec CINEMA 60").
-    renamed = {
-        "sourceId": "s/source.layer.hdmi@HDMI3",
-        "title": "Périphérique externe avec CINEMA 60",
-        "currentSource": "false",
-    }
-    device = _device(_client([TV, renamed]), apps={})
-    device._device_info = {"device": {"FrameTVSupport": "true"}}
-    assert device.source_list == ["TV", "HDMI"]
-    device._device_info = {"device": {"FrameTVSupport": "false"}}
-    device._ws.artmode_status = ArtModeStatus.Off
-    assert device.source_list == ["TV", "HDMI"]
-
-
-def test_a_tv_found_to_be_a_frame_later_goes_back_to_its_list():
-    # The art channel can report after the first state is written.
-    device = _device(_client())
-    assert "PC" in device.source_list
-    device._ws.artmode_status = ArtModeStatus.Off
-    assert device.source_list == ["TV", "HDMI", *S90C_APPS]
 
 
 def test_a_tv_listing_no_inputs_keeps_the_default_list():
