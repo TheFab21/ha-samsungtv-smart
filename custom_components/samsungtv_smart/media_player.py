@@ -3047,17 +3047,18 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         """True when the TV's own input list fills in for an empty Source list.
 
         Only where nothing else names the inputs: no Source list option, and no
-        SmartThings, whose discovery fills the list on its own. A Frame is
-        left out as well. Its inputs were not measured for this, and a Frame
-        2024 renames one through CEC while it is in use ("CINEMA 60" became
-        "Périphérique externe avec CINEMA 60" once the receiver was on), so the
-        name offered would change under an automation.
+        SmartThings, whose discovery fills the list on its own.
+
+        A Frame is included: a 2026 one (GQ55LS03HAUXZG) lists its connected
+        inputs as the S90C does, and a name given on the TV shows at once. The
+        names are the TV's, so they can move: a Frame 2024 renames one through
+        CEC while it is in use ("CINEMA 60" became "Périphérique externe avec
+        CINEMA 60" once the receiver was on). The current source reads that
+        title either way; a configured Source list keeps its own names.
         """
-        if getattr(self, "_st", None) or not getattr(
+        return not getattr(self, "_st", None) and getattr(
             self, "_default_source_used", False
-        ):
-            return False
-        return self.support_art_mode == ArtModeSupport.UNSUPPORTED
+        )
 
     def _sync_local_input_sources(self) -> None:
         """Offer the inputs the TV lists, under the names the TV gives them.
@@ -3080,12 +3081,6 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         read back HDMI3 and HDMI4 on that TV), the remote key otherwise.
         """
         if not self._offers_local_inputs():
-            if getattr(self, "_local_inputs_listed", False):
-                # Found to be a Frame after its inputs were listed (the art
-                # channel reports late at startup): back to the default list.
-                self._local_inputs_listed = False
-                if self._default_source_used and not self._st:
-                    self._source_list = dict(DEFAULT_SOURCE_LIST)
             return
         client = self._quick_settings()
         if client is None or not client.sources:
@@ -3124,7 +3119,6 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
         if source_list != self._source_list:
             self._log.debug("Sources from the TV's input list: %s", source_list)
             self._source_list = source_list
-        self._local_inputs_listed = True
 
     def _get_st_sources(self):
         # A manually configured source list must always have priority
