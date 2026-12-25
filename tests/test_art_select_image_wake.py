@@ -108,7 +108,10 @@ class RefusalTest(unittest.TestCase):
         return result["error"]
 
     def test_silence(self):
-        self.assertEqual(self._error(None), "no answer from the TV")
+        # The TV can still apply it: 48 s later on a stuck art app (#572).
+        self.assertEqual(
+            self._error(None), "no answer from the TV; it may still apply it later"
+        )
 
     def test_refusal(self):
         self.assertEqual(
