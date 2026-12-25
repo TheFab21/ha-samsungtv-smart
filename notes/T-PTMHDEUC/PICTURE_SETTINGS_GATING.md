@@ -119,34 +119,34 @@ On a QE55LS03DAUXXN, fourteen runs (`../QE55LS03DAUXXN/IPCONTROL_LIVE.md`):
 
 The MobileBFF channel reads factory flags over the local network:
 `get.system.info.bool` / `.int` with `params.key` = `com.samsung/featureconf/<name>`, and
-`get.systemInfo.getValue.int` with a numbered key. Read on two Frames:
+`get.systemInfo.getValue.int` with a numbered key. Read on three Frames:
 
-| Flag | QE32LS03CBUXXN (2023) | QE55LS03DAUXXN (2024) |
-|---|---|---|
-| `product.tv_year` | 23 | 24 |
-| `ud_panel_supported` | false | true |
-| `hdr_support` | true | true |
-| key 56, local dimming | 0 | 0 |
-| `micro_dimming_type` | 2 | 5 |
-| `product.peak_brightness` | false | false |
-| `hdr.auto_remastering_support` | false | false |
-| `hdmi.quick_media_switching_support` | false | true |
-| `product.motion_plus_supported` | true | true |
-| `led_clear_motion_supported` | true | true |
-| `setting.menuitem.judder_reduction_support` | true | true |
-| `setting.menuitem.noise_reduction_support` | false | false |
-| `color_space_supported`, `color_space_mode_supported` | true | true |
-| `hdmi_black_level_auto_supported` | true | true |
+| Flag | QE32LS03CBUXXN (2023) | QE55LS03DAUXXN (2024) | GQ55LS03HAUXZG (2026) |
+|---|---|---|---|
+| `product.tv_year` | 23 | 24 | 26 |
+| `ud_panel_supported` | false | true | true |
+| `hdr_support` | true | true | true |
+| key 56, local dimming | 0 | 0 | 0 |
+| `micro_dimming_type` | 2 | 5 | 5 |
+| `product.peak_brightness` | false | false | false |
+| `hdr.auto_remastering_support` | false | false | true |
+| `hdmi.quick_media_switching_support` | false | true | true |
+| `product.motion_plus_supported` | true | true | true |
+| `led_clear_motion_supported` | true | true | true |
+| `setting.menuitem.judder_reduction_support` | true | true | true |
+| `setting.menuitem.noise_reduction_support` | false | false | false |
+| `color_space_supported`, `color_space_mode_supported` | true | true | true |
+| `hdmi_black_level_auto_supported` | true | true | true |
 
 - They explain what the 2024 Frame refuses: no local dimming, no peak brightness, no
   automatic HDR remastering.
 - **False is not proof of absence.** `noise_reduction_support` is false on the 2024 Frame,
-  which takes the setting. A key read with the wrong type answers `0` or `false` too, with
-  the same success code. So the integration uses the flags for diagnostics and error
-  texts, not to hide entities.
+  which takes the setting, and on the 2026 Frame, which takes it too. A key read with the
+  wrong type answers `0` or `false` too, with the same success code. So the integration
+  uses the flags for diagnostics and error texts, not to hide entities.
 
-The two Frames also differ in what they take: see
-`../QE55LS03DAUXXN/IPCONTROL_LIVE.md` and `../QE32LS03CBUXXN/IPCONTROL_LIVE.md`.
+The Frames also differ in what they take: see `../QE55LS03DAUXXN/IPCONTROL_LIVE.md`,
+`../QE32LS03CBUXXN/IPCONTROL_LIVE.md` and `../GQ55LS03HAUXZG/IPCONTROL_LIVE.md`.
 
 ## Quick Media Switching
 
