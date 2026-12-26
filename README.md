@@ -560,8 +560,14 @@ TV, HDMI, PC, Apple TV (HDMI4), …apps…, Apple TV, …
   For names that never move, define the Source list yourself: a configured
   list is used exactly as written and nothing is added to it.
 
-A TV with SmartThings configured keeps its SmartThings discovery, and a Frame
-keeps the default list (its inputs are renamed through CEC while in use).
+A TV with SmartThings configured keeps its SmartThings discovery. On a Frame
+the inputs are offered the same way (measured on a 2026 one); a Frame 2024 was
+seen to rename an input through CEC while it is in use, and the source follows
+that too. The old name is then rejected as an unsupported source. If an
+automation or the *Source after leaving Art Mode* option needs something fixed,
+use the port id (`HDMI3`), which selects the input whatever its title as long as
+the TV lists it, or configure the Source list. A Frame that lists no inputs
+(seen on a 2023 one) keeps the default list.
 
 #### Which channel a source key uses
 
