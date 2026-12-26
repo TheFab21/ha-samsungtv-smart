@@ -18,10 +18,14 @@ updates:
     # exact versions. Dependabot bumps each independently, which only yields
     # unresolvable PRs, so we bump these three together by hand (CI runs
     # Python 3.14, which the current helper requires).
+    # habluetooth follows homeassistant's own pin for the same reason: the
+    # helper patches habluetooth.util.recover_adapter, which habluetooth 10
+    # removed, and every test then errors at setup.
     ignore:
       - dependency-name: "homeassistant"
       - dependency-name: "pytest"
       - dependency-name: "pytest-homeassistant-custom-component"
+      - dependency-name: "habluetooth"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
