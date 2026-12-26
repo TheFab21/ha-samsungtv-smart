@@ -50,18 +50,22 @@ from .token_notify import METHOD_IP_CONTROL, clear_token_problem, notify_token_p
 
 _LOGGER = logging.getLogger(__name__)
 
-# Conditions measured on a 2024 Frame, each with and without it. The TV keeps
-# Quick Media Switching per input, and no IP Control method reads it.
-NEEDS_QMS_OFF = "turn off Quick Media Switching for this input in the TV's menu"
-NEEDS_CUSTOM_MOTION_ONLY = "set Auto Motion Plus to Custom first"
-NEEDS_CUSTOM_MOTION = (
-    f"{NEEDS_CUSTOM_MOTION_ONLY}, which itself needs Quick Media "
-    "Switching off for this input in the TV's menu"
-)
+# What blocks Auto Motion Plus. None of it is known here when a write is refused,
+# so the error lists what to check. Quick Media Switching: measured on a 2024
+# Frame, with and without it. Input type PC (Game Mode off) and Game Mode (type
+# game console): refused on a 2026 Frame, which took it with Game Mode off (see
+# notes/GQ55LS03HAUXZG/IPCONTROL_LIVE.md), and both are blockers in the firmware
+# (notes/T-PTMHDEUC/PICTURE_SETTINGS_GATING.md).
+_CHECK_INPUT = "check on the TV that this input's type is not PC and that Game Mode"
+_INPUT_OK = f"{_CHECK_INPUT} is off"
+_INPUT_OK_QMS = f"{_CHECK_INPUT} and Quick Media Switching are off for it"
+_CUSTOM_FIRST = "set Auto Motion Plus to Custom first; if that is refused too, "
+NEEDS_MOTION_ALLOWED = _INPUT_OK_QMS
+NEEDS_CUSTOM_MOTION = f"{_CUSTOM_FIRST}{_INPUT_OK_QMS}"
 # The same advice for a model without Quick Media Switching.
 _NEEDS_WITHOUT_QMS = {
-    NEEDS_QMS_OFF: None,
-    NEEDS_CUSTOM_MOTION: NEEDS_CUSTOM_MOTION_ONLY,
+    NEEDS_MOTION_ALLOWED: _INPUT_OK,
+    NEEDS_CUSTOM_MOTION: f"{_CUSTOM_FIRST}{_INPUT_OK}",
 }
 NEEDS_HDR = "it can only be changed while HDR content is playing"
 
@@ -115,7 +119,7 @@ IP_SELECTS = (
         "autoMotionPlus",
         "mdi:motion-play-outline",
         options={"off": "Off", "auto": "Auto", "custom": "Custom"},
-        needs=NEEDS_QMS_OFF,
+        needs=NEEDS_MOTION_ALLOWED,
         in_quick_settings=True,
     ),
     # The next four settings (this one, the two sliders and the LED Clear Motion

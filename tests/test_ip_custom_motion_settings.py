@@ -101,7 +101,11 @@ def test_led_clear_motion_sends_on_and_off(monkeypatch):
     ("key", "option", "words"),
     [
         ("ip_digital_clean_view", "high", ("Auto Motion Plus", "Custom")),
-        ("ip_auto_motion_plus", "auto", ("Quick Media Switching",)),
+        (
+            "ip_auto_motion_plus",
+            "auto",
+            ("Quick Media Switching", "type is not PC", "Game Mode"),
+        ),
         ("ip_hdr_tone_mapping", "static", ("HDR content",)),
     ],
 )
