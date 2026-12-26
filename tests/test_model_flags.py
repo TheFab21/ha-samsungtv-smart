@@ -117,9 +117,13 @@ def test_quick_media_switching_is_named_when_the_tv_may_have_it(monkeypatch, fla
 def test_quick_media_switching_is_not_named_on_a_model_without_it(monkeypatch):
     flags = {"quick_media_switching": False}
     text = _refusal(monkeypatch, "ip_auto_motion_plus", "auto", flags)
-    assert text == "The TV refuses this right now (general advice)"
+    assert text == (
+        "The TV refuses this right now: check on the TV that this input's type "
+        "is not PC and that Game Mode is off (error -32002)"
+    )
     text = _refusal(monkeypatch, "ip_digital_clean_view", "high", flags)
     assert "Custom" in text and "Quick Media Switching" not in text
+    assert "type is not PC" in text
     text = _refusal(monkeypatch, "ip_hdr_tone_mapping", "static", flags)
     assert "HDR content" in text
 
