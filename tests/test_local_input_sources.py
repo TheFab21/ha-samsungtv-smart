@@ -252,6 +252,11 @@ def test_a_frame_input_renamed_through_cec_stays_selectable():
     assert device.source == title
     _select(device, title)
     assert client.launched == ["s/source.layer.hdmi@HDMI3"]
+    # The old name is gone; the port id selects the input whatever its title.
+    _select(device, "CINEMA 60")
+    assert client.launched == ["s/source.layer.hdmi@HDMI3"]
+    _select(device, "HDMI3")
+    assert client.launched == ["s/source.layer.hdmi@HDMI3"] * 2
 
 
 # --- selecting -------------------------------------------------------------------
