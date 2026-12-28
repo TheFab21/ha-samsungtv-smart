@@ -1411,10 +1411,39 @@ class SamsungTVWS:
 
         self._log.debug("WS url %s", url)
         connection = websocket.create_connection(url, self.timeout, sslopt=sslopt)
+        try:
+            self._wait_for_connect(connection)
+        except Exception:
+            # Not left to the garbage collector: the next attempt opens another
+            # connection to the TV.
+            connection.close(timeout=1)
+            raise
+
+        self.connection = connection
+        return connection
+
+    def _wait_for_connect(self, connection):
+        """Read what the TV sends until it accepts the connection.
+
+        A QE65Q95T (2020) sent ms.remote.touchEnable / touchDisable four times
+        before ms.channel.connect (#582). Taken as the answer, the first one
+        failed the pairing at once, with the authorization request still on
+        the TV. They only tell the state of the touch remote, so they are
+        skipped, within one time limit for the whole wait: the socket timeout
+        alone starts again at each message.
+        """
         completed = False
         response = ""
+        answers = 0
+        deadline = time.monotonic() + self.timeout if self.timeout else None
 
-        for _ in range(3):
+        while answers < 3:
+            if deadline is not None:
+                if (left := deadline - time.monotonic()) <= 0:
+                    raise ConnectionFailure(
+                        f"The TV did not accept the connection within {self.timeout}s"
+                    )
+                connection.settimeout(left)
             try:
                 response = _process_api_response(connection.recv())
             except WebSocketProtocolException as exc:
@@ -1452,6 +1481,9 @@ class SamsungTVWS:
 
             self._log.debug(response)
             event = response.get("event", "-")
+            if event.startswith("ms.remote."):
+                continue
+            answers += 1
             if event != "ms.channel.connect":
                 break
             conn_data = response.get("data")
@@ -1463,11 +1495,8 @@ class SamsungTVWS:
                 break
 
         if not completed:
-            self.close()
             raise ConnectionFailure(response)
-
-        self.connection = connection
-        return connection
+        connection.settimeout(self.timeout)
 
     def close(self):
         """Close WS connection."""
