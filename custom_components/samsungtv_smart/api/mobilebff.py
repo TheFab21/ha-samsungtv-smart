@@ -70,6 +70,10 @@ IDLE_CHECK = 15
 # was "Unsupported" and app launches did nothing. Ask again after these delays
 # (seconds) until tiles arrive or the connection closes.
 APP_TILES_RETRY_DELAYS = (5, 15, 30, 60)
+# The same for get.extsources: a Frame 2026 reached ten seconds after it came on
+# had not listed its inputs five seconds later. Nothing else asks again: the
+# periodic re-read is skipped while the list is empty.
+SOURCES_RETRY_DELAYS = (5, 15, 30, 60)
 # Handshakes the TV answered without accepting (unauthorized, timeOut, no
 # connect) before giving up until the entry is reloaded. Measured TVs accept
 # at once; one that refuses may be showing an authorization prompt for each
@@ -847,7 +851,7 @@ class SamsungMobileBFF:
             timeout=CONNECT_TIMEOUT,
         )
         self._ws = ws
-        tiles_retry: asyncio.Task | None = None
+        retries: list[asyncio.Task] = []
         try:
             if not await self._wait_connected(ws):
                 return False
@@ -859,11 +863,11 @@ class SamsungMobileBFF:
             # Read the display registers once; this also subscribes us to its
             # pushes, so the ambient-light level follows the room on its own.
             await self._send(VCONF_READ_STRING, {"key": POWER_VCONF_KEY})
-            tiles_retry = asyncio.get_running_loop().create_task(
-                self._ensure_app_tiles()
-            )
-            self._background_tasks.add(tiles_retry)
-            tiles_retry.add_done_callback(self._background_tasks.discard)
+            for ensure in (self._ensure_app_tiles, self._ensure_sources):
+                task = asyncio.get_running_loop().create_task(ensure())
+                retries.append(task)
+                self._background_tasks.add(task)
+                task.add_done_callback(self._background_tasks.discard)
             if not self.model_flags:
                 flags = asyncio.get_running_loop().create_task(self._read_model_flags())
                 self._background_tasks.add(flags)
@@ -878,8 +882,8 @@ class SamsungMobileBFF:
                 self._handle(message)
             return True
         finally:
-            if tiles_retry is not None:
-                tiles_retry.cancel()
+            for task in retries:
+                task.cancel()
             if not ws.closed:
                 await ws.close()
 
@@ -909,6 +913,17 @@ class SamsungMobileBFF:
                 await self._send("get.apptiles")
             except (ConnectionError, aiohttp.ClientError, RuntimeError):
                 return
+
+    async def _ensure_sources(self) -> None:
+        """Ask for the inputs again while the list is still empty."""
+        for delay in SOURCES_RETRY_DELAYS:
+            await asyncio.sleep(delay)
+            if self.sources or not self.connected:
+                return
+            _LOGGER.debug(
+                "No inputs from %s yet, asking again after %ss", self._host, delay
+            )
+            await self.async_refresh_sources()
 
     async def _wait_connected(self, ws: aiohttp.ClientWebSocketResponse) -> bool:
         loop = asyncio.get_running_loop()
