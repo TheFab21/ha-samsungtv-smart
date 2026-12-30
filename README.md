@@ -2173,6 +2173,15 @@ list. Wait a minute; if it keeps happening, try `art_restart_app` (not yet
 confirmed for this case), then power the TV off at the wall for a minute, which
 did clear it.
 
+#### An upload fails while another tool uses the Art channel
+
+Let only one integration or script use the TV's Art channel at a time. On a
+QE75LS03B (2022), an upload from Home Assistant got no answer while another
+integration was also uploading, and the Art channel stayed silent until the TV
+was powered off at the wall. With that integration disabled, the same upload
+worked. Since 10.0.0 this integration no longer downloads thumbnails during its
+own uploads, but it cannot see what other tools do.
+
 ### IP Control reports Art Mode "on" when it isn't
 
 > [!WARNING]
