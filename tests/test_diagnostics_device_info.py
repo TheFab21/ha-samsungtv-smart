@@ -9,7 +9,8 @@ attached to GitHub issues: only ``entity_picture`` was redacted.
 
 import logging
 import sys
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
+from unittest.mock import AsyncMock
 
 if "pysmartthings" not in sys.modules:
     pysmartthings = ModuleType("pysmartthings")
@@ -25,7 +26,7 @@ if "pysmartthings" not in sys.modules:
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: E402
 
-from custom_components.samsungtv_smart.const import DOMAIN  # noqa: E402
+from custom_components.samsungtv_smart.const import DATA_ART_API, DOMAIN  # noqa: E402
 from custom_components.samsungtv_smart.diagnostics import (  # noqa: E402
     async_get_config_entry_diagnostics,
 )
@@ -106,3 +107,20 @@ async def test_camera_access_token_is_redacted(hass):
     assert attributes["entity_picture"] == REDACTED
     assert attributes["friendly_name"] == "Œuvre"
     assert TOKEN not in str(diag)
+
+
+async def test_frame_art_section_survives_a_silent_tv(hass):
+    entry = _entry(hass)
+    report = {"announced": "MY_F0005", "answered": "SAM-F0222"}
+    art_api = SimpleNamespace(
+        is_account_signed_in=AsyncMock(return_value=False),
+        artwork_report=lambda: report,
+    )
+    hass.data[DOMAIN][entry.entry_id] = {DATA_ART_API: art_api}
+
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert diag["frame_art"] == {"samsung_account_signed_in": False, **report}
+
+    art_api.is_account_signed_in.side_effect = TimeoutError
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert diag["frame_art"] == {"samsung_account_signed_in": None, **report}
