@@ -491,6 +491,12 @@ class SamsungTVAsyncArt:
         # overwriting event-keyed pending requests and amplifying a slow TV
         # into a reconnect storm.
         self._request_lock = asyncio.Lock()
+        # One image transfer at a time, uploads and thumbnails alike. The
+        # request lock covers a request and its answer, not the socket that
+        # follows: a 2022 Frame reset a thumbnail download when an upload
+        # started, then never answered the thumbnail request sent during that
+        # upload, which held up select_image for 9 s (#581).
+        self._transfer_lock = asyncio.Lock()
         # Serialises _probe_art_channel(): the platform setups call supported()
         # together, all before the first probe has answered.
         self._probe_lock = asyncio.Lock()
@@ -1966,6 +1972,13 @@ class SamsungTVAsyncArt:
 
     async def get_thumbnail_list(self, content_id_list: list[dict]) -> dict[str, bytes]:
         """Get thumbnails for a list of content IDs (multi-download)."""
+        async with self._transfer_lock:
+            return await self._get_thumbnail_list_locked(content_id_list)
+
+    async def _get_thumbnail_list_locked(
+        self, content_id_list: list[dict]
+    ) -> dict[str, bytes]:
+        """Do the get_thumbnail_list request and transfer."""
         self._log.debug(
             "Art API: Requesting get_thumbnail_list for %s", content_id_list
         )
@@ -2102,6 +2115,9 @@ class SamsungTVAsyncArt:
         - True (pre-2024 TVs): use get_thumbnail_list directly — fast single-socket path.
         - False (2024-2025 Tizen): skip get_thumbnail_list entirely and go straight to
           get_thumbnail, saving one useless WebSocket round-trip per image.
+
+        The transfer lock is taken for each of the two requests, not for both:
+        an upload waiting for it goes in between.
         """
         self._log.debug("Art API: Getting thumbnail for %s", content_id)
 
@@ -2137,7 +2153,8 @@ class SamsungTVAsyncArt:
                 content_id,
                 self._supports_thumbnail_list,
             )
-            result = await self._get_thumbnail_via_list(content_id)
+            async with self._transfer_lock:
+                result = await self._get_thumbnail_via_list(content_id)
             if result:
                 if self._supports_thumbnail_list is None:
                     self._log.info(
@@ -2147,6 +2164,13 @@ class SamsungTVAsyncArt:
                     self._supports_thumbnail_list = True
                 return result
 
+        async with self._transfer_lock:
+            return await self._get_thumbnail_direct(content_id, timeout)
+
+    async def _get_thumbnail_direct(
+        self, content_id: str, timeout: float
+    ) -> bytes | None:
+        """Get one thumbnail with get_thumbnail (transfer lock held)."""
         self._log.debug("Art API: Using get_thumbnail direct for %s", content_id)
 
         # Send the request and get connection info. Listen on the content_id
@@ -2235,7 +2259,10 @@ class SamsungTVAsyncArt:
                 # An Art Store thumbnail on the direct path, right after the list
                 # request gave nothing: this path serves everything, so stop
                 # spending up to 15 s on the list request first.
-                if is_artstore and self._supports_thumbnail_list is None:
+                if (
+                    content_id.startswith("SAM-")
+                    and self._supports_thumbnail_list is None
+                ):
                     self._log.info(
                         "Art API: get_thumbnail_list gave nothing but the direct "
                         "get_thumbnail works — using it from now on"
@@ -3097,9 +3124,6 @@ class SamsungTVAsyncArt:
             date = datetime.now().strftime("%Y:%m:%d %H:%M:%S")
 
         request_id = self._get_uuid()
-        self._log.debug(
-            "Art API: Sending send_image request, request_id=%s", request_id
-        )
 
         # Hold the timeout circuit breaker off for the whole transfer: on TVs
         # whose get_thumbnail never answers, the coordinator's timeouts would
@@ -3107,9 +3131,12 @@ class SamsungTVAsyncArt:
         # image_added, killing a perfectly good upload.
         self._upload_in_progress = True
         try:
-            return await self._upload_locked(
-                file, matte, portrait_matte, file_type, date, timeout, request_id
-            )
+            async with self._transfer_lock:
+                # Again: an upload that finished while this one waited reset it.
+                self._upload_in_progress = True
+                return await self._upload_locked(
+                    file, matte, portrait_matte, file_type, date, timeout, request_id
+                )
         finally:
             self._upload_in_progress = False
             self._timeout_streak = 0
@@ -3126,6 +3153,9 @@ class SamsungTVAsyncArt:
     ) -> str | None:
         """Do the send_image handshake and d2d transfer (breaker suspended)."""
         file_size = len(file)
+        self._log.debug(
+            "Art API: Sending send_image request, request_id=%s", request_id
+        )
 
         data = await self._send_art_request(
             {

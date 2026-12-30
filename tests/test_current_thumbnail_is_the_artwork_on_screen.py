@@ -254,6 +254,7 @@ def test_the_direct_path_is_learned_from_an_art_store_thumbnail(
         api = object.__new__(art.SamsungTVAsyncArt)
         api._log = sensor._LOGGER
         api._supports_thumbnail_list = None
+        api._transfer_lock = asyncio.Lock()
         api._get_uuid = lambda: "u"
         api._get_thumbnail_via_list = AsyncMock(return_value=None)
         api._send_art_request = AsyncMock(
