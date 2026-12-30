@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_API_KEY, CONF_ID, CONF_MAC, CONF_TOKEN
@@ -14,6 +16,7 @@ from .const import (
     CONF_ART_VISION_API_KEY,
     CONF_IP_CONTROL_TOKEN,
     CONF_OAUTH_TOKEN,
+    DATA_ART_API,
     DATA_MOBILEBFF,
     DATA_ST_POWER,
     DOMAIN,
@@ -58,6 +61,8 @@ async def async_get_config_entry_diagnostics(
         if flags := getattr(mobilebff, "model_flags", None):
             # What the model has: answers most "why is this unavailable".
             diag_data["model_flags"] = dict(flags)
+        if art_api := entry_data.get(DATA_ART_API):
+            diag_data["frame_art"] = await _async_art_report(art_api)
 
     device_id = entry.data.get(CONF_ID, entry.entry_id)
     hass_data = _async_device_ha_info(hass, entry, device_id)
@@ -65,6 +70,20 @@ async def async_get_config_entry_diagnostics(
         diag_data["device"] = hass_data
 
     return diag_data
+
+
+async def _async_art_report(art_api) -> dict:
+    """What the TV says about the artwork on screen and its Samsung account.
+
+    Without a signed-in account, some models answer their default artwork
+    whatever is on screen (#587).
+    """
+    try:
+        async with asyncio.timeout(8):
+            signed_in = await art_api.is_account_signed_in()
+    except Exception:  # noqa: BLE001 - never lose the diagnostics over this
+        signed_in = None
+    return {"samsung_account_signed_in": signed_in, **art_api.artwork_report()}
 
 
 @callback

@@ -315,6 +315,11 @@ def _describe_art_error(error_code: Any) -> str:
 # get_current_rotation / get_device_info current_rotation_status values.
 _ROTATION_STATUS = {"1": "landscape", "2": "portrait"}
 
+# What get_current_artwork answers when the art app falls back to its built-in
+# artwork: SAM-F0222 on 2024+ apps, SAM-F0103 on older ones.
+_DEFAULT_ARTWORKS = ("SAM-F0222", "SAM-F0103")
+_DEFAULT_CATEGORY = "DEFAULT_CATEGORY"
+
 # get_content_list categories served from the "recently set" list.
 _RECENT_CATEGORIES = ("MY-C0008", "MY-C0009")
 
@@ -412,6 +417,10 @@ class SamsungTVAsyncArt:
         # Orientation carried by the last rotation_changed broadcast, until the
         # art-content callback takes it.
         self._rotation_broadcast: str | None = None
+        # The artwork the TV last announced as shown (image_selected), and what
+        # it last answered to get_current_artwork. See get_current().
+        self._announced_artwork: dict[str, Any] | None = None
+        self._answered_artwork: str | None = None
         # art_mode_changed broadcasts, numbered as they arrive, and the number
         # of the latest one per state. The switch's write guard confirms a
         # write by a broadcast of the requested state that arrived AFTER the
@@ -1255,6 +1264,10 @@ class SamsungTVAsyncArt:
             self.art_mode_broadcast_count += 1
             self.art_mode_broadcast_at[self.art_mode] = self.art_mode_broadcast_count
             self.art_mode_last_broadcast = (self.art_mode, time.monotonic())
+            if not self.art_mode:
+                # Coming back, the art app shows the artwork it has on record,
+                # which may really be its default one. It announces that too.
+                self._announced_artwork = None
             self._fire_art_event()
             for future in self._art_mode_broadcast_waiters:
                 if not future.done():
@@ -1297,7 +1310,10 @@ class SamsungTVAsyncArt:
                 self._rotation_broadcast = _ROTATION_STATUS.get(
                     str(data.get("current_rotation_status"))
                 )
+            self._note_announced_artwork(sub_event, data)
             self._fire_art_content_event()
+        elif sub_event == "image_deleted":
+            self._note_announced_artwork(sub_event, data)
 
         # Check for error
         if sub_event == "error":
@@ -1327,6 +1343,28 @@ class SamsungTVAsyncArt:
             if future and not future.done():
                 self._log.debug("Art API: Matched by sub_event '%s'", sub_event)
                 future.set_result(data)
+
+    def _note_announced_artwork(self, sub_event: str, data: dict) -> None:
+        """Remember the artwork the TV says it is showing."""
+        content_id = data.get("content_id")
+        if sub_event == "image_selected":
+            # "No": stored for later or replaced, not on screen.
+            if content_id and data.get("is_shown") == "Yes":
+                self._announced_artwork = {
+                    "content_id": content_id,
+                    "matte_id": data.get("matte_id"),
+                    "portrait_matte_id": data.get("portrait_matte_id"),
+                }
+            return
+        announced = self._announced_artwork
+        if not announced or announced["content_id"] != content_id:
+            return
+        if sub_event == "image_deleted":
+            self._announced_artwork = None
+        elif sub_event == "matte_changed":
+            for key in ("matte_id", "portrait_matte_id"):
+                if data.get(key):
+                    announced[key] = data[key]
 
     def _process_binary(self, raw: bytes) -> None:
         """Resolve a request answered over a binary WebSocket frame (#311).
@@ -1967,8 +2005,63 @@ class SamsungTVAsyncArt:
         return _dedupe_content_list(content_list)
 
     async def get_current(self) -> dict[str, Any] | None:
-        """Get information about the currently displayed artwork."""
-        return await self._send_art_request({"request": "get_current_artwork"})
+        """Get information about the currently displayed artwork.
+
+        The art app answers its built-in default artwork whenever it cannot use
+        its own record of what is on screen, for example (from its code) on a
+        TV that requires a Samsung account and is not signed in. A 2026 Frame
+        Pro did so on every read while it announced the right artwork each time
+        one was shown (#587). So when the answer is that default and the TV
+        announced something else, the announcement wins.
+        """
+        current = await self._send_art_request({"request": "get_current_artwork"})
+        if not isinstance(current, dict):
+            return current
+        answered = current.get("content_id")
+        changed = answered != self._answered_artwork
+        self._answered_artwork = answered
+        announced = self._announced_artwork
+        if (
+            not announced
+            or answered not in _DEFAULT_ARTWORKS
+            or current.get("category_id") != _DEFAULT_CATEGORY
+            or announced["content_id"] == answered
+        ):
+            return current
+        if changed:
+            self._log.debug(
+                "Art API: the TV answers its default artwork %s; keeping %s, "
+                "which it announced as shown",
+                answered,
+                announced["content_id"],
+            )
+        photo = announced["content_id"].startswith("MY_")
+        return {
+            **current,
+            **announced,
+            "category_id": "MY-C0002" if photo else None,
+            "content_type": "myphoto" if photo else "artstore",
+        }
+
+    def artwork_report(self) -> dict[str, str | None]:
+        """Return what the TV announced and answered, for the diagnostics."""
+        return {
+            "announced": (self._announced_artwork or {}).get("content_id"),
+            "answered": self._answered_artwork,
+        }
+
+    async def is_account_signed_in(self) -> bool | None:
+        """Say whether a Samsung account is signed in on the TV.
+
+        None when unknown. Never opens the channel: the TV may be asleep.
+        """
+        if not self._connected or not self._ws or self._ws.closed:
+            return None
+        data = await self._send_art_request(
+            {"request": "get_sso_login_status"}, timeout=3
+        )
+        value = data.get("is_logged_in") if isinstance(data, dict) else None
+        return {"Yes": True, "No": False}.get(value)
 
     async def get_thumbnail_list(self, content_id_list: list[dict]) -> dict[str, bytes]:
         """Get thumbnails for a list of content IDs (multi-download)."""

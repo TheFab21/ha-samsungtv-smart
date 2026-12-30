@@ -2182,6 +2182,18 @@ was powered off at the wall. With that integration disabled, the same upload
 worked. Since 10.0.0 this integration no longer downloads thumbnails during its
 own uploads, but it cannot see what other tools do.
 
+#### The current artwork stays on `SAM-F0222`
+
+`SAM-F0222` is the artwork built into the TV. Some TVs name it as the current
+artwork whatever is on screen: seen on a 2026 Frame Pro (QN55LS03HW). According
+to the art app's code, one possible reason is a TV that requires a Samsung
+account but is not signed in. Since 10.0.0 the integration then keeps the
+artwork the TV announced when it was shown. After a Home Assistant restart, or
+once Art Mode has been off, that means waiting for the next artwork change. If
+it still stays on `SAM-F0222`, download the diagnostics while the TV is in Art
+Mode: `frame_art` shows what the TV announced and answered, and whether an
+account is signed in.
+
 ### IP Control reports Art Mode "on" when it isn't
 
 > [!WARNING]
