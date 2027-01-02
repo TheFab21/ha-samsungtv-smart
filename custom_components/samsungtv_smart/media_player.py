@@ -2740,7 +2740,10 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
     async def _check_status(self):
         """Check TV status with WS and others method to check power status."""
 
-        if self._get_device_spec("PowerState") is not None:
+        if (
+            self._get_device_spec("PowerState") is not None
+            or self._device_info is None
+        ):
             self._log.debug("Checking if TV %s is on using device info", self._host)
             # Ensure we get an updated value. A TV we already believe to be off
             # gets the short probe timeout so this poll still fits inside the
@@ -2749,7 +2752,8 @@ class SamsungTVDevice(SamsungTVEntity, MediaPlayerEntity):
                 None if self._state == MediaPlayerState.ON else POWER_PROBE_OFF_TIMEOUT
             )
             info = await self._async_load_device_info(force=True, timeout=probe_timeout)
-            return info is not None and info["device"]["PowerState"] == "on"
+            if (power_state := self._get_device_spec("PowerState")) is not None:
+                return info is not None and power_state == "on"
 
         result = self._ws.is_connected
         if result and self._st:
