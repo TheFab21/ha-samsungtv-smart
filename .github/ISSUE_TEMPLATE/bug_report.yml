@@ -92,7 +92,7 @@ body:
     id: integration-version
     attributes:
       label: Integration version
-      description: Shown in HACS. "latest" is not a version.
+      description: Shown in Settings → Marketplace (in HACS before Home Assistant 2026.11). "latest" is not a version.
       placeholder: 8.6.8
     validations:
       required: true

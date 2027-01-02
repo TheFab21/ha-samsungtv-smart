@@ -13,3 +13,14 @@ bump — the maintainer should never have to ask for it.
   inside that PR is fine.
 
 Releases themselves are published by the maintainer.
+
+## Guidance given to users
+
+Applies to docs, issue replies and answers to the maintainer.
+
+- **UI first.** Give the Home Assistant UI steps whenever they exist. Offer YAML
+  only when there is no UI for it, and say so. Check the current Home Assistant
+  docs rather than memory: what needed YAML last year may have a UI now.
+- **HACS is now the Marketplace.** Since Home Assistant 2026.11 it is built in,
+  under Settings → Marketplace. Write "Marketplace", and mention HACS only for
+  Home Assistant 2026.10 and older.
